@@ -1,5 +1,8 @@
 # Agent Engineering Contract
 
+> **BLOCKING PRE-GENERATION REQUIREMENT — READ FIRST:** Before producing, showing, drafting, suggesting, or editing any RecordStore code—including a code snippet, patch, diff, source file, test, fixture, benchmark, generated file, or command intended to write source—read this entire `AGENTS.md` from the exact target branch in the current task, then read every applicable nested `AGENTS.md` and the task-relevant source, design, test, and CI instructions. A read from another branch or an earlier task does not satisfy this requirement. If the current instructions cannot be completely fetched and read, stop: produce no code, patch, or source-writing command until they can be read.
+
+
 This file applies to the entire repository. It is an operating contract for human and AI contributors, not a replacement for the design documentation.
 
 ## Engineering priority
