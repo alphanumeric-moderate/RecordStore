@@ -1264,7 +1264,9 @@ do
 		local function rebuild_drr_inheritance_heap(self: EmbeddedSchedulerDynamicRecord)
 			local rebuilt = {}
 			for id, item in pairs(self.known) do
-				if item.inherited_lane ~= nil and finite(item.inherited_until_ms) then
+				if (item.queued == true or item.dispatch_state == "in_flight")
+					and item.inherited_lane ~= nil and finite(item.inherited_until_ms)
+				then
 					heap_push(rebuilt, {
 						id = id,
 						item = item,

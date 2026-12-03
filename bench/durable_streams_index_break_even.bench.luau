@@ -36,6 +36,8 @@ type Scenario = "new-events" | "tail-duplicates" | "producer-retries" | "produce
 type Summary = {
 	scenario: Scenario,
 	band: string,
+	producer_pool: number,
+	producer_offset: number,
 	cases: number,
 	index_wins: number,
 	ratios: { number },
@@ -46,6 +48,15 @@ local SAMPLE_COUNT = 7
 local BATCH_REPETITIONS = 24
 local SEGMENT_SIZES = { 16, 32, 48, 64 }
 local BATCH_SIZES = { 4, 8, 16, 32 }
+local PRODUCER_FIXTURES = {
+	{ pool = 1, offset = 0 },
+	{ pool = 4, offset = 0 },
+	{ pool = 16, offset = 0 },
+	{ pool = 32, offset = 0 },
+	{ pool = 64, offset = 0 },
+	{ pool = 128, offset = 0 },
+	{ pool = 128, offset = 64 },
+}
 local SCENARIOS: { Scenario } = {
 	"new-events",
 	"tail-duplicates",
@@ -132,11 +143,12 @@ local function find_segment_event(
 	return existing
 end
 
-local function create_segment(message_count: number): Segment
+local function create_segment(message_count: number, producer_pool: number, producer_offset: number): Segment
 	local messages: { Message } = table.create(message_count)
 	for index = 1, message_count do
-		local producer_id = "producer-" .. tostring((index - 1) % 4 + 1)
-		local producer_sequence = math.floor((index - 1) / 4) + 1
+		local producer_index = ((index - 1) * 17 + producer_offset) % producer_pool + 1
+		local producer_id = "producer-" .. tostring(producer_index)
+		local producer_sequence = math.floor((index - 1) / producer_pool) + 1
 		messages[index] = {
 			sequence = index,
 			event_id = "stored-event-" .. tostring(index),
@@ -277,14 +289,43 @@ local function threshold_band(product: number): string
 	return "above"
 end
 
+local function distinct_producer_count(segment: Segment): number
+	local seen = {}
+	local count = 0
+	for _, message in ipairs(segment.messages) do
+		local producer_id = message.producer_id
+		if producer_id ~= nil and seen[producer_id] ~= true then
+			seen[producer_id] = true
+			count += 1
+		end
+	end
+	return count
+end
+
+local high_cardinality_ids = {}
+for _, offset in ipairs({ 0, 64 }) do
+	local segment = create_segment(64, 128, offset)
+	for _, message in ipairs(segment.messages) do
+		if message.producer_id ~= nil then high_cardinality_ids[message.producer_id] = true end
+	end
+end
+local represented_high_cardinality_ids = 0
+for _ in pairs(high_cardinality_ids) do represented_high_cardinality_ids += 1 end
+expect(represented_high_cardinality_ids == 128,
+	"two legal full segments did not cover the 128-producer partition fixture")
+
 local summaries: { [string]: Summary } = {}
 local case_count = 0
 
-for _, segment_size in ipairs(SEGMENT_SIZES) do
-	for _, batch_size in ipairs(BATCH_SIZES) do
-		local segment = create_segment(segment_size)
-		local product = segment_size * batch_size
-		for _, scenario in ipairs(SCENARIOS) do
+for _, producer_fixture in ipairs(PRODUCER_FIXTURES) do
+	for _, segment_size in ipairs(SEGMENT_SIZES) do
+		for _, batch_size in ipairs(BATCH_SIZES) do
+			local segment = create_segment(segment_size, producer_fixture.pool, producer_fixture.offset)
+			local segment_producers = distinct_producer_count(segment)
+			expect(segment_producers == math.min(segment_size, producer_fixture.pool),
+				"segment fixture did not reach its expected producer cardinality")
+			local product = segment_size * batch_size
+			for _, scenario in ipairs(SCENARIOS) do
 			local batch = create_batch(segment, batch_size, scenario)
 			local scan_warmup = scan_batch(segment, batch)
 			local index_warmup = indexed_batch(segment, batch)
@@ -313,12 +354,15 @@ for _, segment_size in ipairs(SEGMENT_SIZES) do
 			local index_median = median(index_samples)
 			local ratio = index_median / math.max(scan_median, 0.000001)
 			local band = threshold_band(product)
-			local summary_key = scenario .. "-" .. band
+			local summary_key = scenario .. "-" .. band .. "-pool-" .. tostring(producer_fixture.pool)
+				.. "-offset-" .. tostring(producer_fixture.offset)
 			local summary = summaries[summary_key]
 			if summary == nil then
 				summary = {
 					scenario = scenario,
 					band = band,
+					producer_pool = producer_fixture.pool,
+					producer_offset = producer_fixture.offset,
 					cases = 0,
 					index_wins = 0,
 					ratios = {},
@@ -333,8 +377,11 @@ for _, segment_size in ipairs(SEGMENT_SIZES) do
 			case_count += 1
 
 			print(string.format(
-				"[durable-stream-index-break-even] scenario=%s segment=%d batch=%d product=%d scan_us=%.3f indexed_us=%.3f indexed_over_scan=%.3f",
+				"[durable-stream-index-break-even] scenario=%s producer_pool=%d producer_offset=%d segment_producers=%d segment=%d batch=%d product=%d scan_us=%.3f indexed_us=%.3f indexed_over_scan=%.3f",
 				scenario,
+				producer_fixture.pool,
+				producer_fixture.offset,
+				segment_producers,
 				segment_size,
 				batch_size,
 				product,
@@ -342,14 +389,17 @@ for _, segment_size in ipairs(SEGMENT_SIZES) do
 				index_median,
 				ratio
 			))
+			end
 		end
 	end
 end
 
 for _, summary in summaries do
 	print(string.format(
-		"[durable-stream-index-summary] scenario=%s threshold_band=%s cases=%d indexed_wins=%d median_indexed_over_scan=%.3f",
+		"[durable-stream-index-summary] scenario=%s producer_pool=%d producer_offset=%d threshold_band=%s cases=%d indexed_wins=%d median_indexed_over_scan=%.3f",
 		summary.scenario,
+		summary.producer_pool,
+		summary.producer_offset,
 		summary.band,
 		summary.cases,
 		summary.index_wins,
@@ -357,7 +407,7 @@ for _, summary in summaries do
 	))
 end
 
-expect(case_count == #SEGMENT_SIZES * #BATCH_SIZES * #SCENARIOS, "break-even matrix was incomplete")
+expect(case_count == #PRODUCER_FIXTURES * #SEGMENT_SIZES * #BATCH_SIZES * #SCENARIOS, "break-even matrix was incomplete")
 print(string.format(
 	"[durable-stream-index-break-even] complete cases=%d samples_per_case=%d repetitions_per_sample=%d",
 	case_count,
