@@ -387,23 +387,32 @@ local lookup_first_append = lookup_stream:PublishBatchAsync("lookup-index-route"
 assert(lookup_first_append.code == "committed" and lookup_first_append.count == 32,
 	"large-segment first batch did not append")
 
-local lookup_second_batch = make_lookup_batch(33, 16, 17)
+local lookup_fill_batch = make_lookup_batch(33, 8, 17)
+local lookup_fill_append = lookup_stream:PublishBatchAsync("lookup-index-route", lookup_fill_batch)
+assert(lookup_fill_append.code == "committed" and lookup_fill_append.count == 8,
+	"lookup-index fixture did not fill the segment to 40 messages")
+
+local lookup_second_batch = make_lookup_batch(41, 24, 21)
+assert((#lookup_first_batch + #lookup_fill_batch) * #lookup_second_batch == 960,
+	"lookup-index commit-then-error fixture shape changed unexpectedly")
+assert(64 * #lookup_second_batch == 1536,
+	"lookup-index duplicate/conflict fixtures must reach the temporary-index threshold")
 fake.control:fail_next_update("commit_then_error")
 local lookup_reconciled = lookup_stream:PublishBatchAsync("lookup-index-route", lookup_second_batch)
 assert(lookup_reconciled.code == "committed" and lookup_reconciled.reconciled == true
-	and lookup_reconciled.count == 16,
+	and lookup_reconciled.count == 24,
 	"large mixed-producer batch was not reconciled after commit-then-error")
 
 local lookup_duplicate = lookup_stream:PublishBatchAsync("lookup-index-route", lookup_second_batch)
 assert(lookup_duplicate.code == "committed" and lookup_duplicate.duplicate == true,
-	"large mixed-producer batch retry was not recognized as a duplicate")
+	"large mixed-producer batch retry was not recognized as a duplicate through indexed lookup")
 
-local lookup_event_conflict = table.create(16)
+local lookup_event_conflict = table.create(24)
 lookup_event_conflict[1] = {
-	event_id = "lookup-index-event-33",
-	payload = { kind = "lookup-index", value = -33 },
+	event_id = "lookup-index-event-41",
+	payload = { kind = "lookup-index", value = -41 },
 }
-for index = 2, 16 do
+for index = 2, 24 do
 	lookup_event_conflict[index] = {
 		event_id = "lookup-index-new-event-conflict-" .. tostring(index),
 		payload = { kind = "lookup-index-conflict", value = index },
@@ -411,16 +420,16 @@ for index = 2, 16 do
 end
 local lookup_event_conflict_result = lookup_stream:PublishBatchAsync("lookup-index-route", lookup_event_conflict)
 assert(lookup_event_conflict_result.code == "conflict",
-	"large-segment event-ID lookup did not reject changed payload content")
+	"indexed event-ID lookup did not reject changed payload content")
 
-local lookup_producer_conflict = table.create(16)
+local lookup_producer_conflict = table.create(24)
 lookup_producer_conflict[1] = {
 	event_id = "lookup-index-wrong-producer-event",
 	producer_id = "lookup-index-producer",
-	producer_sequence = 17,
-	payload = { kind = "lookup-index", value = 33 },
+	producer_sequence = 21,
+	payload = { kind = "lookup-index", value = 41 },
 }
-for index = 2, 16 do
+for index = 2, 24 do
 	lookup_producer_conflict[index] = {
 		event_id = "lookup-index-new-producer-conflict-" .. tostring(index),
 		payload = { kind = "lookup-index-conflict", value = index },
@@ -428,7 +437,7 @@ for index = 2, 16 do
 end
 local lookup_producer_conflict_result = lookup_stream:PublishBatchAsync("lookup-index-route", lookup_producer_conflict)
 assert(lookup_producer_conflict_result.code == "conflict",
-	"large-segment producer-sequence lookup did not reject a changed event identity")
+	"indexed producer-sequence lookup did not reject a changed event identity")
 
 
 

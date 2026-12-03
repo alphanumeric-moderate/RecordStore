@@ -36,25 +36,29 @@ for sample = 1, 256 do
 end
 local sample_window = percentile_cache.latency_samples_by_operation.lease_renewal
 local first_revision = sample_window.revision
+assert(sample_window.p95_computations == 0, "P95 computation counter was not initially zero")
 local first_advice = percentile_cache:LeaseRenewalAdvice()
 assert(first_advice.lease_renewal_p95_ms == 244,
 	"lease advice changed the exact P95 percentile")
-assert(sample_window.cached_p95_revision == first_revision and sample_window.cached_p95 == 244,
-	"lease advice did not memoize the exact P95 for the current sample revision")
+assert(sample_window.cached_p95_revision == first_revision and sample_window.cached_p95 == 244
+	and sample_window.p95_computations == 1,
+	"lease advice did not compute and memoize the exact P95 once for the current sample revision")
 
 local second_advice = percentile_cache:LeaseRenewalAdvice()
 assert(second_advice.lease_renewal_p95_ms == 244
 	and sample_window.cached_p95_revision == first_revision
-	and sample_window.cached_p95 == 244,
-	"repeated lease advice changed the unchanged sample-window P95 cache")
+	and sample_window.cached_p95 == 244
+	and sample_window.p95_computations == 1,
+	"repeated lease advice recomputed the unchanged sample-window P95")
 
 percentile_cache:Observe("lease_renewal", true, 257)
 local next_revision = sample_window.revision
 local updated_advice = percentile_cache:LeaseRenewalAdvice()
 assert(next_revision > first_revision and updated_advice.lease_renewal_p95_ms == 245,
 	"new latency samples did not invalidate and refresh the exact P95 cache")
-assert(sample_window.cached_p95_revision == next_revision and sample_window.cached_p95 == 245,
-	"refreshed P95 was not associated with the new sample revision")
+assert(sample_window.cached_p95_revision == next_revision and sample_window.cached_p95 == 245
+	and sample_window.p95_computations == 2,
+	"new samples did not invalidate the P95 cache and trigger exactly one recomputation")
 
 local queue = new_scheduler()
 for sample = 1, 300 do

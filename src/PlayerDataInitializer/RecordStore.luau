@@ -89,6 +89,7 @@ type SampleWindow = {
 	revision: number,
 	cached_p95_revision: number?,
 	cached_p95: number?,
+	p95_computations: number,
 }
 local RecordStoreScheduler: EmbeddedSchedulerModule = {} :: EmbeddedSchedulerModule
 do
@@ -112,7 +113,7 @@ do
 	local SAMPLE_WINDOW_CAPACITY = 256
 
 	local function new_sample_window(): SampleWindow
-		return { values = {}, head = 1, count = 0, revision = 0 }
+		return { values = {}, head = 1, count = 0, revision = 0, p95_computations = 0 }
 	end
 
 	local function append_sample(window: SampleWindow, value: number)
@@ -143,6 +144,7 @@ do
 		end
 		local ordered = sample_window_values(window)
 		table.sort(ordered)
+		window.p95_computations += 1
 		local percentile = ordered[math.ceil(#ordered * 0.95)]
 		window.cached_p95 = percentile
 		window.cached_p95_revision = window.revision

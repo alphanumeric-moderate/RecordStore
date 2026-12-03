@@ -119,6 +119,70 @@ assert(reloaded.nested.deep.branch.array[1] == math.huge,
 local second_close_result, second_close_message = record:Close()
 assert_opened(second_close_result, second_close_message, "closed")
 
+local quarantine_key = "quarantine-non-finite"
+local quarantine_record = RecordStore.Mock.new(store_name, scope, quarantine_key, { schema_version = 1 })
+local quarantine_open, quarantine_open_message = quarantine_record:Open({
+	positive = math.huge,
+	negative = -math.huge,
+	not_a_number = 0 / 0,
+})
+assert_opened(quarantine_open, quarantine_open_message, "created")
+local quarantine_close, quarantine_close_message = quarantine_record:Close()
+assert_opened(quarantine_close, quarantine_close_message, "closed")
+
+local initial_quarantine_status, initial_quarantine_code = RecordStore.Mock.get_quarantine_fence_status_async(
+	store_name, scope, quarantine_key
+)
+assert(initial_quarantine_code == "success" and initial_quarantine_status ~= nil
+	and initial_quarantine_status.Quarantined == false,
+	"non-finite quarantine fixture did not expose its initial durable revision")
+local expected_generation = initial_quarantine_status.CurrentGeneration
+local expected_revision = initial_quarantine_status.CurrentRevision
+assert(expected_generation ~= nil and expected_revision ~= nil,
+	"non-finite quarantine fixture omitted its fencing generation or revision")
+local quarantine_id = "non-finite-quarantine-001"
+local resolution_id = "non-finite-resolution-001"
+local quarantine_fence, quarantine_code = RecordStore.Mock.quarantine_profile_writes_async(
+	store_name, scope, quarantine_key,
+	quarantine_id, "operator", "preserve non-finite sidecar",
+	expected_generation, expected_revision
+)
+assert(quarantine_code == "success" and quarantine_fence ~= nil and quarantine_fence.Quarantined == true,
+	"non-finite profile quarantine fence was not installed")
+local fenced_non_finite_raw = RecordStore.Mock.get_record_raw(store_name, scope, quarantine_key)
+assert(type(fenced_non_finite_raw) == "table" and fenced_non_finite_raw.implementation_version == 2147483646
+	and type(fenced_non_finite_raw.non_finite_numbers) == "table"
+	and #fenced_non_finite_raw.non_finite_numbers == 3,
+	"quarantine fence did not preserve the persisted non-finite sidecar markers")
+
+local release_pending, release_pending_code = RecordStore.Mock.mark_quarantine_release_pending_async(
+	store_name, scope, quarantine_key,
+	quarantine_id, resolution_id, "operator", "verified non-finite sidecar release",
+	quarantine_fence.SourceRevision
+)
+assert(release_pending_code == "success" and release_pending ~= nil
+	and release_pending.Phase == "release_pending",
+	"non-finite profile did not enter release-pending quarantine state")
+local released_quarantine, release_code = RecordStore.Mock.release_quarantine_fence_async(
+	store_name, scope, quarantine_key, quarantine_id, resolution_id
+)
+assert(release_code == "success" and released_quarantine ~= nil and released_quarantine.Quarantined == false,
+	"non-finite profile quarantine fence did not release")
+local released_non_finite_raw = RecordStore.Mock.get_record_raw(store_name, scope, quarantine_key)
+assert(type(released_non_finite_raw) == "table" and released_non_finite_raw.implementation_version == 2
+	and type(released_non_finite_raw.non_finite_numbers) == "table"
+	and #released_non_finite_raw.non_finite_numbers == 3,
+	"quarantine release did not restore the original non-finite sidecar envelope")
+local quarantine_reload, quarantine_reload_message = quarantine_record:Open({})
+assert_opened(quarantine_reload, quarantine_reload_message, "loaded")
+local quarantine_data = quarantine_record:Get()
+assert(type(quarantine_data) == "table" and quarantine_data.positive == math.huge
+	and quarantine_data.negative == -math.huge
+	and type(quarantine_data.not_a_number) == "number" and math.isnan(quarantine_data.not_a_number),
+	"quarantine fence/release did not preserve positive infinity, negative infinity and NaN")
+local quarantine_reload_close, quarantine_reload_close_message = quarantine_record:Close()
+assert_opened(quarantine_reload_close, quarantine_reload_close_message, "closed")
+
 -- A scalar root value uses an empty marker path and must also round-trip.
 local scalar = RecordStore.Mock.new(store_name, scope, "scalar-root", { schema_version = 1 })
 local scalar_open, scalar_open_message = scalar:Open(-math.huge)

@@ -527,7 +527,7 @@ No DataStore key, persisted envelope/segment/sidecar format, public API, lease/f
 - Non-finite sidecar restoration still validates marker shape and path semantics before a value can be published. A separate validated-marker trie/descriptor is not added: the extra representation and allocation have no paired profile evidence yet, and malformed/overlapping paths must continue to fail closed.
 - Canonicalization and digest material remain byte-compatible. No persistent digest cache or shared canonical representation is introduced for mutable payloads.
 
-**Envelope wrapper-depth correction (implemented in this continuation).** The three quarantine-fence transitions and two outbox sidecar transitions now copy raw envelopes with `_copy_value_with_depth(raw, _max_value_depth + 1)` and validate each changed envelope with the same additional wrapper depth. The profile-data limit remains 64 edges, exact JSON size validation remains authoritative, and the persisted envelope/sidecar format is unchanged. The new strict regression exercises install, release-pending, release, outbox state update, and outbox prune using exactly 64-edge profile data.
+**Envelope wrapper-depth correction (implemented in this continuation).** The three quarantine-fence transitions and two outbox sidecar transitions now copy raw envelopes with `_copy_value_with_depth(raw, MAX_VALUE_DEPTH + 1)` and validate each changed envelope with the same additional wrapper depth. The profile-data limit remains 64 edges, exact JSON size validation remains authoritative, and the persisted envelope/sidecar format is unchanged. The new strict regression exercises install, release-pending, release, outbox state update, and outbox prune using exactly 64-edge profile data.
 
 **Historical Bencher comparison before the recursive-limit hoist (Ubuntu 24.04, Hyperfine median, five runs; not a same-runner pair).** The report compared the PR run at `6586b2083f3c57621afdcea4b05b8f007e07bad0` with Bencher's stored main baseline for `4813492555759ed4ba70c3ec03d9d32be622bc0d`; see the [Bencher report](https://bencher.dev/perf/alphanumeric-moderate-s-project/reports/01a221a3-a0a2-728c-ae39-8b626de6d358) and its [GitHub Actions run](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/46133362345). The workflow runs only the PR checkout and compares against historical thresholds; it does not run base and candidate sequentially on the same runner. The run log identifies its runner as AWS `us-east-1`, while the shared `ubuntu-24.04` testbed does not encode provider or region.
 
@@ -576,6 +576,15 @@ The CodSpeed CPU-simulation workflow is a hosted CPU simulation, not a Roblox Ma
 
 The remaining audit candidates now have explicit keep/defer decisions and the evidence required to revisit them. Phase D does not justify another runtime rewrite on the available data; Phase E's broad typing and module-split candidates remain scoped follow-up work; Phase F is correctly blocked on live profiling and consumer/persisted-data evidence. No public API, persisted format, lease/fencing, or UpdateAsync transform behavior is changed by these decisions.
 
+### Review follow-up (2026-12-03)
+
+- **P1 quarantine-envelope sentinel:** no production source change was required. The current quarantine transition already returns the prepared-value sentinel wrapper containing `raw_value = mutable`; `encode_backend_update_value` explicitly unwraps that sentinel instead of treating the copied raw envelope as an in-memory `Envelope`. The new non-finite regression installs a quarantine fence, moves it through release-pending and release, checks that all three persisted sidecar markers survive, and reopens the profile to verify positive infinity, negative infinity and NaN.
+- **P2 scheduler P95 cache regression:** the cache now maintains a private computation counter. The regression proves the first advice computes once, repeated advice for an unchanged sample revision does not recompute, and a new sample invalidates the cache and causes exactly one new computation.
+- **P2 Durable Streams index regression:** the fixture respects the production 64-message segment limit. It fills the segment to 64 messages, then uses 24-message duplicate and conflict batches, making `64 × 24 = 1536` and exercising the indexed lookup threshold. The commit-then-error batch is also reconciled after commit.
+- **P2 mixed index diagnostic:** the mixed producer fixture now selects its stored producer messages in ascending sequence order, matching a valid prepared batch instead of constructing descending producer sequences.
+- **P2 Bencher workflow:** scheduler lane-cardinality and Durable Streams break-even diagnostics remain explicit diagnostic steps but are removed from the Hyperfine measurement list. Diagnostic harness execution time is no longer published as a production-workload benchmark.
+- **P3 depth-limit documentation:** corrected the identifier to the actual `MAX_VALUE_DEPTH` constant.
+
 ## 14. Acceptance criteria
 
 The source-grounded opportunity inventory and Phase D–F audit dispositions are recorded above. Runtime implementation acceptance remains phase-specific and requires:
@@ -583,7 +592,7 @@ The source-grounded opportunity inventory and Phase D–F audit dispositions are
 - every high-priority candidate has a location, rationale, invariant, test plan and benchmark plan;
 - no performance claim is made without paired measurements;
 - no removal is unconditional without usage and persisted-data evidence;
-- No independent review is requested or performed for this continuation, by explicit user direction; no review approval is claimed;
+- Cubic AI review is requested against the final implementation commit; findings are evaluated against source and tests, and no independent approval is claimed before its result;
 - subsequent implementation PRs keep strict type-check, relevant regressions, full CI and required Roblox acceptance evidence.
 
 ## 15. References
@@ -594,4 +603,4 @@ The source-grounded opportunity inventory and Phase D–F audit dispositions are
 - Luau function attributes: https://luau.org/syntax/
 - Luau native code generation: https://luau.org/native-code-gen/
 - Roblox MicroProfiler: https://create.roblox.com/docs/performance-optimization/microprofiler
-- Independent review: not requested or performed for this continuation, by explicit user direction.
+- Cubic AI review: requested against the final implementation commit; result and unresolved findings are recorded separately from test evidence.

@@ -198,7 +198,7 @@ local function create_batch(segment: Segment, batch_size: number, scenario: Scen
 				batch[index] = { event_id = message.event_id }
 			elseif kind == 1 and producer_offset < matched_count then
 				producer_offset += 1
-				local message = segment.messages[#segment.messages - producer_offset + 1]
+				local message = segment.messages[#segment.messages - matched_count + producer_offset]
 				local producer_id = message.producer_id
 				local producer_sequence = message.producer_sequence
 				expect(producer_id ~= nil and producer_sequence ~= nil, "fixture message lacks producer identity")
