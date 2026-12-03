@@ -1,4 +1,37 @@
---!nocheck
+--!strict
+
+type ScheduledItem = {
+	id: string,
+	owner_id: string,
+	lane: string,
+	work_class: string,
+	service_class: string,
+	inherited_lane: string?,
+	inherited_until_ms: number?,
+	dispatch_state: string?,
+}
+
+type Governor = {
+	drr_deficit: { [string]: number },
+	queue_count: number,
+	queue_tail: number,
+	queue: { [number]: ScheduledItem? },
+	known: { [string]: ScheduledItem },
+	active_owner: { [string]: number },
+	selection_scratch: { active_lane_keys: { [string]: boolean } },
+	Stats: (self: Governor) -> any,
+	SetPolicy: (self: Governor, policy: any) -> (boolean, string?),
+	Enqueue: (self: Governor, item: any) -> any,
+	TakeNext: (self: Governor, renewal_mode: boolean?) -> (ScheduledItem?, string),
+	MarkCompleted: (self: Governor, id: string, outcome: string) -> (boolean, string?),
+}
+
+type SchedulerModule = {
+	new: (options: { now_ms: () -> number }) -> Governor,
+}
+
+local Scheduler: SchedulerModule = require("./RobloxShim").load_scheduler()
+
 local Scheduler = require("./RobloxShim").load_scheduler()
 
 local QUEUE_SIZES = { 128, 512, 2048, 8192 }
@@ -7,12 +40,12 @@ local IN_FLIGHT_COUNT = 8
 local REPEATS = 5
 local NOW_MS = 1_800_000_000_000
 
-local function component(value)
-	value = tostring(value or "default")
-	return tostring(#value) .. ":" .. value
+local function component(value: unknown): string
+	local text = tostring(value or "default")
+	return tostring(#text) .. ":" .. text
 end
 
-local function lane_key(item, now)
+local function lane_key(item: ScheduledItem, now: number): string
 	local lane = item.lane
 	if item.inherited_lane ~= nil and type(item.inherited_until_ms) == "number"
 		and item.inherited_until_ms > now
@@ -25,7 +58,7 @@ local function lane_key(item, now)
 		.. component(item.service_class or "best_effort")
 end
 
-local function legacy_lane_cleanup_scan(governor, completed_id)
+local function legacy_lane_cleanup_scan(governor: Governor, completed_id: string)
 	local deficits = governor.drr_deficit
 	if next(deficits) == nil then return end
 	if governor.queue_count == 0 and next(governor.active_owner) == nil then
@@ -33,7 +66,8 @@ local function legacy_lane_cleanup_scan(governor, completed_id)
 		return
 	end
 
-	local active_lane_keys = {}
+	local active_lane_keys = governor.selection_scratch.active_lane_keys
+	table.clear(active_lane_keys)
 	for index = 1, governor.queue_tail do
 		local queued = governor.queue[index]
 		if queued ~= nil then
@@ -50,7 +84,7 @@ local function legacy_lane_cleanup_scan(governor, completed_id)
 	end
 end
 
-local function build_fixture(queue_size, lane_count)
+local function build_fixture(queue_size: number, lane_count: number): (Governor, { ScheduledItem })
 	local governor = Scheduler.new({
 		now_ms = function() return NOW_MS end,
 	})
@@ -80,7 +114,7 @@ local function build_fixture(queue_size, lane_count)
 		assert(accepted.code == "accepted", "scheduler refused completion fixture work")
 	end
 
-	local in_flight = table.create(IN_FLIGHT_COUNT)
+	local in_flight: { ScheduledItem } = table.create(IN_FLIGHT_COUNT)
 	for index = 1, IN_FLIGHT_COUNT do
 		local item, status = governor:TakeNext(false)
 		assert(item ~= nil and status == "success", "scheduler failed to fill the in-flight fixture")
@@ -90,13 +124,13 @@ local function build_fixture(queue_size, lane_count)
 	return governor, in_flight
 end
 
-local function median(values)
+local function median(values: { number }): number
 	local sorted = table.clone(values)
 	table.sort(sorted)
 	return sorted[math.ceil(#sorted / 2)]
 end
 
-local cases = 0
+local cases: number = 0
 for _, queue_size in ipairs(QUEUE_SIZES) do
 	for _, lane_count in ipairs(LANE_COUNTS) do
 		local current_samples = table.create(REPEATS)

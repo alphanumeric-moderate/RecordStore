@@ -1821,6 +1821,28 @@ do
 		return part(owner_id) .. part(work_class) .. part(lane) .. part(service_class)
 	end
 
+	local spoofed_membership = new_scheduler()
+	local spoofed_victim_key = lane_key("drr-spoof-victim", "drr-spoof-work", "background", "best_effort")
+	local spoofed_item_key = lane_key("drr-spoof-item", "drr-spoof-work", "normal", "best_effort")
+	enqueue(spoofed_membership, {
+		id = "drr-spoof-victim",
+		owner_id = "drr-spoof-victim",
+		work_class = "drr-spoof-work",
+		lane = "background",
+	})
+	enqueue(spoofed_membership, {
+		id = "drr-spoof-item",
+		owner_id = "drr-spoof-item",
+		work_class = "drr-spoof-work",
+		lane = "normal",
+		drr_active_lane_key = spoofed_victim_key,
+		drr_inheritance_revision = 9007199254740991,
+	})
+	assert(spoofed_membership.drr_lane_counts[spoofed_victim_key] == 1,
+		"copied enqueue metadata decremented another lane's active reference")
+	assert(spoofed_membership.drr_lane_counts[spoofed_item_key] == 1,
+		"copied enqueue metadata prevented registration of its actual lane")
+
 	local owner = "drr-index-owner"
 	local work_class = "drr-index-work"
 	local normal_key = lane_key(owner, work_class, "normal", "best_effort")
