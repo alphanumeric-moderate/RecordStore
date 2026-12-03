@@ -1,4 +1,4 @@
---!nocheck
+--!strict
 -- Regression tests for RecordStore non-finite number persistence.
 -- Uses RecordStore.Mock only; this never reads or writes live DataStore records.
 
@@ -119,6 +119,70 @@ assert(reloaded.nested.deep.branch.array[1] == math.huge,
 local second_close_result, second_close_message = record:Close()
 assert_opened(second_close_result, second_close_message, "closed")
 
+local quarantine_key = "quarantine-non-finite"
+local quarantine_record = RecordStore.Mock.new(store_name, scope, quarantine_key, { schema_version = 1 })
+local quarantine_open, quarantine_open_message = quarantine_record:Open({
+	positive = math.huge,
+	negative = -math.huge,
+	not_a_number = 0 / 0,
+})
+assert_opened(quarantine_open, quarantine_open_message, "created")
+local quarantine_close, quarantine_close_message = quarantine_record:Close()
+assert_opened(quarantine_close, quarantine_close_message, "closed")
+
+local initial_quarantine_status, initial_quarantine_code = RecordStore.Mock.get_quarantine_fence_status_async(
+	store_name, scope, quarantine_key
+)
+assert(initial_quarantine_code == "success" and initial_quarantine_status ~= nil
+	and initial_quarantine_status.Quarantined == false,
+	"non-finite quarantine fixture did not expose its initial durable revision")
+local expected_generation = initial_quarantine_status.CurrentGeneration
+local expected_revision = initial_quarantine_status.CurrentRevision
+assert(expected_generation ~= nil and expected_revision ~= nil,
+	"non-finite quarantine fixture omitted its fencing generation or revision")
+local quarantine_id = "non-finite-quarantine-001"
+local resolution_id = "non-finite-resolution-001"
+local quarantine_fence, quarantine_code = RecordStore.Mock.quarantine_profile_writes_async(
+	store_name, scope, quarantine_key,
+	quarantine_id, "operator", "preserve non-finite sidecar",
+	expected_generation, expected_revision
+)
+assert(quarantine_code == "success" and quarantine_fence ~= nil and quarantine_fence.Quarantined == true,
+	"non-finite profile quarantine fence was not installed")
+local fenced_non_finite_raw = RecordStore.Mock.get_record_raw(store_name, scope, quarantine_key)
+assert(type(fenced_non_finite_raw) == "table" and fenced_non_finite_raw.implementation_version == 2147483646
+	and type(fenced_non_finite_raw.non_finite_numbers) == "table"
+	and #fenced_non_finite_raw.non_finite_numbers == 3,
+	"quarantine fence did not preserve the persisted non-finite sidecar markers")
+
+local release_pending, release_pending_code = RecordStore.Mock.mark_quarantine_release_pending_async(
+	store_name, scope, quarantine_key,
+	quarantine_id, resolution_id, "operator", "verified non-finite sidecar release",
+	quarantine_fence.SourceRevision
+)
+assert(release_pending_code == "success" and release_pending ~= nil
+	and release_pending.Phase == "release_pending",
+	"non-finite profile did not enter release-pending quarantine state")
+local released_quarantine, release_code = RecordStore.Mock.release_quarantine_fence_async(
+	store_name, scope, quarantine_key, quarantine_id, resolution_id
+)
+assert(release_code == "success" and released_quarantine ~= nil and released_quarantine.Quarantined == false,
+	"non-finite profile quarantine fence did not release")
+local released_non_finite_raw = RecordStore.Mock.get_record_raw(store_name, scope, quarantine_key)
+assert(type(released_non_finite_raw) == "table" and released_non_finite_raw.implementation_version == 2
+	and type(released_non_finite_raw.non_finite_numbers) == "table"
+	and #released_non_finite_raw.non_finite_numbers == 3,
+	"quarantine release did not restore the original non-finite sidecar envelope")
+local quarantine_reload, quarantine_reload_message = quarantine_record:Open({})
+assert_opened(quarantine_reload, quarantine_reload_message, "loaded")
+local quarantine_data = quarantine_record:Get()
+assert(type(quarantine_data) == "table" and quarantine_data.positive == math.huge
+	and quarantine_data.negative == -math.huge
+	and type(quarantine_data.not_a_number) == "number" and math.isnan(quarantine_data.not_a_number),
+	"quarantine fence/release did not preserve positive infinity, negative infinity and NaN")
+local quarantine_reload_close, quarantine_reload_close_message = quarantine_record:Close()
+assert_opened(quarantine_reload_close, quarantine_reload_close_message, "closed")
+
 -- A scalar root value uses an empty marker path and must also round-trip.
 local scalar = RecordStore.Mock.new(store_name, scope, "scalar-root", { schema_version = 1 })
 local scalar_open, scalar_open_message = scalar:Open(-math.huge)
@@ -130,6 +194,71 @@ assert_opened(scalar_reload, scalar_reload_message, "loaded")
 assert(scalar:Get() == -math.huge, "root-level negative infinity failed the persistence round trip")
 local scalar_close_2, scalar_close_message_2 = scalar:Close()
 assert_opened(scalar_close_2, scalar_close_message_2, "closed")
+
+-- The documented depth limit is 64 edges from the profile root. Copying,
+-- encoding, and restoring a non-finite value at that exact boundary must agree.
+local function make_nested_value(child_tables: number, value: number)
+	local root = {}
+	local cursor = root
+	for _ = 1, child_tables do
+		local child = {}
+		cursor.child = child
+		cursor = child
+	end
+	cursor.value = value
+	return root
+end
+
+local function read_nested_value(root, child_tables: number)
+	local cursor = root
+	for _ = 1, child_tables do
+		cursor = cursor.child
+	end
+	return cursor.value
+end
+
+local boundary_key = "depth-boundary"
+local boundary = RecordStore.Mock.new(store_name, scope, boundary_key, { schema_version = 1 })
+local boundary_open, boundary_open_message = boundary:Open({})
+assert_opened(boundary_open, boundary_open_message, "created")
+local boundary_update, boundary_update_message = boundary:Update(function(current)
+	current.boundary = make_nested_value(62, math.huge)
+	return current
+end)
+assert_opened(boundary_update, boundary_update_message, "success")
+local boundary_close, boundary_close_message = boundary:Close()
+assert_opened(boundary_close, boundary_close_message, "closed")
+
+local boundary_raw = RecordStore.Mock.get_record_raw(store_name, scope, boundary_key)
+assert(type(boundary_raw) == "table" and type(boundary_raw.non_finite_numbers) == "table",
+	"depth-boundary save did not write its non-finite sidecar")
+local maximum_depth_marker_found = false
+for _, marker in ipairs(boundary_raw.non_finite_numbers) do
+	if marker.kind == "positive_infinity" and #marker.path == 64
+		and marker.path[1].kind == "string" and marker.path[1].key == "boundary"
+		and marker.path[64].kind == "string" and marker.path[64].key == "value"
+	then
+		maximum_depth_marker_found = true
+		break
+	end
+end
+assert(maximum_depth_marker_found, "the maximum supported depth did not preserve its 64-segment sidecar path")
+
+local boundary_reload, boundary_reload_message = boundary:Open({})
+assert_opened(boundary_reload, boundary_reload_message, "loaded")
+assert(read_nested_value(boundary.Data.boundary, 62) == math.huge,
+	"non-finite value at the maximum supported depth did not round-trip")
+
+local over_depth_update, over_depth_message = boundary:Update(function(current)
+	current.over_depth = make_nested_value(63, math.huge)
+	return current
+end)
+assert(over_depth_update == "validation" and string.find(over_depth_message or "", "invalid data", 1, true) ~= nil,
+	"a value one level beyond the depth limit was not rejected")
+assert(boundary.Data.over_depth == nil and read_nested_value(boundary.Data.boundary, 62) == math.huge,
+	"rejecting an over-depth mutation changed the existing profile")
+local boundary_close_again, boundary_close_again_message = boundary:Close()
+assert_opened(boundary_close_again, boundary_close_again_message, "closed")
 
 -- Invalid sidecar paths must fail closed instead of silently corrupting the payload.
 local bad_seed, bad_seed_message = RecordStore.Mock.seed_record_raw(store_name, scope, "bad-sidecar", {
