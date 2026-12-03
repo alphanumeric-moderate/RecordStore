@@ -97,21 +97,21 @@ local function median(values)
 end
 
 local cases = 0
-for _, queue_size in QUEUE_SIZES do
-	for _, lane_count in LANE_COUNTS do
+for _, queue_size in ipairs(QUEUE_SIZES) do
+	for _, lane_count in ipairs(LANE_COUNTS) do
 		local current_samples = table.create(REPEATS)
 		local scan_samples = table.create(REPEATS)
 		for repeat_index = 1, REPEATS do
 			local governor, in_flight = build_fixture(queue_size, lane_count)
 			local started = os.clock()
-			for _, item in in_flight do
+			for _, item in ipairs(in_flight) do
 				assert(governor:MarkCompleted(item.id, "committed"), "indexed completion failed")
 			end
 			current_samples[repeat_index] = (os.clock() - started) * 1_000_000 / IN_FLIGHT_COUNT
 
 			local scan_governor, scan_in_flight = build_fixture(queue_size, lane_count)
 			started = os.clock()
-			for _, item in scan_in_flight do
+			for _, item in ipairs(scan_in_flight) do
 				legacy_lane_cleanup_scan(scan_governor, item.id)
 			end
 			scan_samples[repeat_index] = (os.clock() - started) * 1_000_000 / IN_FLIGHT_COUNT

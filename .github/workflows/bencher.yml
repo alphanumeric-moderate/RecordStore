@@ -62,6 +62,11 @@ jobs:
         timeout-minutes: 5
         run: lune run bench/scheduler_completion_scaling.bench.luau
 
+      - name: Run DRR completion scaling diagnostics
+        if: ${{ env.BENCHER_API_KEY != '' }}
+        timeout-minutes: 5
+        run: lune run bench/scheduler_completion_scaling.bench.luau
+
       - name: Run DRR lane-cardinality diagnostics
         if: ${{ env.BENCHER_API_KEY != '' }}
         timeout-minutes: 5
