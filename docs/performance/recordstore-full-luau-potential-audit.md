@@ -1,10 +1,10 @@
-# RecordStore.luau: full Luau optimization, redesign, and removal audit
+# RecordStore performance implementation plan
 
 **Audited revision:** main, 8b7acb68429040339094becd1229426a723691b8  
 **Target:** src/PlayerDataInitializer/RecordStore.luau  
 **Source size:** 26,193 lines, approximately 1.06 MB  
 **Compiler directives:** --!strict and --!optimize 2  
-**Intent:** complete opportunity inventory and evidence plan; not an unverified source rewrite.
+**Intent:** implementation record plus evidence-gated performance roadmap. Completed changes, regression coverage and benchmark evidence are distinguished from work that remains conditional.
 
 ## 1. Executive summary
 
@@ -71,23 +71,17 @@ This section distinguishes existing optimizations from remaining candidates.
 - Dependency waiter indexes update dependent readiness when prerequisites transition.
 - Scheduler hot-path regressions protect against accidentally consulting diagnostic snapshots while dispatching ordinary work.
 
-#### P0: remove repeated whole-queue work from completion-time DRR cleanup
+#### Implemented: indexed active-lane lifecycle for completion-time DRR cleanup
 
-**Location:** governor MarkCompleted, approximately lines 2,367–2,385.
+**Location:** governor MarkCompleted, active-lane registration and priority-inheritance helpers.
 
-When DRR deficits exist, completion rebuilds the active lane-key set by scanning the full queued array and then all known in-flight work, before deleting deficits whose lanes are no longer active.
+Commit f37e610d436eea816d220747b3ef8aaf2ddd676b replaces the completion-time scan over the full queued array and in-flight records with private active-lane reference counts. Queue-to-in-flight selection preserves one membership reference; enqueue and retry requeue register membership; cancellation, terminal preflight outcomes and completion remove it. A lane's DRR deficit is discarded as soon as its final active record leaves.
 
-**Candidate:** maintain private active-lane reference counts or equivalent lifecycle-owned membership as items enter/leave queued and in-flight states. Completion could then retire a deficit when its lane's live count reaches zero without rescanning the queue and all known items.
+Time-dependent inherited priority is part of the index contract. A revision-guarded expiry min-heap invalidates superseded events, moves active records from the inherited lane back to the base lane at expiry, and is compacted from live records. Dependent cancellation or completion similarly restores prerequisite membership. The shadow scheduler receives copied lane counts and an expiry heap rebuilt against its cloned item state.
 
-**Required proof:**
+**Regression:** bench/run_advanced_scheduler_regression.luau covers shared-lane deficit retention, final-member cleanup, inheritance start and release, cancellation, expiry, and retry requeue. Strict Luau type-check and the full regression workflow passed on implementation head f37e610d436eea816d220747b3ef8aaf2ddd676b.
 
-- Every enqueue, cancellation, expiry, admission rejection, selection, retry/reschedule, completion and shutdown transition updates membership exactly once.
-- A queued-to-in-flight transition cannot double-count or temporarily disappear.
-- Effective lane keys account for inherited priority and time-based expiry of inherited priority. A cached key is unsafe if scheduled_lane(item, now) changes without a queue mutation.
-- DRR deficit lifetime, fairness, cursor movement and cleanup semantics remain identical.
-- Add state-machine/property tests comparing the indexed version against a simple reference implementation over randomized transitions.
-
-**Measurement:** completion cost at 0, 1, 16, 256, 2,048 and 8,192 queued/in-flight items, with both one and many distinct lanes. Include allocation and GC measurements. Keep the index only if completion improves enough to justify lifecycle bookkeeping.
+**Measurement:** bench/scheduler_completion_scaling.bench.luau records completion latency across 128–8,192 queued items and 1, 8, and 64 active lane groups. It measures the removed queue/in-flight lane-scan subroutine separately. Diagnostic results are kept outside production Hyperfine measurements. No speedup percentage is claimed until same-runner results are inspected.
 
 #### P0: reduce DRR lane-key sorting and cursor lookup
 
@@ -99,17 +93,15 @@ When DRR deficits exist, completion rebuilds the active lane-key set by scanning
 
 **Measured next:** `bench/drr_lane_cardinality.bench.luau` varies queue depth (128–8,192) and distinct lane cardinality (1–2,048) independently. Queue construction is outside the timed selection. A persistent ordered-lane structure remains deferred until these measurements and a mutation/expiry reference model justify its additional lifecycle state.
 
-#### P1: cache service-time P95 rather than sorting samples during candidate scoring
+#### Implemented: exact service-time P95 cache per sample-window revision
 
-**Location:** estimated_service_time_ms, approximately lines 1,157–1,170; sample-window update helpers near the beginning of the module.
+**Location:** sample_window_p95 and the fixed-capacity SampleWindow.
 
-The scoring path obtains sample-window values, sorts them, and selects the P95 element. A selection may score multiple candidates from the same operation class; a per-selection cache avoids duplicate work within that call, but a later selection recomputes the percentile.
+Each 256-sample window tracks a mutation revision and memoizes the exact P95 result for that revision. Appends and ring-buffer overwrites advance the revision; subsequent reads reuse the cached percentile until another sample changes the window. The implementation retains the existing sorted-sample definition, ceil(count * 0.95), and empty-window nil behavior. It does not replace exact P95 with an approximation.
 
-**Candidate:** update an exact or bounded-approximation percentile summary when observations enter the fixed-size sample window, or cache a versioned percentile per operation class and refresh it when the sample window changes.
+**Regression:** the bounded scheduler metrics regression checks zero initial computations, one computation after the first request, cache reuse for unchanged data, and invalidation and recomputation after a sample mutation. A diagnostic counter tracks actual P95 sorting work.
 
-**Required proof:** match the existing sample-window eviction and percentile definition, preserve empty/single-sample behavior, and invalidate cached percentiles on every window mutation/reset. Do not silently replace exact P95 with an approximation.
-
-**Measurement:** weighted/deadline selection with 1, 8, 32 and maximum supported operation classes; small and full sample windows.
+**Remaining measurement:** compare weighted and deadline selection across operation-class cardinalities and sample-window sizes. This is validation of an implemented optimization, not an outstanding implementation candidate.
 
 #### P1: reduce repeated candidate state evaluation only where it can be made current
 
@@ -262,13 +254,17 @@ Relevant implementations:
 - Worker around lines 25,563–25,984.
 - Transient messaging around lines 25,985–26,193.
 
-#### P1: benchmark producer/idempotency lookup by segment occupancy
+#### Implemented: thresholded per-operation Durable Streams lookup indexes
 
-Publish paths search event IDs and producer IDs/sequences in retained segment messages. Cost is bounded by storage protocol limits, but may grow with segment size and batch size.
+Both batch publish paths build temporary by_event_id and nested by_producer_sequence maps when segment.messages multiplied by the prepared batch size reaches the 1,536 lookup threshold. The maps exist only for the current operation and current segment. They are not persisted, do not add per-event writes, and do not change the producer checkpoint or single-UpdateAsync append protocol.
 
-**Candidate:** retain a bounded per-segment event/producer lookup structure or compact producer-sequence checkpoint only if it reduces repeated scans without adding per-event writes or unbounded durable state. The existing producer sequence checkpoint and single-UpdateAsync batch append contract must not be weakened.
+The correctness regression covers duplicate retries, producer-sequence conflicts, mixed event and producer lookups, threshold activation, segment capacity, rollover, and commit-then-error reconciliation. The persisted segment remains the authoritative source of truth.
 
-**Required proof:** duplicate retries after pruning, changed-content conflicts, sequence gaps, historical retries, rollover, checkpoint recovery and batch atomicity all remain correct.
+#### P1: complete high-cardinality break-even measurement for segment-local indexes
+
+The segment format caps a segment at 64 messages, so a single segment can materialize at most 64 distinct nested producer maps even though the partition-level producer population supports 128 identities. The expanded bench/durable_streams_index_break_even.bench.luau varies producer pools of 1, 4, 16, 32, 64 and 128; for the 128-producer case it uses two legal 64-message segment fixtures with disjoint producer identities, covering the full partition population while measuring each segment-local index separately. It also reports the observed distinct producer count per segment.
+
+The matrix varies segment occupancy, batch size and publish scenario around the production 1,536 threshold. This benchmark validates the cost of transient index construction, not a persistent partition-wide index. Duplicate retries after pruning, changed-content conflicts, sequence gaps, historical retries, rollover, checkpoint recovery and batch atomicity remain protected by regression tests.
 
 #### P1: reduce integrity recomputation only with a stable private representation
 
