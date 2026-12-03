@@ -1895,6 +1895,13 @@ do
 	local inherited_until = expiring_prerequisite.inherited_until_ms
 	assert(type(inherited_until) == "number", "inherited prerequisite did not receive an expiry")
 	now_ms = inherited_until + 1
+	local shadow_preview = expiring:ShadowNext("drr")
+	assert(shadow_preview == nil or type(shadow_preview) == "table", "shadow selection returned an invalid result")
+	assert(expiring.known[expiring_prerequisite.id].inherited_lane == "normal",
+		"shadow expiry mutated live inherited priority")
+	assert(expiring.drr_lane_counts[expiry_normal_key] == 1
+		and expiring.drr_lane_counts[expiry_background_key] == nil,
+		"shadow expiry mutated live DRR lane counts")
 	assert(expiring:Reschedule(expiring_prerequisite.id, now_ms), "expired inherited work could not be requeued")
 	assert(expiring.drr_lane_counts[expiry_normal_key] == nil, "expired inherited priority remained indexed")
 	assert(expiring.drr_lane_counts[expiry_background_key] == 1, "expiry did not restore the base lane reference")
