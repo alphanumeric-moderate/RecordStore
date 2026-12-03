@@ -1837,7 +1837,16 @@ do
 		lane = "normal",
 		drr_active_lane_key = spoofed_victim_key,
 		drr_inheritance_revision = 9007199254740991,
+		inherited_lane = "background",
+		inherited_until_ms = now_ms + 60000,
+		inherited_from = "untrusted-dependent",
 	})
+	local sanitized_item = spoofed_membership.known["drr-spoof-item"]
+	assert(sanitized_item.inherited_lane == nil and sanitized_item.inherited_until_ms == nil
+		and sanitized_item.inherited_from == nil,
+		"caller-supplied priority-inheritance metadata was retained")
+	assert(sanitized_item.drr_inheritance_revision == nil,
+		"caller-supplied inheritance revision was retained")
 	assert(spoofed_membership.drr_lane_counts[spoofed_victim_key] == 1,
 		"copied enqueue metadata decremented another lane's active reference")
 	assert(spoofed_membership.drr_lane_counts[spoofed_item_key] == 1,

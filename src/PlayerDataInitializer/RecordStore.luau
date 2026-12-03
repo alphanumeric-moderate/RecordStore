@@ -1880,6 +1880,9 @@ do
 			end
 			value.drr_active_lane_key = nil
 			value.drr_inheritance_revision = nil
+			value.inherited_lane = nil
+			value.inherited_until_ms = nil
+			value.inherited_from = nil
 			if value.work_class ~= nil and not valid_text(value.work_class, 64) then return { code = "invalid", message = "work_class must be 1..64 bytes" } end
 			if value.operation_class ~= nil and not valid_text(value.operation_class, 64) then return { code = "invalid", message = "operation_class must be 1..64 bytes" } end
 			if value.available_at_ms ~= nil and not finite(value.available_at_ms) then return { code = "invalid", message = "available_at_ms must be finite" } end
