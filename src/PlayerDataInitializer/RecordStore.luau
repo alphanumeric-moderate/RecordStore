@@ -310,6 +310,7 @@ do
 			terminal_preflight_count = 0, terminal_preflight_policy_revision = 1, terminal_preflight_items = {}, terminal_preflight_order = {}, terminal_preflight_positions = {}, terminal_preflight_tail = 0,
 			operation_metric_preflight_count = 0, operation_metric_preflight_order = {}, operation_metric_preflight_positions = {}, operation_metric_preflight_tail = 0,
 			wake_heap = {}, wake_sequence = 0,
+			drr_lane_counts = {}, drr_inheritance_heap = {},
 			read_units_in_flight = 0, write_units_in_flight = 0,
 			estimated_bytes_in_flight = 0, handler_slots_in_flight = 0,
 			request_budgets = { read = nil, write = nil, sampled_at_ms = nil },
@@ -1134,6 +1135,8 @@ do
 			bucket.max_wait_ms = math.max(bucket.max_wait_ms, age_ms)
 			append_sample(bucket.samples, age_ms)
 		end
+		local refresh_drr_lane_membership: (EmbeddedSchedulerDynamicRecord, EmbeddedSchedulerDynamicRecord, number) -> ()
+		local index_drr_inheritance_expiry: (EmbeddedSchedulerDynamicRecord, EmbeddedSchedulerDynamicRecord) -> ()
 		local function inherit_ready_prerequisites(self: EmbeddedSchedulerDynamicRecord, dependent: EmbeddedSchedulerDynamicRecord, instant: number)
 			if dependent.lane ~= "high" then return end
 			if not finite(dependent.deadline_ms)
@@ -1158,6 +1161,8 @@ do
 					prerequisite.inherited_lane = "normal"
 					prerequisite.inherited_until_ms = now + self.policy.priority_inheritance_max_ms
 					prerequisite.inherited_from = dependent.id
+					index_drr_inheritance_expiry(self, prerequisite)
+					refresh_drr_lane_membership(self, prerequisite, now)
 				end
 			end
 		end
@@ -1221,6 +1226,95 @@ do
 				.. component(item.work_class or "default")
 				.. component(local_lane)
 				.. component(item.service_class or "best_effort")
+		end
+		local function decrement_drr_lane_count(self: EmbeddedSchedulerDynamicRecord, key: string)
+			local count = self.drr_lane_counts[key]
+			if count == nil then return end
+			if count <= 1 then
+				self.drr_lane_counts[key] = nil
+				self.drr_deficit[key] = nil
+			else
+				self.drr_lane_counts[key] = count - 1
+			end
+		end
+		local function remove_drr_lane_membership(self: EmbeddedSchedulerDynamicRecord, item: EmbeddedSchedulerDynamicRecord)
+			local previous_key = item.drr_active_lane_key
+			if previous_key == nil then return end
+			item.drr_active_lane_key = nil
+			decrement_drr_lane_count(self, previous_key)
+		end
+		refresh_drr_lane_membership = function(
+			self: EmbeddedSchedulerDynamicRecord,
+			item: EmbeddedSchedulerDynamicRecord,
+			instant: number
+		)
+			if item.queued ~= true and item.dispatch_state ~= "in_flight" then
+				remove_drr_lane_membership(self, item)
+				return
+			end
+			local next_key = lane_key(item, instant, scheduled_lane(item, instant))
+			local previous_key = item.drr_active_lane_key
+			if previous_key == next_key then return end
+			if previous_key ~= nil then decrement_drr_lane_count(self, previous_key) end
+			local count = self.drr_lane_counts[next_key]
+			if count == nil then self.drr_deficit[next_key] = nil end
+			self.drr_lane_counts[next_key] = (count or 0) + 1
+			item.drr_active_lane_key = next_key
+		end
+		local function rebuild_drr_inheritance_heap(self: EmbeddedSchedulerDynamicRecord)
+			local rebuilt = {}
+			for id, item in pairs(self.known) do
+				if item.inherited_lane ~= nil and finite(item.inherited_until_ms) then
+					heap_push(rebuilt, {
+						id = id,
+						item = item,
+						due_at_ms = item.inherited_until_ms,
+						sequence = item.drr_inheritance_revision or 0,
+						revision = item.drr_inheritance_revision or 0,
+					})
+				end
+			end
+			self.drr_inheritance_heap = rebuilt
+		end
+		index_drr_inheritance_expiry = function(
+			self: EmbeddedSchedulerDynamicRecord,
+			item: EmbeddedSchedulerDynamicRecord
+		)
+			local revision = (item.drr_inheritance_revision or 0) + 1
+			item.drr_inheritance_revision = revision
+			heap_push(self.drr_inheritance_heap, {
+				id = item.id,
+				item = item,
+				due_at_ms = item.inherited_until_ms,
+				sequence = revision,
+				revision = revision,
+			})
+			if #self.drr_inheritance_heap > self.policy.queue_capacity * 4 then
+				rebuild_drr_inheritance_heap(self)
+			end
+		end
+		local function expire_drr_inheritance(self: EmbeddedSchedulerDynamicRecord, instant: number)
+			local heap = self.drr_inheritance_heap
+			while true do
+				local event = heap[1]
+				if event == nil then return end
+				local item = event.item
+				local valid = self.known[event.id] == item
+					and item.drr_inheritance_revision == event.revision
+					and item.inherited_until_ms == event.due_at_ms
+					and item.inherited_lane ~= nil
+				if not valid then
+					heap_pop(heap)
+				elseif event.due_at_ms > instant then
+					return
+				else
+					heap_pop(heap)
+					item.inherited_lane = nil
+					item.inherited_until_ms = nil
+					item.drr_inheritance_revision = (item.drr_inheritance_revision or 0) + 1
+					refresh_drr_lane_membership(self, item, instant)
+				end
+			end
 		end
 		local function choose_index(
 			self: EmbeddedSchedulerDynamicRecord,
@@ -1748,6 +1842,7 @@ do
 			self.queue[self.queue_tail] = item
 			self.queue_count += 1
 			self.queue_positions[item.id] = self.queue_tail
+			refresh_drr_lane_membership(self, item, now_ms())
 		end
 		local function remove_queued_item(
 			self: EmbeddedSchedulerDynamicRecord,
@@ -1774,6 +1869,7 @@ do
 			if self.known[item.id] or self.completed[item.id] == true or self.failed[item.id] ~= nil then
 				return { code = "duplicate", message = "work ID is active or has retained terminal history" }
 			end
+			expire_drr_inheritance(self, now_ms())
 			local lane = if item.lane == nil then "normal" else item.lane
 			if lane ~= "high" and lane ~= "normal" and lane ~= "background" and lane ~= "lease_renewal" then return { code = "invalid", message = "unsupported lane" } end
 			local copy_ok, value = pcall(copy_bounded, item, MAX_SCHEDULER_COPY_NODES)
@@ -2001,6 +2097,7 @@ do
 			end
 			remove_queued_item(self, queue_index, item)
 			item.queued = false
+			remove_drr_lane_membership(self, item)
 			unindex_retry_item(self, item)
 			unregister_dependency_waiters(self, item)
 			item.terminal_result = {
@@ -2013,6 +2110,7 @@ do
 		end
 		function governor:TakeNext(renewal_mode)
 			local now = now_ms()
+			expire_drr_inheritance(self, now)
 			drain_operation_metric_preflight(self, now)
 			local priority_indices = self.selection_scratch.priority_inheritance_indices
 			table.clear(priority_indices)
@@ -2036,6 +2134,7 @@ do
 						if failed_dependency ~= nil then
 							remove_queued_item(self, index, item)
 							item.queued = false
+							remove_drr_lane_membership(self, item)
 							unindex_retry_item(self, item)
 							local dependency_code = self.failed[failed_dependency]
 							item.terminal_result = {
@@ -2050,6 +2149,7 @@ do
 						elseif item.expires_at_ms and item.expires_at_ms <= now then
 							remove_queued_item(self, index, item)
 							item.queued = false
+							remove_drr_lane_membership(self, item)
 							unindex_retry_item(self, item)
 							self.stats.scheduled_expired += 1
 							item.terminal_result = { code = "expired", message = "scheduled work expired before it could start" }
@@ -2090,6 +2190,7 @@ do
 								self.stats.rejected += 1
 								remove_queued_item(self, index, item)
 								item.queued = false
+								remove_drr_lane_membership(self, item)
 								unindex_retry_item(self, item)
 								unregister_dependency_waiters(self, item)
 								item.terminal_result = admission_terminal_result
@@ -2203,6 +2304,7 @@ do
 				return false, "local queue full; capacity is reserved for internal critical work"
 			end
 			local now = now_ms()
+			expire_drr_inheritance(self, now)
 			local cooldown_until = self.retry_cooldown_until[item.owner_id] or 0
 			local next_due = math.max(due_at_ms, cooldown_until, now)
 			item.due_at_ms = next_due
@@ -2319,7 +2421,7 @@ do
 			for id, item in pairs(self.known) do
 				known[id] = queued_by_id[id] or copy(item)
 			end
-			return {
+			local shadow = {
 				queue = queue, queue_count = #queue, queue_tail = #queue, queue_positions = queue_positions,
 				completed = copy(self.completed), known = known,
 				failed = copy(self.failed), active_owner = copy(self.active_owner),
@@ -2330,6 +2432,7 @@ do
 				high_streak = self.high_streak, urgent_streak = self.urgent_streak,
 				policy = copy(self.policy), in_flight = self.in_flight, by_class = copy(self.by_class),
 				active_tickets = copy(self.active_tickets),
+				drr_lane_counts = copy(self.drr_lane_counts), drr_inheritance_heap = {},
 				wake_heap = copy(self.wake_heap), wake_sequence = self.wake_sequence,
 				retry_cooldown_until = copy(self.retry_cooldown_until),
 				retry_heaps_by_owner = copy(self.retry_heaps_by_owner),
@@ -2343,9 +2446,12 @@ do
 				scheduler_metrics = copy(self.scheduler_metrics),
 				circuits = copy(self.circuits), stats = copy(self.stats),
 			}
+			rebuild_drr_inheritance_heap(shadow)
+			return shadow
 		end
 		function governor:MarkCompleted(id, outcome)
 			if not valid_text(id, 128) then return false, "invalid id" end
+			expire_drr_inheritance(self, now_ms())
 			local code = if type(outcome) == "table" then outcome.code else outcome
 			local item = self.known[id]
 			if item == nil then
@@ -2372,6 +2478,7 @@ do
 					else self.active_critical_by_owner[item.owner_id] = critical_count end
 				end
 			end
+			remove_drr_lane_membership(self, item)
 			release_dependencies(self, item)
 			self.known[id] = nil
 			if item ~= nil then unindex_retry_item(self, item) end
@@ -2381,6 +2488,8 @@ do
 					prerequisite.inherited_lane = nil
 					prerequisite.inherited_until_ms = nil
 					prerequisite.inherited_from = nil
+					prerequisite.drr_inheritance_revision = (prerequisite.drr_inheritance_revision or 0) + 1
+					refresh_drr_lane_membership(self, prerequisite, now_ms())
 				end
 			end
 			if code == nil or code == true or code == "success" or code == "committed"
@@ -2398,25 +2507,8 @@ do
 				self.completed[id] = nil
 				remember_terminal(self, id, tostring(code or "unknown"))
 			end
-			local drr_deficit = self.drr_deficit
-			if next(drr_deficit) ~= nil then
-				if self.queue_count == 0 and next(self.active_owner) == nil then
-					table.clear(drr_deficit)
-				else
-					local active_lane_keys = self.selection_scratch.active_lane_keys
-					table.clear(active_lane_keys)
-					local instant = now_ms()
-					for index = 1, self.queue_tail do
-						local queued = self.queue[index]
-						if queued ~= nil then active_lane_keys[lane_key(queued, instant)] = true end
-					end
-					for _, known_item in pairs(self.known) do
-						if known_item.dispatch_state == "in_flight" then active_lane_keys[lane_key(known_item, instant)] = true end
-					end
-					for key in pairs(drr_deficit) do
-						if not active_lane_keys[key] then drr_deficit[key] = nil end
-					end
-				end
+			if next(self.drr_lane_counts) == nil then
+				table.clear(self.drr_deficit)
 			end
 			self.stats.completed += 1
 			prune_terminal_history(self)
@@ -2424,6 +2516,7 @@ do
 		end
 		function governor:ShadowNext(algorithm)
 			local shadow = make_shadow_state(self)
+			expire_drr_inheritance(shadow, now_ms())
 			local index = choose_index(shadow, algorithm or shadow.policy.shadow_algorithm)
 			return if index then copy(shadow.queue[index]) else nil
 		end
