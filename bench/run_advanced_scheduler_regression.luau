@@ -1841,9 +1841,48 @@ do
 	assert(indexed_completion.drr_lane_counts[normal_key] == nil, "empty lane retained an active reference")
 	assert(indexed_completion.drr_deficit[normal_key] == nil, "empty lane retained its DRR deficit")
 
+	local terminal_preflight = new_scheduler()
+	local terminal_owner = "drr-terminal-owner"
+	local terminal_work_class = "drr-terminal-work"
+	local terminal_key = lane_key(terminal_owner, terminal_work_class, "normal", "best_effort")
+	enqueue(terminal_preflight, {
+		id = "drr-terminal-expired",
+		owner_id = terminal_owner,
+		work_class = terminal_work_class,
+		lane = "normal",
+		expires_at_ms = now_ms - 1,
+	})
+	enqueue(terminal_preflight, {
+		id = "drr-terminal-ready",
+		owner_id = terminal_owner,
+		work_class = terminal_work_class,
+		lane = "normal",
+	})
+	assert(terminal_preflight.drr_lane_counts[terminal_key] == 2,
+		"terminal preflight fixture did not register both queued records")
+	local expired_terminal, expired_terminal_status = terminal_preflight:TakeNext()
+	assert(expired_terminal ~= nil and expired_terminal_status == "expired",
+		"terminal preflight did not return the expired record")
+	assert(terminal_preflight.drr_lane_counts[terminal_key] == 1,
+		"terminal expiry did not release its DRR lane membership")
+	assert(terminal_preflight:MarkCompleted(expired_terminal.id, "expired"),
+		"terminal expired record could not be finalized")
+	assert(terminal_preflight.drr_lane_counts[terminal_key] == 1,
+		"terminal completion double-decremented the remaining lane member")
+	local terminal_ready, terminal_ready_status = terminal_preflight:TakeNext()
+	assert(terminal_ready ~= nil and terminal_ready_status == "success"
+		and terminal_ready.id == "drr-terminal-ready",
+		"terminal preflight changed the surviving lane's selection")
+	assert(terminal_preflight:MarkCompleted(terminal_ready.id, "committed"),
+		"terminal surviving record did not complete")
+	assert(terminal_preflight.drr_lane_counts[terminal_key] == nil
+		and terminal_preflight.drr_deficit[terminal_key] == nil,
+		"terminal preflight lane retained state after its last completion")
+
 	local inherited = new_scheduler()
 	local inherited_background_key = lane_key("drr-inherited-owner", "drr-inherited-work", "background", "best_effort")
 	local inherited_normal_key = lane_key("drr-inherited-owner", "drr-inherited-work", "normal", "best_effort")
+	local inherited_high_key = lane_key("drr-inherited-owner", "drr-inherited-work", "high", "interactive")
 	enqueue(inherited, {
 		id = "drr-inherited-prerequisite",
 		owner_id = "drr-inherited-owner",
@@ -1865,6 +1904,8 @@ do
 		and inherited_prerequisite.id == "drr-inherited-prerequisite", "inherited prerequisite was not dispatched")
 	local cancelled_dependent = inherited:CancelQueued("drr-inherited-dependent")
 	assert(cancelled_dependent ~= nil, "inherited dependent could not be cancelled")
+	assert(inherited.drr_lane_counts[inherited_high_key] == nil,
+		"cancellation did not immediately release the dependent lane membership")
 	assert(inherited:MarkCompleted("drr-inherited-dependent", "cancelled"), "inherited dependent did not complete cancellation")
 	assert(inherited.drr_lane_counts[inherited_normal_key] == nil, "cancellation left a reference on the inherited lane")
 	assert(inherited.drr_lane_counts[inherited_background_key] == 1, "cancellation did not restore the prerequisite's base lane reference")
