@@ -67,7 +67,7 @@ assert(math.isnan(record:Get().not_a_number))
 
 `Record:Patch(operations)` is an opt-in path-based alternative for table-backed record roots. It applies a non-empty, dense list of at most 128 operations in order. Each path contains 1 to 64 string dictionary keys or positive integer array indices.
 
-Configured validators receive an isolated copy of the candidate data. They are predicates, not transformation callbacks: mutations made to the validator argument are discarded, and validators must not yield.
+Configured validators receive an isolated copy of the candidate data. They are predicates, not transformation callbacks: mutations made to the validator argument are discarded, and validators must not yield. Validators can run from inside retryable UpdateAsync transforms, so they must also be deterministic and free of external or process-local side effects. Use them only to return an acceptance decision; do not issue requests, send messages, mutate Instances, or change application state.
 
 ```lua
 local status, message = record:Patch({
@@ -769,11 +769,13 @@ if preview_result == "success" then
 end
 ```
 
-The preview is a dry run only. It runs non-yielding migration callbacks against a read-only snapshot, validates each step, and returns bounded path/type changes without writing migrated data. The registration registry and preview remain process-local; the separate RecordStoreV2 migration-manifest workflow provides explicit durable, guarded execution and quarantine records. Profiles are not automatically migrated by `Open`, and each application's migration definition, backfill inventory, compatibility window and rollback acceptance must still be configured and verified.
+The preview is a dry run only. It runs non-yielding migration callbacks against a read-only snapshot, validates each step, and returns bounded path/type changes without writing migrated data. The registration registry and preview remain process-local; the separate RecordStoreV2 migration-manifest workflow provides explicit durable, guarded execution and quarantine records. Profiles are not automatically migrated by the preview, and each application's migration definition, backfill inventory, compatibility window and rollback acceptance must still be configured and verified. The per-record `migrations` and `legacy_decoder` callbacks used by `Record:Open` can run inside the retryable profile-key `UpdateAsync` transform. They must be deterministic for their inputs, non-yielding, and free of external or process-local side effects; a transform retry may execute them again even though only one resulting envelope is committed.
 
 ## Transactional inbox, idempotent transactions, and outbox delivery
 
 `Record:TransactAsync` and `Record:ApplyInboxAsync` are opt-in through `transactional_operations_enabled = true`. `Record:CommitWithOutboxAsync` commits the source-profile mutation, the operation receipt, and bounded outbox intents in one profile-key `UpdateAsync`; it does not itself deliver to destination profiles. 
+
+The reducer supplied to `TransactAsync`, `ApplyInboxAsync`, or `CommitWithOutboxAsync` runs inside the profile-key `UpdateAsync` transform. Roblox may invoke that transform more than once when resolving contention, so reducers must be deterministic for their inputs, non-yielding, and free of external or process-local side effects. A reducer should only calculate the next profile data and result from the supplied current data/input. Do not send messages, call other stores or services, grant purchases, mutate Instances, or update application state from the reducer. The runtime wrapper rejects a yielding reducer but cannot prevent side effects or make them replay-safe. Persist follow-up work as an outbox intent and perform it separately using a stable idempotency key.
 
 `Record:GetOutboxAsync(max_events?)` returns pending and unresolved events in creation-time/event-ID order. The page size defaults to 8 and is bounded at 16. `Record:DispatchOutboxAsync(dispatcher, max_events?)` invokes an application-supplied dispatcher for that bounded page and returns the number of deliveries whose receipt was confirmed.
 

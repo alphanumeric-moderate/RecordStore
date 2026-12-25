@@ -16060,6 +16060,11 @@ local function open_internal(state: InternalState, default_data: JsonValue?, rec
 				recovering_history = true
 				recovery_applied = true
 			end
+			if raw == nil and recovery_candidate ~= nil then
+				decision = "conflict"
+				decision_message = "record disappeared while corruption recovery was being prepared"
+				return nil, nil, nil
+			end
 			if raw == nil then
 				envelope = {
 					implementation_version = IMPLEMENTATION_VERSION,
