@@ -775,6 +775,8 @@ The preview is a dry run only. It runs non-yielding migration callbacks against 
 
 `Record:TransactAsync` and `Record:ApplyInboxAsync` are opt-in through `transactional_operations_enabled = true`. `Record:CommitWithOutboxAsync` commits the source-profile mutation, the operation receipt, and bounded outbox intents in one profile-key `UpdateAsync`; it does not itself deliver to destination profiles. 
 
+The reducer supplied to `TransactAsync`, `ApplyInboxAsync`, or `CommitWithOutboxAsync` runs inside the profile-key `UpdateAsync` transform. Roblox may invoke that transform more than once when resolving contention, so reducers must be deterministic for their inputs, non-yielding, and free of external or process-local side effects. A reducer should only calculate the next profile data and result from the supplied current data/input. Do not send messages, call other stores or services, grant purchases, mutate Instances, or update application state from the reducer. The runtime wrapper rejects a yielding reducer but cannot prevent side effects or make them replay-safe. Persist follow-up work as an outbox intent and perform it separately using a stable idempotency key.
+
 `Record:GetOutboxAsync(max_events?)` returns pending and unresolved events in creation-time/event-ID order. The page size defaults to 8 and is bounded at 16. `Record:DispatchOutboxAsync(dispatcher, max_events?)` invokes an application-supplied dispatcher for that bounded page and returns the number of deliveries whose receipt was confirmed.
 
 Use a stable event ID as the destination's idempotency key. The callback should return `true, durable_receipt_id` only after it can verify durable acceptance for that same event ID. A plain, non-durable acknowledgement is not sufficient.
