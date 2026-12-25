@@ -492,3 +492,48 @@ do
 		and (raw_after_reconcile.data :: { [string]: any }).Coins == 999,
 		"Reconcile mutated a future implementation envelope")
 end
+
+-- Case 7: do not turn a prepared corruption recovery into record creation if the
+-- current key disappears before the recovery UpdateAsync.
+RecordStore.Mock.reset()
+do
+	local store_name = "RecordStore_CompatibilityRegression"
+	local scope = "global"
+	local key = "generation-zero-history-disappears-test"
+	local valid_baseline = {
+		implementation_version = 1,
+		schema_version = 1,
+		revision = 9,
+		fencing_generation = 0,
+		created_at = 100,
+		updated_at = 100,
+		data = { Coins = 456, Inventory = { "Staff" } },
+		user_ids = {},
+		write_id = "historical-generation-zero-baseline",
+	}
+	local seed_result, seed_message = RecordStore.Mock.seed_record_raw(store_name, scope, key, valid_baseline)
+	assert(seed_result == "success", seed_message or "failed to seed historical baseline")
+
+	local corrupt_current = table.clone(valid_baseline)
+	corrupt_current.fencing_generation = "invalid"
+	corrupt_current.write_id = "corrupt-current-version"
+	local corrupt_result, corrupt_message = RecordStore.Mock.seed_record_raw(store_name, scope, key, corrupt_current)
+	assert(corrupt_result == "success", corrupt_message or "failed to seed corrupt current version")
+
+	local record = RecordStore.Mock.new(store_name, scope, key, { schema_version = 1, retry_attempts = 2 })
+	RecordStore.Mock.set_before_next_update(function()
+		RecordStore.Mock.set_before_next_update(function()
+			local remove_result, remove_message = RecordStore.Mock.seed_record_raw(store_name, scope, key, nil)
+			assert(remove_result == "success", remove_message or "failed to remove current key")
+		end)
+	end)
+
+	local open_result, open_message = record:Open({ Coins = 0, Inventory = {} })
+	assert(open_result == "conflict",
+		("Open silently treated a key removed during historical recovery as a new record: %s: %s")
+			:format(open_result, open_message or "no message"))
+	assert(RecordStore.Mock.get_record_raw(store_name, scope, key) == nil,
+		"Open recreated a key after historical recovery had already been selected")
+	assert(record:GetState() ~= "active",
+		"Open activated a default profile after the selected recovery state disappeared")
+end
