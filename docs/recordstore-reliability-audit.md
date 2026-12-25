@@ -1,6 +1,6 @@
 # RecordStore.luau reliability audit
 
-**Status:** Not started  
+**Status:** In progress — one confirmed recovery defect fixed; remaining audit areas are open  
 **Target:** `src/PlayerDataInitializer/RecordStore.luau`  
 **Starting revision:** `00d26156df86432e94622b425bf15045aa645249` (PR #82 head)  
 **Parent PR:** [#82 - Implement performance improvements in RecordStore](https://github.com/alphanumeric-moderate/RecordStore/pull/82)
@@ -26,18 +26,18 @@ This is a reliability audit, not a performance rewrite. Performance changes are 
 
 | Area | Required review questions | Status |
 |---|---|---|
-| Record lifecycle and session ownership | Are open, renew, takeover, close, release, shutdown, and recovery transitions fenced against stale owners and stale generations? Can any path publish a terminal state before durable confirmation? | Not started |
+| Record lifecycle and session ownership | Are open, renew, takeover, close, release, shutdown, and recovery transitions fenced against stale owners and stale generations? Can any path publish a terminal state before durable confirmation? | Partial — RS-REL-001 fixed; remaining lifecycle paths are not yet fully audited. |
 | DataStore writes and uncertain outcomes | Are operation IDs, write IDs, revisions, and owner tokens sufficient to reconcile commit-then-error, timeout, replay, and ambiguous release/write outcomes without overwriting newer state? | Not started |
 | UpdateAsync transform contracts | Are all transforms pure, deterministic, non-yielding, and safe under repeated invocation? Are values captured by transforms immutable for the duration of the call? | Not started |
 | Snapshot and revision consistency | Can a stale snapshot, cached read, old KeyInfo, or delayed completion move local state backward or clear newer dirty data? | Not started |
 | Serialization and envelope compatibility | Are shape, depth, size, metadata, non-finite sidecars, legacy decoding, future versions, and malformed envelopes validated before publication? Can partial decoding mutate visible state? | Not started |
 | Mutation and validation APIs | Are Update, Patch, Reconcile, validators, change observers, and public Data mutation tracking isolated and atomic on errors or reentrancy? | Not started |
 | Mailbox V2 durability | Are reservation, append, index, ordering, claim, acknowledgement, retry, recovery, dead-letter, reclaim, and legacy migration transitions safe under interruption and duplicate execution? | Not started |
-| Transactions, inbox, and outbox | Are operation receipts and dedupe identities stable? Can reducer replay, partial outbox delivery, inbox acknowledgement, or pruning lose or duplicate an application effect? | Not started |
+| Transactions, inbox, and outbox | Are operation receipts and dedupe identities stable? Can reducer replay, partial outbox delivery, inbox acknowledgement, or pruning lose or duplicate an application effect? | Partial — reducer replay requirements documented; transaction and delivery paths remain under review. |
 | Durable Streams | Are producer checkpoints, event IDs, partition sequence, segment integrity, consumer fencing, cursor advancement, retention floors, and cleanup restart-safe? | Not started |
 | Scheduler and request governor | Can admission, retry, cancellation, dependencies, priority inheritance, lease-renewal reservations, shutdown, or scheduler handoff starve or strand required durability work? | Not started |
 | Erasure and quarantine | Can a profile be resurrected or written after an erasure/quarantine fence? Are version purges, release-pending transitions, and recovery operations safe to retry? | Not started |
-| Mock and test fidelity | Do tests cover commit-then-error, transform replay, delays, concurrency/interleavings, stale generations, partial cleanup, and shutdown? Which claims remain mock-only? | Not started |
+| Mock and test fidelity | Do tests cover commit-then-error, transform replay, delays, concurrency/interleavings, stale generations, partial cleanup, and shutdown? Which claims remain mock-only? | Partial — deterministic recovery-disappearance interleaving added; broader test-fidelity review remains open. |
 | Public API and operational diagnostics | Do result codes, health snapshots, diagnostics, and lifecycle flags accurately represent durable state and uncertainty? Are failure details actionable without exposing sensitive payloads? | Not started |
 
 ## Finding format
@@ -55,6 +55,28 @@ Every confirmed finding must include:
 
 Potential concerns that cannot be reproduced or established from source must be recorded as open questions, not asserted as defects.
 
+## Findings
+
+### RS-REL-001 — Open can create defaults after selecting a historical recovery candidate
+
+- **Severity:** Medium.
+- **Location:** `src/PlayerDataInitializer/RecordStore.luau:16063-16068` at the fixed revision.
+- **Invariant violated:** A prepared corruption-recovery attempt must not fall through to first-time initialization. A missing, corrupt, or changed durable record must fail closed rather than silently creating defaults.
+- **Failure sequence:** Open observes a corrupt current envelope; an uncached read obtains its version; historical lookup selects a valid prior envelope; before the next UpdateAsync attempt, the current key disappears; the transform receives nil. Before the fix, the nil branch created a default envelope, and Open returned `created`, discarding the already-selected recovery candidate.
+- **Impact:** A recoverable historical profile was not restored and the API reported successful creation instead of surfacing the concurrent disappearance. This could mask lost player progress and interfere with operator recovery.
+- **Correction:** When raw is nil while recovery_candidate is present, the transform now returns `conflict` without writing.
+- **Regression:** Case 7 in `tests/RecordStore_OpenCorrupt_CompatibilityRegression.server.luau` injects the disappearance through the mock's one-shot pre-update hook. It asserted `conflict` and no recreated key. The test-only commit [595a471](https://github.com/alphanumeric-moderate/RecordStore/commit/595a471d6964801142827bd6fdde46d4db26d00d) reproduced the defect: Open returned `created`. The workflow printed the failed assertion before its job timeout.
+- **Verification:** The fix is in [5301460](https://github.com/alphanumeric-moderate/RecordStore/commit/53014603531c80043a1fb5a2aa9066bfbd386536). The full Lune regression workflow [51725511364](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/51725511364) and strict Luau type-check workflow [51725511346](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/51725511346) passed. This is mock/Lune evidence only; real DataStore removal-versus-UpdateAsync behavior and multi-server acceptance have not been tested in Roblox.
+
+### RS-REL-002 — Transaction reducer replay requirements were not explicit in the README
+
+- **Severity:** Low (public API contract/documentation gap).
+- **Location:** `src/PlayerDataInitializer/RecordStore.luau:19083, 19499` and the transaction section of `README.md`.
+- **Invariant at risk:** A reducer invoked from an UpdateAsync transform must be deterministic, non-yielding, and free of external or process-local side effects because the platform may invoke the transform more than once.
+- **Failure sequence:** A caller places an external action inside a reducer. Under contention or transform replay, the reducer can run more than once even though only one durable transformation is committed, duplicating the external action.
+- **Correction:** The README now states the reducer contract for TransactAsync, ApplyInboxAsync, and CommitWithOutboxAsync, explains that the runtime can reject yields but cannot prevent side effects, and directs follow-up work through an outbox.
+- **Regression:** Documentation-only correction; no runtime behavior changed. Reducer replay is covered by the mock's transform-replay facility, but a dedicated callback-side-effect test was not added.
+- **Verification:** README change committed in [9e517c4](https://github.com/alphanumeric-moderate/RecordStore/commit/9e517c46bc09fd37387fe03b8cc0778fc0421e65). Full Lune and strict type-check workflows passed on the underlying source fix revision. No Roblox live acceptance is claimed.
 ## Completion criteria
 
 The audit is complete only when:
@@ -66,4 +88,4 @@ The audit is complete only when:
 - Required Roblox Studio or multi-server acceptance tests are performed for claims that depend on actual DataStore, MessagingService, shutdown, or cross-server semantics; otherwise those claims remain unverified.
 - The PR description records the final audited revision, findings, fixes, checks, and remaining risks.
 
-**Current state:** This file establishes scope and acceptance criteria only. It does not claim that source review, findings, implementation, or validation have been completed.
+**Current state:** The audit is in progress. RS-REL-001 is fixed and verified by the full Lune regression and strict type-check workflows; RS-REL-002 is a documentation correction. The remaining coverage rows are not complete, and Roblox live acceptance has not been performed.
