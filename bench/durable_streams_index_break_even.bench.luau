@@ -326,69 +326,69 @@ for _, producer_fixture in ipairs(PRODUCER_FIXTURES) do
 				"segment fixture did not reach its expected producer cardinality")
 			local product = segment_size * batch_size
 			for _, scenario in ipairs(SCENARIOS) do
-			local batch = create_batch(segment, batch_size, scenario)
-			local scan_warmup = scan_batch(segment, batch)
-			local index_warmup = indexed_batch(segment, batch)
-			expect(scan_warmup == index_warmup, "scan and indexed lookup disagree during warmup")
+				local batch = create_batch(segment, batch_size, scenario)
+				local scan_warmup = scan_batch(segment, batch)
+				local index_warmup = indexed_batch(segment, batch)
+				expect(scan_warmup == index_warmup, "scan and indexed lookup disagree during warmup")
 
-			local scan_samples: { number } = table.create(SAMPLE_COUNT)
-			local index_samples: { number } = table.create(SAMPLE_COUNT)
-			for sample = 1, SAMPLE_COUNT do
-				local scan_elapsed: number
-				local index_elapsed: number
-				local scan_checksum: number
-				local index_checksum: number
-				if sample % 2 == 1 then
-					scan_elapsed, scan_checksum = measure_scan(segment, batch)
-					index_elapsed, index_checksum = measure_indexed(segment, batch)
-				else
-					index_elapsed, index_checksum = measure_indexed(segment, batch)
-					scan_elapsed, scan_checksum = measure_scan(segment, batch)
+				local scan_samples: { number } = table.create(SAMPLE_COUNT)
+				local index_samples: { number } = table.create(SAMPLE_COUNT)
+				for sample = 1, SAMPLE_COUNT do
+					local scan_elapsed: number
+					local index_elapsed: number
+					local scan_checksum: number
+					local index_checksum: number
+					if sample % 2 == 1 then
+						scan_elapsed, scan_checksum = measure_scan(segment, batch)
+						index_elapsed, index_checksum = measure_indexed(segment, batch)
+					else
+						index_elapsed, index_checksum = measure_indexed(segment, batch)
+						scan_elapsed, scan_checksum = measure_scan(segment, batch)
+					end
+					expect(scan_checksum == index_checksum, "scan and indexed lookup disagree during a timed sample")
+					scan_samples[sample] = scan_elapsed
+					index_samples[sample] = index_elapsed
 				end
-				expect(scan_checksum == index_checksum, "scan and indexed lookup disagree during a timed sample")
-				scan_samples[sample] = scan_elapsed
-				index_samples[sample] = index_elapsed
-			end
 
-			local scan_median = median(scan_samples)
-			local index_median = median(index_samples)
-			local ratio = index_median / math.max(scan_median, 0.000001)
-			local band = threshold_band(product)
-			local summary_key = scenario .. "-" .. band .. "-pool-" .. tostring(producer_fixture.pool)
-				.. "-offset-" .. tostring(producer_fixture.offset)
-			local summary = summaries[summary_key]
-			if summary == nil then
-				summary = {
-					scenario = scenario,
-					band = band,
-					producer_pool = producer_fixture.pool,
-					producer_offset = producer_fixture.offset,
-					cases = 0,
-					index_wins = 0,
-					ratios = {},
-				}
-				summaries[summary_key] = summary
-			end
-			summary.cases += 1
-			if ratio < 1 then
-				summary.index_wins += 1
-			end
-			summary.ratios[#summary.ratios + 1] = ratio
-			case_count += 1
+				local scan_median = median(scan_samples)
+				local index_median = median(index_samples)
+				local ratio = index_median / math.max(scan_median, 0.000001)
+				local band = threshold_band(product)
+				local summary_key = scenario .. "-" .. band .. "-pool-" .. tostring(producer_fixture.pool)
+					.. "-offset-" .. tostring(producer_fixture.offset)
+				local summary = summaries[summary_key]
+				if summary == nil then
+					summary = {
+						scenario = scenario,
+						band = band,
+						producer_pool = producer_fixture.pool,
+						producer_offset = producer_fixture.offset,
+						cases = 0,
+						index_wins = 0,
+						ratios = {},
+					}
+					summaries[summary_key] = summary
+				end
+				summary.cases += 1
+				if ratio < 1 then
+					summary.index_wins += 1
+				end
+				summary.ratios[#summary.ratios + 1] = ratio
+				case_count += 1
 
-			print(string.format(
-				"[durable-stream-index-break-even] scenario=%s producer_pool=%d producer_offset=%d segment_producers=%d segment=%d batch=%d product=%d scan_us=%.3f indexed_us=%.3f indexed_over_scan=%.3f",
-				scenario,
-				producer_fixture.pool,
-				producer_fixture.offset,
-				segment_producers,
-				segment_size,
-				batch_size,
-				product,
-				scan_median,
-				index_median,
-				ratio
-			))
+				print(string.format(
+					"[durable-stream-index-break-even] scenario=%s producer_pool=%d producer_offset=%d segment_producers=%d segment=%d batch=%d product=%d scan_us=%.3f indexed_us=%.3f indexed_over_scan=%.3f",
+					scenario,
+					producer_fixture.pool,
+					producer_fixture.offset,
+					segment_producers,
+					segment_size,
+					batch_size,
+					product,
+					scan_median,
+					index_median,
+					ratio
+				))
 			end
 		end
 	end

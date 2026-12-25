@@ -4,11 +4,36 @@ type ScheduledItem = {
 	id: string,
 	owner_id: string,
 	lane: string,
-	work_class: string,
-	service_class: string,
+	work_class: string?,
+	service_class: string?,
+	operation_class: string?,
+	read_units: number?,
+	write_units: number?,
+	estimated_bytes: number?,
+	handler_slots: number?,
 	inherited_lane: string?,
 	inherited_until_ms: number?,
 	dispatch_state: string?,
+}
+
+type SchedulerPolicySnapshot = {
+	revision: number,
+}
+
+type SchedulerStats = {
+	policy: SchedulerPolicySnapshot,
+}
+
+type SchedulerPolicyPatch = {
+	revision: number,
+	algorithm: string,
+	queue_capacity: number,
+	max_per_owner_in_flight: number,
+}
+
+type EnqueueResult = {
+	code: string,
+	message: string?,
 }
 
 type Governor = {
@@ -19,9 +44,9 @@ type Governor = {
 	known: { [string]: ScheduledItem },
 	active_owner: { [string]: number },
 	selection_scratch: { active_lane_keys: { [string]: boolean } },
-	Stats: (self: Governor) -> any,
-	SetPolicy: (self: Governor, policy: any) -> (boolean, string?),
-	Enqueue: (self: Governor, item: any) -> any,
+	Stats: (self: Governor) -> SchedulerStats,
+	SetPolicy: (self: Governor, policy: SchedulerPolicyPatch) -> (boolean, string?),
+	Enqueue: (self: Governor, item: ScheduledItem) -> EnqueueResult,
 	TakeNext: (self: Governor, renewal_mode: boolean?) -> (ScheduledItem?, string),
 	MarkCompleted: (self: Governor, id: string, outcome: string) -> (boolean, string?),
 }
@@ -32,17 +57,14 @@ type SchedulerModule = {
 
 local Scheduler: SchedulerModule = require("./RobloxShim").load_scheduler()
 
-local Scheduler = require("./RobloxShim").load_scheduler()
-
 local QUEUE_SIZES = { 128, 512, 2048, 8192 }
 local LANE_COUNTS = { 1, 8, 64 }
 local IN_FLIGHT_COUNT = 8
 local REPEATS = 5
 local NOW_MS = 1_800_000_000_000
 
-local function component(value: unknown): string
-	local text = tostring(value or "default")
-	return tostring(#text) .. ":" .. text
+local function component(value: string): string
+	return tostring(#value) .. ":" .. value
 end
 
 local function lane_key(item: ScheduledItem, now: number): string

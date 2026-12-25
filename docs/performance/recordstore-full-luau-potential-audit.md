@@ -81,7 +81,7 @@ Time-dependent inherited priority is part of the index contract. A revision-guar
 
 **Regression:** bench/run_advanced_scheduler_regression.luau covers shared-lane deficit retention, final-member cleanup, inheritance start and release, cancellation, expiry, and retry requeue. Strict Luau type-check and the full regression workflow passed on implementation head f37e610d436eea816d220747b3ef8aaf2ddd676b.
 
-**Measurement:** bench/scheduler_completion_scaling.bench.luau records completion latency across 128–8,192 queued items and 1, 8, and 64 active lane groups. It measures the removed queue/in-flight lane-scan subroutine separately. Diagnostic results are kept outside production Hyperfine measurements. No speedup percentage is claimed until same-runner results are inspected.
+**Measurement:** bench/scheduler_completion_scaling.bench.luau records completion latency across 128–8,192 queued items and 1, 8, and 64 active lane groups. The 12-case Lune diagnostic completed in [Bencher run 47139948561](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/47139948561). It compares the current `MarkCompleted` path with the removed lane-scan subroutine alone, so it is useful for scaling and attribution but is not an equivalent end-to-end old-versus-new benchmark. No overall speedup percentage is claimed. Diagnostic results remain outside production Hyperfine measurements.
 
 #### P0: reduce DRR lane-key sorting and cursor lookup
 
@@ -470,7 +470,7 @@ Per the explicit instruction for this continuation, no independent reviewer is b
 
 ## 12. Phase A–C implementation progress
 
-The following items have now been implemented on this audit branch. The original main revision and its benchmark inputs remain the comparison base; results are not described as a speedup until the current paired benchmark job finishes.
+The following items have now been implemented on this audit branch. The original main revision and its benchmark inputs remain the comparison base. Bencher executes the PR candidate only and compares it with stored historical thresholds; it does not execute main and the candidate back-to-back on one runner, so no causal speedup percentage is claimed from those report deltas.
 
 ### Phase A — baselines
 
@@ -485,7 +485,7 @@ The following items have now been implemented on this audit branch. The original
 - **Implemented:** DRR's cursor lookup uses binary search over the same lexicographically sorted lane-key list. Cursor rotation, missing-cursor fallback and lane sort order remain unchanged.
 - **Implemented:** DRR candidate collection reuses the effective lane already computed for the current eligibility pass; it does not persist a time-sensitive lane key or skip per-selection checks.
 - **Implemented:** the DRR round bound is exactly `ceil(max_item_cost / drr_quantum)`, backed by a maximum-cost/minimum-weight regression.
-- **Deferred:** completion-time active-lane reference counts. Effective lane assignment can change as inherited priority expires, independently of queue membership. A lifecycle-maintained counter is unsafe until time-dependent lane identity can be represented and tested correctly.
+- **Implemented (see Section 4.1):** completion-time DRR cleanup uses private active-lane reference counts plus a revision-guarded inheritance-expiry min-heap. Queue/in-flight membership changes update the counts; expiry events invalidate superseded inherited-lane entries, restore base-lane membership, and are compacted from live records. Regression coverage covers inheritance start, release and expiry, cancellation, completion, and retry requeue. This explicitly represents the time-dependent lane identity that made a bare lifecycle counter unsafe.
 - **Deferred:** replacing the sorted lane-key structure. The new queue-depth × lane-cardinality diagnostic measures its cost before any more complex ordering structure is considered.
 
 ### Phase C — Mailbox V2 and Durable Streams
@@ -564,7 +564,7 @@ The current candidate run's runner log identifies Azure `westus`; the earlier co
 
 The previous statement that report `01a222a5-9ef1-77ac-8fa4-352e6d4ed65d` was a completed no-alert report is withdrawn: its linked Actions run 46156962770 was cancelled during the publish step. The prior completed report 01a221a3-a0a2-728c-ae39-8b626de6d358 from run 46133362345 had two alerts (Reconcile and Update validation), not zero.
 
-**Cutoff fix and remeasurement.** The 13-alert report predates commit `f8ec53cd7edec84301fe0b3d260ee46a08880316`, which corrected the Durable Streams production index threshold from 256 to the benchmark-supported 1536. That report does not validate the corrected implementation. The corrected source is undergoing fresh regression, type-check, Bencher, CodSpeed CPU-simulation and Update Latency workflows; acceptance must be based on those checks after they complete.
+**Cutoff fix and remeasurement.** The 13-alert report predates commit `f8ec53cd7edec84301fe0b3d260ee46a08880316`, which corrected the Durable Streams production index threshold from 256 to the benchmark-supported 1536. That report does not validate the corrected implementation. On the current PR head `00d26156df86432e94622b425bf15045aa645249`, all five verification workflows completed successfully: [full Lune regression](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/47139948669), [strict Luau type-check](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/47139949100), [CodSpeed CPU simulation](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/47139948700), [RecordStore Update Latency](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/47139949133), and [Bencher Continuous Benchmarks](https://github.com/alphanumeric-moderate/RecordStore/actions/runs/47139948561). Bencher published [report `01a23c91-bb56-740a-9e3e-54cddf989250`](https://bencher.dev/perf/alphanumeric-moderate-s-project/reports/01a23c91-bb56-740a-9e3e-54cddf989250); its candidate-only/historical-threshold comparison is not same-runner paired evidence and does not establish a Roblox-runtime speedup.
 
 The CodSpeed CPU-simulation workflow is a hosted CPU simulation, not a Roblox Macro Runner measurement or evidence of Roblox VM native-code performance. Regardless of CI results, Roblox Studio multi-server/DataStore acceptance, live throttling/cache tests, MemoryStore/Messaging behavior, and Roblox Script Profiler/MicroProfiler measurements have not been performed. Lune mocks and hosted runner measurements cannot establish those platform-specific properties.
 
