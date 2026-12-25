@@ -1,4 +1,4 @@
---!nocheck
+--!strict
 -- PR #33 advanced-scheduler public behavior regression suite.
 local Scheduler = require("./RobloxShim").load_scheduler()
 local task = require("@lune/task")
@@ -158,6 +158,89 @@ enqueue(drr_high_burst, {
 })
 take(drr_high_burst, "drr-high-first")
 take(drr_high_burst, "drr-normal-after-burst")
+
+-- The minimum DRR weight must still admit a maximum-cost item at the exact
+-- mathematical bound ceil(max_item_cost / drr_quantum).
+local maximum_cost_drr = new_scheduler()
+local maximum_cost_policy = maximum_cost_drr:Stats().policy
+assert(maximum_cost_drr:SetPolicy({
+	revision = maximum_cost_policy.revision + 1,
+	algorithm = "drr",
+	drr_quantum = 1,
+	max_item_cost = 32,
+}), "maximum-cost DRR policy was rejected")
+enqueue(maximum_cost_drr, {
+	id = "minimum-weight-maximum-cost",
+	owner_id = "minimum-weight-owner",
+	work_class = "critical",
+	operation_class = "tracing",
+	lane = "background",
+	service_class = "best_effort",
+	cost = 32,
+})
+local maximum_cost_item, maximum_cost_status = maximum_cost_drr:TakeNext(false)
+assert(maximum_cost_item ~= nil and maximum_cost_status == "success"
+	and maximum_cost_item.id == "minimum-weight-maximum-cost",
+	"minimum-weight DRR lane did not admit a maximum-cost item at the exact round bound")
+local expected_maximum_cost_lane_key = "20:minimum-weight-owner"
+	.. "8:critical"
+	.. "10:background"
+	.. "11:best_effort"
+assert(maximum_cost_drr.drr_deficit[expected_maximum_cost_lane_key] == 0,
+	"maximum-cost DRR selection did not consume the exact accumulated deficit")
+assert(maximum_cost_drr:MarkCompleted(maximum_cost_item.id, "committed"),
+	"maximum-cost DRR item did not complete")
+
+-- A cursor in the middle of the sorted lane list must rotate after its exact lane,
+-- even when earlier lane keys are inserted after the previous selection.
+local cursor_search = new_scheduler()
+for owner_index = 8, 17 do
+	local owner_id = ("cursor-%02d"):format(owner_index)
+	for item_index = 1, 2 do
+		enqueue(cursor_search, {
+			id = ("cursor-search-%02d-%d"):format(owner_index, item_index),
+			owner_id = owner_id,
+			lane = "normal",
+			work_class = "cursor-search",
+			service_class = "normal",
+			operation_class = "read",
+		})
+	end
+end
+take(cursor_search, "cursor-search-08-1")
+for owner_index = 0, 7 do
+	local owner_id = ("cursor-%02d"):format(owner_index)
+	for item_index = 1, 2 do
+		enqueue(cursor_search, {
+			id = ("cursor-search-%02d-%d"):format(owner_index, item_index),
+			owner_id = owner_id,
+			lane = "normal",
+			work_class = "cursor-search",
+			service_class = "normal",
+			operation_class = "read",
+		})
+	end
+end
+take(cursor_search, "cursor-search-09-1")
+
+-- When the previous cursor lane has drained, selection starts at the first live lane.
+local missing_cursor = new_scheduler()
+enqueue(missing_cursor, {
+	id = "missing-cursor-a",
+	owner_id = "missing-cursor-a",
+	lane = "normal",
+	work_class = "missing-cursor",
+	service_class = "normal",
+})
+enqueue(missing_cursor, {
+	id = "missing-cursor-b",
+	owner_id = "missing-cursor-b",
+	lane = "normal",
+	work_class = "missing-cursor",
+	service_class = "normal",
+})
+take(missing_cursor, "missing-cursor-a")
+take(missing_cursor, "missing-cursor-b")
 
 -- DRR shares service across equally weighted owner/work-class lanes.
 local fair = new_scheduler()
@@ -1728,6 +1811,182 @@ assert(ordered_prerequisite ~= nil and ordered_status == "success"
 	and ordered_prerequisite.id == "ordered-inheritance-prerequisite"
 	and ordered_prerequisite.inherited_from == "ordered-inheritance-oldest",
 	"scan fusion changed priority-inheritance ownership order")
+
+-- DRR completion bookkeeping remains exact across completion, cancellation, inheritance expiry and retry.
+do
+	local function lane_key(owner_id, work_class, lane, service_class)
+		local function part(value)
+			return tostring(#value) .. ":" .. value
+		end
+		return part(owner_id) .. part(work_class) .. part(lane) .. part(service_class)
+	end
+
+	local spoofed_membership = new_scheduler()
+	local spoofed_victim_key = lane_key("drr-spoof-victim", "drr-spoof-work", "background", "best_effort")
+	local spoofed_item_key = lane_key("drr-spoof-item", "drr-spoof-work", "normal", "best_effort")
+	enqueue(spoofed_membership, {
+		id = "drr-spoof-victim",
+		owner_id = "drr-spoof-victim",
+		work_class = "drr-spoof-work",
+		lane = "background",
+	})
+	enqueue(spoofed_membership, {
+		id = "drr-spoof-item",
+		owner_id = "drr-spoof-item",
+		work_class = "drr-spoof-work",
+		lane = "normal",
+		drr_active_lane_key = spoofed_victim_key,
+		drr_inheritance_revision = 9007199254740991,
+		inherited_lane = "background",
+		inherited_until_ms = now_ms + 60000,
+		inherited_from = "untrusted-dependent",
+	})
+	local sanitized_item = spoofed_membership.known["drr-spoof-item"]
+	assert(sanitized_item.inherited_lane == nil and sanitized_item.inherited_until_ms == nil
+		and sanitized_item.inherited_from == nil,
+		"caller-supplied priority-inheritance metadata was retained")
+	assert(sanitized_item.drr_inheritance_revision == nil,
+		"caller-supplied inheritance revision was retained")
+	assert(spoofed_membership.drr_lane_counts[spoofed_victim_key] == 1,
+		"copied enqueue metadata decremented another lane's active reference")
+	assert(spoofed_membership.drr_lane_counts[spoofed_item_key] == 1,
+		"copied enqueue metadata prevented registration of its actual lane")
+
+	local owner = "drr-index-owner"
+	local work_class = "drr-index-work"
+	local normal_key = lane_key(owner, work_class, "normal", "best_effort")
+	local indexed_completion = new_scheduler()
+	enqueue(indexed_completion, { id = "drr-index-first", owner_id = owner, work_class = work_class, lane = "normal" })
+	enqueue(indexed_completion, { id = "drr-index-second", owner_id = owner, work_class = work_class, lane = "normal" })
+	assert(type(indexed_completion.drr_lane_counts) == "table", "scheduler did not initialize the active DRR lane index")
+	local first_active, first_active_status = indexed_completion:TakeNext()
+	assert(first_active ~= nil and first_active_status == "success", "first indexed completion fixture was not dispatched")
+	assert(indexed_completion.drr_lane_counts[normal_key] == 2, "queue-to-in-flight transition changed active lane cardinality")
+	assert(indexed_completion.drr_deficit[normal_key] ~= nil, "selected lane did not retain its DRR deficit")
+	assert(indexed_completion:MarkCompleted(first_active.id, "committed"), "first indexed completion failed")
+	assert(indexed_completion.drr_lane_counts[normal_key] == 1, "completion removed a lane that still had active work")
+	assert(indexed_completion.drr_deficit[normal_key] ~= nil, "completion discarded a deficit while the lane remained active")
+	local second_active, second_active_status = indexed_completion:TakeNext()
+	assert(second_active ~= nil and second_active_status == "success", "second indexed completion fixture was not dispatched")
+	assert(indexed_completion:MarkCompleted(second_active.id, "committed"), "second indexed completion failed")
+	assert(indexed_completion.drr_lane_counts[normal_key] == nil, "empty lane retained an active reference")
+	assert(indexed_completion.drr_deficit[normal_key] == nil, "empty lane retained its DRR deficit")
+
+	local terminal_preflight = new_scheduler()
+	local terminal_owner = "drr-terminal-owner"
+	local terminal_work_class = "drr-terminal-work"
+	local terminal_key = lane_key(terminal_owner, terminal_work_class, "normal", "best_effort")
+	enqueue(terminal_preflight, {
+		id = "drr-terminal-expired",
+		owner_id = terminal_owner,
+		work_class = terminal_work_class,
+		lane = "normal",
+		expires_at_ms = now_ms - 1,
+	})
+	enqueue(terminal_preflight, {
+		id = "drr-terminal-ready",
+		owner_id = terminal_owner,
+		work_class = terminal_work_class,
+		lane = "normal",
+	})
+	assert(terminal_preflight.drr_lane_counts[terminal_key] == 2,
+		"terminal preflight fixture did not register both queued records")
+	local expired_terminal, expired_terminal_status = terminal_preflight:TakeNext()
+	assert(expired_terminal ~= nil and expired_terminal_status == "expired",
+		"terminal preflight did not return the expired record")
+	assert(terminal_preflight.drr_lane_counts[terminal_key] == 1,
+		"terminal expiry did not release its DRR lane membership")
+	assert(terminal_preflight:MarkCompleted(expired_terminal.id, "expired"),
+		"terminal expired record could not be finalized")
+	assert(terminal_preflight.drr_lane_counts[terminal_key] == 1,
+		"terminal completion double-decremented the remaining lane member")
+	local terminal_ready, terminal_ready_status = terminal_preflight:TakeNext()
+	assert(terminal_ready ~= nil and terminal_ready_status == "success"
+		and terminal_ready.id == "drr-terminal-ready",
+		"terminal preflight changed the surviving lane's selection")
+	assert(terminal_preflight:MarkCompleted(terminal_ready.id, "committed"),
+		"terminal surviving record did not complete")
+	assert(terminal_preflight.drr_lane_counts[terminal_key] == nil
+		and terminal_preflight.drr_deficit[terminal_key] == nil,
+		"terminal preflight lane retained state after its last completion")
+
+	local inherited = new_scheduler()
+	local inherited_background_key = lane_key("drr-inherited-owner", "drr-inherited-work", "background", "best_effort")
+	local inherited_normal_key = lane_key("drr-inherited-owner", "drr-inherited-work", "normal", "best_effort")
+	local inherited_high_key = lane_key("drr-inherited-owner", "drr-inherited-work", "high", "interactive")
+	enqueue(inherited, {
+		id = "drr-inherited-prerequisite",
+		owner_id = "drr-inherited-owner",
+		work_class = "drr-inherited-work",
+		lane = "background",
+	})
+	enqueue(inherited, {
+		id = "drr-inherited-dependent",
+		owner_id = "drr-inherited-owner",
+		work_class = "drr-inherited-work",
+		lane = "high",
+		service_class = "interactive",
+		dependencies = { "drr-inherited-prerequisite" },
+	})
+	assert(inherited.drr_lane_counts[inherited_background_key] == nil, "priority inheritance left a reference on the original lane")
+	assert(inherited.drr_lane_counts[inherited_normal_key] == 1, "priority inheritance did not move its lane reference")
+	local inherited_prerequisite, inherited_status = inherited:TakeNext()
+	assert(inherited_prerequisite ~= nil and inherited_status == "success"
+		and inherited_prerequisite.id == "drr-inherited-prerequisite", "inherited prerequisite was not dispatched")
+	local cancelled_dependent = inherited:CancelQueued("drr-inherited-dependent")
+	assert(cancelled_dependent ~= nil, "inherited dependent could not be cancelled")
+	assert(inherited.drr_lane_counts[inherited_high_key] == nil,
+		"cancellation did not immediately release the dependent lane membership")
+	assert(inherited:MarkCompleted("drr-inherited-dependent", "cancelled"), "inherited dependent did not complete cancellation")
+	assert(inherited.drr_lane_counts[inherited_normal_key] == nil, "cancellation left a reference on the inherited lane")
+	assert(inherited.drr_lane_counts[inherited_background_key] == 1, "cancellation did not restore the prerequisite's base lane reference")
+	assert(inherited:MarkCompleted(inherited_prerequisite.id, "committed"), "inherited prerequisite did not complete")
+
+	local expiring = new_scheduler()
+	local expiry_owner = "drr-expiry-owner"
+	local expiry_work_class = "drr-expiry-work"
+	local expiry_background_key = lane_key(expiry_owner, expiry_work_class, "background", "best_effort")
+	local expiry_normal_key = lane_key(expiry_owner, expiry_work_class, "normal", "best_effort")
+	enqueue(expiring, {
+		id = "drr-expiry-prerequisite",
+		owner_id = expiry_owner,
+		work_class = expiry_work_class,
+		lane = "background",
+	})
+	enqueue(expiring, {
+		id = "drr-expiry-dependent",
+		owner_id = expiry_owner,
+		work_class = expiry_work_class,
+		lane = "high",
+		service_class = "interactive",
+		dependencies = { "drr-expiry-prerequisite" },
+	})
+	local expiring_prerequisite = expiring:TakeNext()
+	assert(expiring_prerequisite ~= nil and expiring_prerequisite.id == "drr-expiry-prerequisite",
+		"expiring prerequisite was not dispatched")
+	local inherited_until = expiring_prerequisite.inherited_until_ms
+	assert(type(inherited_until) == "number", "inherited prerequisite did not receive an expiry")
+	now_ms = inherited_until + 1
+	local shadow_preview = expiring:ShadowNext("drr")
+	assert(shadow_preview == nil or type(shadow_preview) == "table", "shadow selection returned an invalid result")
+	assert(expiring.known[expiring_prerequisite.id].inherited_lane == "normal",
+		"shadow expiry mutated live inherited priority")
+	assert(expiring.drr_lane_counts[expiry_normal_key] == 1
+		and expiring.drr_lane_counts[expiry_background_key] == nil,
+		"shadow expiry mutated live DRR lane counts")
+	assert(expiring:Reschedule(expiring_prerequisite.id, now_ms), "expired inherited work could not be requeued")
+	assert(expiring.drr_lane_counts[expiry_normal_key] == nil, "expired inherited priority remained indexed")
+	assert(expiring.drr_lane_counts[expiry_background_key] == 1, "expiry did not restore the base lane reference")
+	assert(expiring.known[expiring_prerequisite.id].inherited_lane == nil, "expiry left inherited priority active")
+	assert(expiring.known[expiring_prerequisite.id].inherited_from == "drr-expiry-dependent",
+		"expiry changed the one-inheritance-per-dependent rule")
+	local resumed_prerequisite, resumed_status = expiring:TakeNext()
+	assert(resumed_prerequisite ~= nil and resumed_status == "success"
+		and resumed_prerequisite.id == "drr-expiry-prerequisite"
+		and resumed_prerequisite.inherited_lane == nil,
+		"expired inheritance was reapplied to the same dependent")
+	assert(expiring:MarkCompleted(resumed_prerequisite.id, "committed"), "requeued prerequisite did not complete")
+end
 
 -- Urgent-deadline selection is bounded so deadlines do not starve older lane work.
 local urgent = new_scheduler()
