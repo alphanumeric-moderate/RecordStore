@@ -33,6 +33,7 @@
 - Create: `docs/performance/recordstore-vnext-function-inventory.md`
 - Create: `docs/performance/recordstore-vnext-persisted-format-inventory.md`
 - Create: `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
+- Create: `docs/performance/recordstore-vnext-public-api-inventory.md`
 - Inspect: all current `src/PlayerDataInitializer/*.luau`, `src/CodeNum/*`, tests, CI workflows, Rojo projects, README, and design docs.
 
 - [ ] Capture the exact main commit, tree, module graph, public exports, exported types, direct requires, external callers, and every installed ModuleScript.
@@ -314,6 +315,8 @@ Added:
   - Maps current profile envelope versions 1, 2 and 3, legacy envelope shapes, metadata names, queue and mailbox key families, RecordStoreV2 store families, Durable Streams keys, CodeNumValue formats, purchase and entitlement schemas, and existing CI baseline evidence.
 - `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
   - Lists all 22 checked-in regression files, 24 unique runner references in the main Lune regression runner, 30 named Luau Regression workflow steps, and all 102 benchmark/support Luau files; explicitly distinguishes name-derived labels from verified assertions.
+- `docs/performance/recordstore-vnext-public-api-inventory.md`
+  - Enumerates all 48 exported types, the 58-member `Record` type, 33 `Options` fields, 37 `Mock` members, module exports, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging surfaces; dispositions remain provisional pending external caller review.
 
 Snapshot facts verified against the exact branch tree:
 
@@ -325,7 +328,7 @@ Snapshot facts verified against the exact branch tree:
 Task 1 is **not complete**. Remaining gaps:
 
 - Complete AST/parser-backed function and anonymous-closure inventory.
-- Expand every public `Record`, `Mock`, `MailboxV2`, Durable Streams, publisher/worker and nested type member into the API matrix.
+- Complete the public API matrix with every type signature, runtime return/error union, callback replay/yield contract and copy/ownership guarantee; names and member counts are now inventoried.
 - Finish the complete direct/transitive require graph, including lazy and conditional imports.
 - Search consuming application repositories for external callers; those call sites are not visible in this repository.
 - Map every regression and benchmark runner to the exact behavior, bound, failure mode and invariant it proves.
@@ -342,3 +345,10 @@ Baseline evidence recorded:
 - No Studio multi-server, live DataStoreService, live MessagingService, Script Profiler/MicroProfiler, or shutdown acceptance has been run for this redesign.
 
 No runtime source file has been changed. Task 2 and all implementation tasks remain gated on Task 1 review and the outstanding data/API compatibility checks above.
+
+
+### Additional Task 1 progress - public API inventory
+
+Added `docs/performance/recordstore-vnext-public-api-inventory.md` from the source type and export declarations. It records 48 exported type names; all 58 members of the `Record` type; all 33 `Options` fields; all 37 `Mock` fields; 18 directly assigned module exports plus the two accessors assigned inside the mock initialization block; and the non-underscore public method names on Mailbox V2, Durable Streams, publisher, worker and TransientMessaging clients.
+
+The document explicitly marks dispositions provisional. The precise API signature matrix and external consumer search remain open. In particular, no absence-of-use claim is made for Mailbox or transaction APIs until consuming-game call sites are available.
