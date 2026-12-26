@@ -4,7 +4,9 @@
 
 - Repository: `alphanumeric-moderate/RecordStore`
 - Reviewed source snapshot: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
-- PR branch source snapshot: `96574100b8259027c58f33ce8562968e3bc9d205`
+- PR branch head after latest regression fixes: `2bf704332bcb6461429c0febafb658cdcde8c4f1`
+- `RecordStore.luau` source blob: `c909c96c2d670b7ac334b9f75bf19df5c0eebef7`
+- `RSConfig.luau` source blob: `8a4ebebec043ccb8bf7432d62027744df3c0faa7`
 - Main implementation: `src/PlayerDataInitializer/RecordStore.luau`
 - This is an exact source-surface inventory, not a final API design and not an external-consumer report.
 
@@ -40,7 +42,7 @@ All dispositions below are **preliminary**. A function or type being targeted fo
 | `get_server_id` | Return the current server JobId | Keep only as a diagnostic identity accessor; it grants no authority |
 | `is_shutting_down` | Report process shutdown state | Keep as lifecycle diagnostics; it grants no authority |
 
-The 21 direct public assignments are at source lines 14,210; 18,577; 20,481; 20,888; 20,901; 21,339; 21,346; 21,695; 21,703–21,705; 21,840; 21,881; and 26,602–26,609. Two additional public function declarations inside the Mock initialization block assign `RecordStore.get_server_id` and `RecordStore.is_shutting_down` at lines 22,262 and 22,266. This gives 23 root exports. `_internals` is temporarily assigned at line 18,633 but removed before module return; `_scheduler_runtime` is likewise removed. No public raw scheduler controls are exported.
+The 21 direct public assignments are at source lines 14,210; 18,577; 20,481; 20,888; 20,901; 21,339; 21,346; 21,695; 21,703–21,705; 21,843; 21,885; and 26,607–26,614. Two additional public function declarations inside the Mock initialization block assign `RecordStore.get_server_id` and `RecordStore.is_shutting_down` at lines 22,262 and 22,266. This gives 23 root exports. `_internals` is temporarily assigned at line 18,633 but removed before module return; `_scheduler_runtime` is likewise removed. No public raw scheduler controls are exported.
 
 ## 2. Record instance contract
 
@@ -256,4 +258,4 @@ RecordStore.new(name: string, scope: string, key: string, options: Options): Rec
 
 The matching `RecordStore.Mock.new` overloads accept the same forms. The config-first constructor validates the full config/options/override field sets, composes `key_prefix .. profile_id` exactly once, calls the existing `normalize_options`, and stores a detached default-data snapshot privately. The snapshot is cached by weak config-table identity and recursively frozen, so all records created from the same config table share one immutable template; `Open()` deep-copies that template into each profile. `Open(explicit_default, recreate)` still takes precedence; `Open()` falls back to the stored config default. The original four-argument path passes no configured default and otherwise follows its prior code path.
 
-The constructor regression and sidecar-preservation regression are now part of the checked-in test suite. Their latest-head CI execution is pending.
+The constructor regression requires the actual `RSConfig` module, checks the shipped defaults and configured key/store, proves the same config-table snapshot is shared immutably across profiles, and retains the legacy constructor tests. `RobloxShim` now exposes and loads that same source module at `ServerScriptService.RSConfig`. The sidecar regression recursively compares the complete v3 sidecar tree before and after Open/Save/Close. Luau Type Check and all 32 Luau Regression workflow steps passed on implementation head `2bf704332bcb6461429c3dc41d586fc0946ae0d3`.
