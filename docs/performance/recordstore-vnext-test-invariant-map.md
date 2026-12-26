@@ -4,7 +4,7 @@
 
 - Source snapshot: main at f9d7295095c4ea63d695524c8526fb798ba54f50.
 - Checked-in server-script tests: 24 on the current branch (22 baseline + 2 additions).
-- Main Lune runner: 60 unique source/harness paths syntax-compiled, then 27 unique RobloxShim.run_script calls.
+- Main Lune runner: baseline 60 unique source/harness paths syntax-compiled and 27 unique RobloxShim.run_script calls; current branch adds two regressions, bringing these to 62 and 29.
 - .github/workflows/luau-regression.yml: 30 named steps, including Lune installation and 29 regression stages.
 - This map is based on inspected assertion paths and runner calls. It does not claim every Roblox engine behavior is exercised by the Lune mock runtime.
 
@@ -44,8 +44,8 @@
 | **RecordStore_UnknownSaveRecoveryRegression.server.luau** | Extensive unknown save/renew/release cases: commit-then-error, read failure, write ID reconciliation, uncertain ownership/durability, mutation fencing, authoritative read-back, stale lease, concurrent local mutation, close/release recovery. | Core retain | Preserve and expand. This suite protects core persistence idempotency and must not be removed with generic business transactions. |
 | **RecordStore_UpdateValidationRegression.server.luau** | Detached Update snapshot, validator invocation rules, saved snapshot, direct mutation detection, reconciliation, sparse arrays/string/node/depth/cycle validation, custom iterator, close-time snapshot and persisted data checks. | Core retain | Preserve and expand around new internal codec/validator structure, no-yield callback contract and bounded validation cost. |
 
-| **RecordStore_RSConfigRegression.server.luau** | Config-first `RecordStore.new` and `Mock.new`; strict config/options/override validation; key prefix is applied exactly once; configured defaults are detached at construction; profile overrides are applied; explicit `Open(default_data, recreate)` wins; legacy four-argument constructor remains supported. | Core retain | Keep as constructor acceptance coverage. Expand after CI to cover same-key record reuse and any per-profile override precedence decision. |
-| **RecordStore_V3SidecarPreservationRegression.server.luau** | Seeds a format-3 profile containing inbox receipts, transaction receipts and a pending outbox event, then checks that Open, Save and Close preserve all sidecar records and the envelope version while profile data changes. | Core retain | Keep after removing sidecar writers and public business APIs. This guards against destructive format downgrade or sidecar loss. |
+| **RecordStore_RSConfigRegression.server.luau** | Requires the actual shipped `ServerScriptService.RSConfig` module; checks its DataStore identity/schema/default fields; constructs a Mock record from that module and verifies key/default persistence; verifies strict option/override validation, one-time prefixing, metadata/UserIds overrides, explicit Open-default precedence and legacy constructor behavior; creates a second profile using the same config after caller mutation and proves the shared immutable template is not aliased. | Core retain | Keep as config/package acceptance coverage. `RobloxShim` must expose and load the same source module at `ServerScriptService.RSConfig` for the Lune run. |
+| **RecordStore_V3SidecarPreservationRegression.server.luau** | Seeds a format-3 profile containing inbox receipts, transaction receipts and a pending outbox event; after Open/Save/Close recursively compares the entire sidecar tree against the original, including receipt result bodies, identities, revision/expiry fields, outbox payload/destination and delivery state, and verifies the profile envelope remains version 3. | Core retain | Keep after removing sidecar writers and public business APIs. This guards against destructive format downgrade, truncation or sidecar loss. |
 
 ## 2. Runner-level suites not represented as one checked-in test file
 
