@@ -169,7 +169,7 @@ RecordStore.new(name: string, scope: string, key: string, options: Options): Rec
 
 - The new overload validates the config snapshot and profile identifier synchronously.
 - It composes the physical profile key as `config.key_prefix .. profile_id` exactly once and validates the final key against the existing Roblox DataStore key limit.
-- It resolves DataStore name/scope from config, copies `config.options`, applies the top-level `schema_version`, and applies only the supported per-profile overrides (`user_ids` and `metadata`).
+- It resolves DataStore name/scope from config, copies and validates `config.options` (including its required `schema_version`), and applies only the supported per-profile overrides (`user_ids` and `metadata`).
 - It stores a detached copy of `config.default_data` as the config-first Open default; an explicit `Open(default_data, recreate)` argument still takes precedence.
 - It does not load data, yield, create a session, or write DataStore state.
 - Invalid config/key input throws before a Record is returned.
