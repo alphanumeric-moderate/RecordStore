@@ -84,7 +84,7 @@ for _, player in Players:GetPlayers() do
 end
 ```
 
-This example uses the current four-argument `RecordStore.new(store_name, scope, key, options)` API. The proposed config-first constructor in `docs/performance/recordstore-vnext-public-api.md` is not implemented yet. Player lifecycle wiring is application code; the RecordStore module handles its own server shutdown binding.
+This example uses the additive config-first `RecordStore.new(RSConfig, profile_id, overrides?)` constructor. The existing four-argument constructor remains supported. Player lifecycle wiring is application code; the RecordStore module handles its own server shutdown binding.
 
 **Recommended setup with Rojo:** from the repository root, run `rojo serve default.project.json`, open the place in Studio, connect using the Rojo Studio plugin, and sync. To produce a place/model file instead, run `rojo build default.project.json -o RecordStore.rbxlx`.
 
