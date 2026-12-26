@@ -37,6 +37,7 @@
 - Create: `docs/performance/recordstore-vnext-dependency-graph.md`
 - Create: `docs/performance/recordstore-vnext-test-invariant-map.md`
 - Create: `docs/performance/recordstore-vnext-benchmark-contracts.md`
+- Create: `docs/performance/recordstore-vnext-public-api.md`
 - Inspect: all current `src/PlayerDataInitializer/*.luau`, `src/CodeNum/*`, tests, CI workflows, Rojo projects, README, and design docs.
 
 - [ ] Capture the exact main commit, tree, module graph, public exports, exported types, direct requires, external callers, and every installed ModuleScript.
@@ -58,6 +59,8 @@
 - Update: `docs/superpowers/specs/2026-12-25-recordstore-two-module-redesign.md`
 - Create: `docs/performance/recordstore-vnext-public-api.md`
 - Inspect: README examples and all current public RecordStore callers.
+
+**Progress:** a proposed public API contract is drafted in `docs/performance/recordstore-vnext-public-api.md`. It defines the two-ModuleScript install tree, a plain declarative RSConfig, a beginner open/update/save/close flow, profile-targeted fixed-shard messaging methods, and explicit remove/retain decisions. It is deliberately a breaking proposal. No API has been accepted or implemented yet.
 
 - [ ] Specify exact constructors and lifecycle method signatures, return tuples/status unions, ownership/copy rules, yielding behavior, and error contracts.
 - [ ] Specify a minimal newcomer flow using only RecordStore and RSConfig.
@@ -382,3 +385,17 @@ Added:
 Runner counts are now explicit and distinct: 60 unique paths syntax-compiled by the main Lune runner, 27 unique runtime `RobloxShim.run_script` calls, and 24 unique `bench/*.luau` strings in its literal compile/run path list. These are not interchangeable metrics.
 
 The checked-in test-to-invariant map is source-based and assertion-oriented, but still preliminary where one test exercises both core and optional APIs. External game code is not available to prove which optional APIs are currently used. The benchmark contracts are source-level Lune/Mock contracts only; no Roblox engine profiler evidence has been produced.
+
+
+### Task 2 proposal draft - 2026-12-26
+
+Added `docs/performance/recordstore-vnext-public-api.md` as a concrete API proposal. It narrows normal profile usage to:
+
+- `RecordStore.new(RSConfig, profile_id)`
+- `record:Open(default_data?)`
+- `record:Get()` and `record:Update(callback)`
+- `record:Save()`, `record:Close()`, and `record:Delete()`
+
+The draft removes direct mutable `Record.Data` access in favor of defensive copies, removes user-facing generic transaction/inbox/outbox/Mailbox APIs, and replaces public legacy `MessageAsync`/TransientMessaging paths with profile-targeted `PublishMessageAsync` and `SubscribeMessages` methods backed by the single fixed-shard transport. Durable Streams remains provisional, with its old wake-up client removed.
+
+The proposal is not yet accepted. External consumers are unknown, several optional APIs (Patch, Reconcile, UserIds/metadata, observers, Durable Streams) still have gated keep/remove decisions, and config defaults/limits need exact source and Roblox budget validation. No runtime source has changed.
