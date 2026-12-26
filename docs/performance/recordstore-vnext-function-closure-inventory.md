@@ -60,7 +60,7 @@ The final column lists the starting source lines of every function expression th
 ## Audit implications
 
 1. The original `recordstore-vnext-function-inventory.md` remains the named-declaration index with preliminary disposition and rationale. Its 1,527 rows came from a line-anchored declaration/function-assignment scan; that count is a different classification from this lexical pass.
-2. The new scan identifies 630 function expressions that require call-site review. An expression may be a callback, local function-valued binding, public function assignment, test hook, or factory closure; its line alone is not enough to decide whether it should be rewritten or removed.
+2. The new scan identifies 632 function expressions that require call-site review. An expression may be a callback, local function-valued binding, public function assignment, test hook, or factory closure; its line alone is not enough to decide whether it should be rewritten or removed.
 3. Function expression body audit must trace the enclosing operation, yield behavior, mutation, error boundary, capture lifetime, caller frequency, and callback replay/side-effect semantics.
 4. For every `UpdateAsync` transform, audit the entire transitive call graph for yielding, external side effects, process-local mutation, and nondeterminism.
 5. Do not equate the number of source function expressions with runtime closure allocations or performance impact.
