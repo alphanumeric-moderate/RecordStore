@@ -94,7 +94,7 @@ Add `LegacyQueueCompatibilityRegression` as a preserved suite rather than a remo
 | **TransportProtocolRegression** | Fixed shard mapping; bounded topic/envelope; TTL, version, target and namespace validation; duplicates, loss, reordering; bounded dedup and handler queue |
 | **TransportLifecycleRegression** | Subscription start/stop, close, reconnect, rate-limit/backpressure, handler exception isolation, no unbounded retry/queue growth |
 | **TransportAuthoritySeparationRegression** | A notification cannot grant/release ownership or commit a profile; takeover always re-checks authoritative DataStore state |
-| **NoRemovedWritersRegression** | No new writes to old queue, mailbox, sidecar receipt or outbox keys after feature retirement; old data remains readable/preserved as designed |
+| **NoRemovedWritersRegression** | No new writes to Mailbox V2, inbox/transaction receipt or outbox key families after feature retirement; old data remains readable/preserved. The separate legacy RecordStoreQueue writers remain enabled and are tested independently. |
 | **RobloxStudioMultiServerAcceptance** | Actual MessagingService delivery, service quotas, two-server ownership races and shutdown. Not replaceable by Lune Mock tests. |
 
 ## 5. External application acceptance still required
