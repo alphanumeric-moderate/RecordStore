@@ -1,0 +1,176 @@
+# RecordStore vNext repository-local dependency graph
+
+## Snapshot and method
+
+- Repository: `alphanumeric-moderate/RecordStore`
+- Reviewed tree: PR source snapshot `bffed934ec250fef23e08a5b85cb88ce56262923` (the documentation-only branch retains this source unchanged).
+- Scope: all 30 `.luau` files under `src/`.
+- Method: each source blob was inspected for literal `require(...)` expressions, including `script.Parent.Module` and `script.Parent:WaitForChild("Module")` forms. The scanner records file/line/argument, then resolves the direct parent-child module name against the source tree. Dependency injection and plain child Script references are recorded separately.
+- Result: 35 static require edges across 12 requiring source modules; 18 source files have no direct ModuleScript require edge.
+
+This is the repository-local dependency graph. It does not include dependencies loaded through external game scripts, string-based dynamic asset loading, packages installed only in consuming games, or modules outside this repository.
+
+## Static require edges
+
+| Consumer | Line | Direct target | Dependency kind |
+|---|---:|---|---|
+| `PlayerData.luau` | 4 | `PlayerDataCore` | Eager direct require |
+| `PlayerDataCore.luau` | 6 | `RecordStore` | Eager direct require |
+| `PlayerDataCore.luau` | 7 | `IntegerInfinityValue` | Eager direct require |
+| `PlayerDataCore.luau` | 63 | `CodeNumValue` | Lazy require in the CodeNumValue factory loader |
+| `PlayerDataErasure.luau` | 8 | `RecordStore` | Eager direct require |
+| `PlayerDataErasure.luau` | 9 | `RecordStoreV2` | Eager direct require |
+| `PlayerDataErasureManifestBinding.luau` | 3 | `RecordStore` | `WaitForChild` followed by require |
+| `PurchaseAuthorityMigrationRunner.luau` | 3 | `RecordStore` | `WaitForChild` followed by require |
+| `PurchaseDataStoreAuthority.luau` | 7 | `RecordStore` | `WaitForChild` followed by require |
+| `PurchaseEntitlementDataStoreAuthority.luau` | 3 | `RecordStore` | `WaitForChild` followed by require |
+| `PurchaseReceiptProcessor.luau` | 2 | `RecordStore` | `WaitForChild` followed by require |
+| `RecordStoreMaintenanceManifestBinding.luau` | 3 | `RecordStoreMaintenanceAtomicTombstone` | `WaitForChild` followed by require |
+| `RecordStoreOutboxConsumerAdapter.luau` | 5 | `RecordStore` | `WaitForChild` followed by require |
+| `RecordStoreOutboxConsumerAdapter.luau` | 6 | `RecordStoreV2` | `WaitForChild` followed by require |
+| `RecordStoreOutboxMailboxAdapter.luau` | 2 | `RecordStore` | `WaitForChild` followed by require |
+| `RecordStoreServices.luau` | 5 | `RecordStoreV2` | Eager direct require |
+| `RecordStoreServices.luau` | 6 | `RecordStoreV2Acceleration` | Eager direct require |
+| `RecordStoreServices.luau` | 7 | `RecordStoreMailboxV2Migration` | Eager direct require |
+| `RecordStoreServices.luau` | 8 | `RecordStoreMailboxV2MigrationAdapter` | Eager direct require |
+| `RecordStoreServices.luau` | 9 | `PurchaseDataStoreAuthority` | Eager direct require |
+| `RecordStoreServices.luau` | 10 | `PurchaseAuthorityMigrationRunner` | Eager direct require |
+| `RecordStoreServices.luau` | 11 | `PurchaseInventoryManifest` | Eager direct require |
+| `RecordStoreServices.luau` | 12 | `PurchaseReceiptProcessor` | Eager direct require |
+| `RecordStoreServices.luau` | 13 | `PurchaseEntitlementDataStoreAuthority` | Eager direct require |
+| `RecordStoreServices.luau` | 14 | `PurchaseEntitlementReceiptCoordinator` | Eager direct require |
+| `RecordStoreServices.luau` | 15 | `PurchaseEntitlementReceiptHandler` | Eager direct require |
+| `RecordStoreServices.luau` | 16 | `RecordStoreMaintenanceRunner` | Eager direct require |
+| `RecordStoreServices.luau` | 17 | `RecordStoreMaintenanceRobloxAdapter` | Eager direct require |
+| `RecordStoreServices.luau` | 18 | `RecordStoreMaintenanceDataStoreAdapter` | Eager direct require |
+| `RecordStoreServices.luau` | 19 | `RecordStoreMaintenanceAtomicTombstone` | Eager direct require |
+| `RecordStoreServices.luau` | 20 | `RecordStoreMaintenanceManifestBinding` | Eager direct require |
+| `RecordStoreServices.luau` | 21 | `RecordStoreApplicationInventory` | Eager direct require |
+| `RecordStoreServices.luau` | 22 | `PlayerDataErasure` | Eager direct require |
+| `RecordStoreServices.luau` | 23 | `PlayerDataErasureManifestBinding` | Eager direct require |
+| `RecordStoreServices.luau` | 24 | `RecordStoreOutboxConsumerAdapter` | Eager direct require |
+| `RecordStoreServices.luau` | 25 | `RecordStoreOutboxMailboxAdapter` | Eager direct require |
+
+## Adjacency summary
+
+```text
+PlayerData
+  -> PlayerDataCore
+      -> RecordStore
+      -> IntegerInfinityValue
+      -> CodeNumValue (lazy)
+
+PlayerDataErasure
+  -> RecordStore
+  -> RecordStoreV2
+
+PlayerDataErasureManifestBinding
+  -> RecordStore
+
+PurchaseAuthorityMigrationRunner
+  -> RecordStore
+
+PurchaseDataStoreAuthority
+  -> RecordStore
+
+PurchaseEntitlementDataStoreAuthority
+  -> RecordStore
+
+PurchaseReceiptProcessor
+  -> RecordStore
+
+RecordStoreMaintenanceManifestBinding
+  -> RecordStoreMaintenanceAtomicTombstone
+
+RecordStoreOutboxConsumerAdapter
+  -> RecordStore
+  -> RecordStoreV2
+
+RecordStoreOutboxMailboxAdapter
+  -> RecordStore
+
+RecordStoreServices
+  -> RecordStoreV2
+  -> RecordStoreV2Acceleration
+  -> RecordStoreMailboxV2Migration
+  -> RecordStoreMailboxV2MigrationAdapter
+  -> PurchaseDataStoreAuthority
+  -> PurchaseAuthorityMigrationRunner
+  -> PurchaseInventoryManifest
+  -> PurchaseReceiptProcessor
+  -> PurchaseEntitlementDataStoreAuthority
+  -> PurchaseEntitlementReceiptCoordinator
+  -> PurchaseEntitlementReceiptHandler
+  -> RecordStoreMaintenanceRunner
+  -> RecordStoreMaintenanceRobloxAdapter
+  -> RecordStoreMaintenanceDataStoreAdapter
+  -> RecordStoreMaintenanceAtomicTombstone
+  -> RecordStoreMaintenanceManifestBinding
+  -> RecordStoreApplicationInventory
+  -> PlayerDataErasure
+  -> PlayerDataErasureManifestBinding
+  -> RecordStoreOutboxConsumerAdapter
+  -> RecordStoreOutboxMailboxAdapter
+```
+
+## All source nodes and direct-require status
+
+| Source file | Direct requires |
+|---|---|
+| `src/CodeNum/init.luau` | None |
+| `src/PlayerDataInitializer/CodeNumFormatter.luau` | None |
+| `src/PlayerDataInitializer/CodeNumValue.luau` | None |
+| `src/PlayerDataInitializer/IntegerInfinityValue.luau` | None |
+| `src/PlayerDataInitializer/PlayerData.luau` | PlayerDataCore |
+| `src/PlayerDataInitializer/PlayerDataCore.luau` | RecordStore, IntegerInfinityValue, CodeNumValue (lazy) |
+| `src/PlayerDataInitializer/PlayerDataErasure.luau` | RecordStore, RecordStoreV2 |
+| `src/PlayerDataInitializer/PlayerDataErasureManifestBinding.luau` | RecordStore |
+| `src/PlayerDataInitializer/PurchaseAuthorityMigrationRunner.luau` | RecordStore |
+| `src/PlayerDataInitializer/PurchaseDataStoreAuthority.luau` | RecordStore |
+| `src/PlayerDataInitializer/PurchaseEntitlementDataStoreAuthority.luau` | RecordStore |
+| `src/PlayerDataInitializer/PurchaseEntitlementReceiptCoordinator.luau` | None |
+| `src/PlayerDataInitializer/PurchaseEntitlementReceiptHandler.luau` | None |
+| `src/PlayerDataInitializer/PurchaseInventoryManifest.luau` | None |
+| `src/PlayerDataInitializer/PurchaseReceiptProcessor.luau` | RecordStore |
+| `src/PlayerDataInitializer/RecordStore.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreApplicationInventory.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreMailboxV2Migration.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreMailboxV2MigrationAdapter.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreMaintenanceAtomicTombstone.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreMaintenanceDataStoreAdapter.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreMaintenanceManifestBinding.luau` | RecordStoreMaintenanceAtomicTombstone |
+| `src/PlayerDataInitializer/RecordStoreMaintenanceRobloxAdapter.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreMaintenanceRunner.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreOutboxConsumerAdapter.luau` | RecordStore, RecordStoreV2 |
+| `src/PlayerDataInitializer/RecordStoreOutboxMailboxAdapter.luau` | RecordStore |
+| `src/PlayerDataInitializer/RecordStoreServices.luau` | 20 optional/application modules listed above |
+| `src/PlayerDataInitializer/RecordStoreV2.luau` | None |
+| `src/PlayerDataInitializer/RecordStoreV2Acceleration.luau` | None |
+| `src/PlayerDataInitializer/init.server.luau` | None (references child Script `PlayerData`) |
+
+## Dependency-injection and child-script boundaries
+
+- `RecordStoreServices.new(record_store, options)` receives the core RecordStore value as a parameter. It does not import the core directly. It validates that the injected table has `new` and `MailboxV2`, and that its SHA-256 helper is available.
+- `RecordStoreV2` receives its core and mailbox dependencies through constructor arguments; no ModuleScript require edge was found in its source.
+- `RecordStoreV2Acceleration` receives service/storage adapters by configuration; no ModuleScript require edge was found in its source.
+- Maintenance, purchase and entitlement components often accept store/service adapters through constructor parameters and therefore have no import edge even though they depend on Roblox APIs or injected interfaces.
+- `init.server.luau` references the child Script `PlayerData`; it does not call ModuleScript `require`.
+- `PlayerDataCore` lazily requires CodeNumValue at line 63, so the numeric Value adapter is deferred until requested.
+
+## Architectural implications
+
+1. The current core `RecordStore.luau` is already a single-file, no-require persistence engine. The redesign is primarily removal/consolidation of optional in-file subsystems, a new RSConfig entry point, and clearer public boundaries, not a multi-module dependency collapse inside the core.
+2. The current PlayerData layer has a three-module path: `init.server.luau` references `PlayerData`, which requires `PlayerDataCore`, which requires RecordStore/IntegerInfinityValue and lazily requires CodeNumValue. This layer is not needed for the requested two-module core installation.
+3. `RecordStoreServices` is the largest import hub and should not be part of the two-module package. Optional services need app-owned boundaries or deletion according to confirmed consumers.
+4. Removing an adapter file may break other modules in `RecordStoreServices` or the outbox/erasure/maintenance adapters even when no core require is involved. Remove the dependency cluster atomically or move an app-specific cluster intact.
+5. The 35 static edges are acyclic within this source snapshot. This does not prove the full game-level require graph is acyclic or that no external script references these children.
+
+## Task 1 status
+
+- Repository-local static direct require graph: enumerated.
+- Lazy require: found and recorded.
+- Dependency-injected constructor edges: documented where visible.
+- Child Script reference: documented.
+- Full external application dependency graph: **unknown**, pending identification of consuming game repositories and their project layouts.
+- Dynamic asset/module loading outside source: not exhaustively covered.
+
