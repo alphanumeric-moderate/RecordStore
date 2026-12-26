@@ -7,6 +7,9 @@
       "RecordStore": {
         "$path": "src/PlayerDataInitializer/RecordStore.luau"
       },
+      "RSConfig": {
+        "$path": "src/PlayerDataInitializer/RSConfig.luau"
+      },
       "IntegerInfinityValue": {
         "$path": "src/PlayerDataInitializer/IntegerInfinityValue.luau"
       },
