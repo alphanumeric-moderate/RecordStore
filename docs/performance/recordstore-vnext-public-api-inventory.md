@@ -8,7 +8,7 @@
 - Main implementation: `src/PlayerDataInitializer/RecordStore.luau`
 - This is an exact source-surface inventory, not a final API design and not an external-consumer report.
 
-The main module exports 48 Luau types, a 58-member `Record` instance type (9 state/data fields and 49 methods), a `RecordStore` module table, a `Mock` table, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging utility objects. The public module is frozen before return; its `_internals` and `_scheduler_runtime` fields are removed with `rawset`. The nested services are module exports, not separate required ModuleScripts.
+The original main snapshot exports 48 Luau types. The current branch adds `Config` and `ProfileOverrides`, bringing the current type count to 50. It retains the 58-member `Record` instance type (9 state/data fields and 49 methods), a `RecordStore` module table, a `Mock` table, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging utility objects. The public module is frozen before return; its `_internals` and `_scheduler_runtime` fields are removed with `rawset`. The nested services are module exports, not separate required ModuleScripts.
 
 All dispositions below are **preliminary**. A function or type being targeted for removal does not prove no external consumer exists. Task 2 must map every external caller and specify replacement/migration before changing the API.
 
@@ -16,7 +16,7 @@ All dispositions below are **preliminary**. A function or type being targeted fo
 
 | Export | Current role | Provisional disposition |
 |---|---|---|
-| `new` | Construct a production Record from store name, scope, key and `Options` | Keep as the core constructor; simplify input shape only through an explicit API migration |
+| `new` | Existing four-argument constructor `(store_name, scope, key, options)` plus additive `(config, profile_id, overrides?)` overload | Keep both overloads; the config path validates the same Options shape and snapshots configured defaults |
 | `Mock` | Injected mock constructor and test utilities | Retain for tests; keep mock-only controls out of production surface where possible |
 | `get_health_snapshot` | Scheduler/runtime diagnostic summary | Simplify or retain as a read-only diagnostic |
 | `shutdown` | Stops admission and closes active records during BindToClose | Keep; core lifecycle contract |
@@ -178,9 +178,9 @@ It uses per-stream/partition hashed topics with an envelope version 1. It has a 
 
 ## 8. All exported Luau type names
 
-The 48 names below are exported by the current `RecordStore` module. This list includes types associated with APIs proposed for removal so they are not accidentally overlooked.
+The 48 names below are exported by the original main snapshot. The current branch adds `Config` and `ProfileOverrides`, for 50 exported names. This list includes types associated with APIs proposed for removal so they are not accidentally overlooked.
 
-**Core/data/session:** `Metadata`, `JsonValue`, `SessionState`, `ResultCode`, `Record`, `Options`, `Snapshot`, `DurableSnapshot`, `BackendInfoView`, `SessionStatus`, `RecordError`, `HandoffStatus`, `HandoffResult`.
+**Core/data/session:** `Metadata`, `JsonValue`, `SessionState`, `ResultCode`, `Record`, `Options`, `Config`, `ProfileOverrides`, `Snapshot`, `DurableSnapshot`, `BackendInfoView`, `SessionStatus`, `RecordError`, `HandoffStatus`, `HandoffResult`.
 
 **Callbacks/observers/events:** `Migration`, `Validator`, `LegacyDecoder`, `Observer`, `ChangeEvent`, `ChangeObserver`, `ChangeSubscription`, `MessageObserver`, `QueueObserver`.
 
@@ -206,7 +206,7 @@ The 48 names below are exported by the current `RecordStore` module. This list i
 
 ## Acceptance status
 
-- Exported type name count: 48 enumerated.
+- Original exported type names: 48 enumerated; current branch: 50 including `Config` and `ProfileOverrides`.
 - Record members: 58 enumerated.
 - Options fields: 33 enumerated.
 - Mock members: 37 enumerated.
@@ -221,3 +221,34 @@ The legacy durable per-profile queue stored under the `RecordStoreQueue` key fam
 
 The public messaging API remains `Record:MessageAsync` with the current configured `on_message` callback. The fixed-shard transport is an internal implementation replacement. The standalone public `TransientMessaging` wake-up adapter is removed, while Durable Streams remains supported provisionally.
 
+
+
+## Current branch additive constructor surface
+
+The current branch adds two exported types:
+
+~~~luau
+export type Config = {
+    store_name: string,
+    scope: string,
+    key_prefix: string,
+    default_data: JsonValue,
+    options: Options,
+}
+
+export type ProfileOverrides = {
+    user_ids: { number }?,
+    metadata: Metadata?,
+}
+~~~
+
+It adds an overload without removing the existing constructor:
+
+~~~luau
+RecordStore.new(config: Config, profile_id: string, overrides: ProfileOverrides?): Record
+RecordStore.new(name: string, scope: string, key: string, options: Options): Record
+~~~
+
+The matching `RecordStore.Mock.new` overloads accept the same forms. The config-first constructor validates the full config/options/override field sets, composes `key_prefix .. profile_id` exactly once, calls the existing `normalize_options`, and stores a detached `default_data` snapshot privately. `Open(explicit_default, recreate)` still takes precedence; `Open()` falls back to the stored config default. The original four-argument path passes no configured default and otherwise follows its prior code path.
+
+The constructor regression and sidecar-preservation regression are now part of the checked-in test suite. Their latest-head CI execution is pending.
