@@ -61,7 +61,7 @@
 - Create: `docs/performance/recordstore-vnext-public-api.md`
 - Inspect: README examples and all current public RecordStore callers.
 
-**Progress:** `docs/performance/recordstore-vnext-public-api.md` now defines an additive config-first constructor while retaining the current four-argument constructor, `Record.Data`, `Open(default_data, recreate?)`, `MessageAsync`, the separate durable queue, Patch/Reconcile, UserIds/metadata, observers and scheduler compatibility entry points. The explicitly removed APIs are Mailbox V2, inbox, generic business transactions, outbox and their migration/delivery/wakeup adapters. No new API overload or transport implementation has been added to RecordStore yet.
+**Progress:** `docs/performance/recordstore-vnext-public-api.md` now defines an additive config-first constructor while retaining the current four-argument constructor, `Record.Data`, `Open(default_data, recreate?)`, `MessageAsync`, the separate durable queue, Patch/Reconcile, UserIds/metadata, observers and scheduler compatibility entry points. The explicitly removed APIs are Mailbox V2, inbox, generic business transactions, outbox and their migration/delivery/wakeup adapters. The config-first constructor overload is now implemented and covered by `RecordStore_RSConfigRegression`; the fixed-shard transport has not been implemented.
 
 - [ ] Specify exact constructors and lifecycle method signatures, return tuples/status unions, ownership/copy rules, yielding behavior, and error contracts.
 - [ ] Specify a minimal newcomer flow using only RecordStore and RSConfig.
@@ -89,7 +89,7 @@
 - [ ] Normalize into a private immutable configuration snapshot before starting work.
 - [x] Map exactly two RecordStore ModuleScripts in the default/example installed hierarchy; leave tests/benchmarks and app adapters outside the runtime install.
 
-**Progress:** `RSConfig.luau`, default/example Rojo mappings, README install guidance, the separate full-source typecheck project, and a generated-RBXLX two-module verifier are in place. The typecheck workflow passed on head `cf98b61a1f021aad77da52371ddbd841662be824`, including the two-module build check. Actual config validation/normalization inside RecordStore and a config-first constructor overload remain unimplemented.
+**Progress:** `RSConfig.luau`, default/example Rojo mappings, README install guidance, the separate full-source typecheck project, and a generated-RBXLX two-module verifier are in place. The typecheck workflow passed on head `cf98b61a1f021aad77da52371ddbd841662be824`, including the two-module build check. Config validation/normalization and the additive config-first constructor are now implemented in RecordStore; CI verification for the new source and regression test is pending.
 
 **Acceptance:** a fresh Rojo build contains exactly two public RecordStore ModuleScripts and no required hidden module dependency.
 
@@ -367,7 +367,7 @@ The API proposal is additive for ordinary profile construction:
 - Removed by explicit redesign scope: Mailbox V2, transactional inbox, generic business transactions/receipts, transactional outbox/delivery, Mailbox migration/import APIs, and old TransientMessaging wake-up adapters.
 - Retained separately: the legacy `RecordStoreQueue` durable queue API and formats. It is not the Mailbox V2 API; old migration/freeze marker reads remain fail-closed.
 
-The config-first constructor, config normalization, and fixed-shard transport are documented but not implemented in RecordStore yet. This proposal does not remove mutable `Record.Data` or silently change the existing constructor/lifecycle signatures.
+The config-first constructor and config normalization are now implemented in RecordStore. The fixed-shard MessagingService transport remains a later implementation task. This proposal does not remove mutable `Record.Data` or silently change the existing constructor/lifecycle signatures.
 
 ## Progress log - two-module package slice
 
@@ -381,7 +381,7 @@ Changed `default.project.json` and `examples.project.json` to expose only:
 
 The previous default mapping installed the entire `PlayerDataInitializer` folder, its initializer Script, many sibling ModuleScripts and `ReplicatedStorage.CodeNum`. Those are no longer part of the default package project. Their source and the legacy `tests.project.json` compatibility graph remain untouched for this slice.
 
-Updated README install instructions and the basic player bootstrap. The documented sample uses the current, implemented four-argument constructor and supplies `RSConfig.default_data` to `Open`; the config-first constructor remains only a proposed API and is not claimed to work yet. Player lifecycle/leaderstats binding is application code; RecordStore itself registers bounded BindToClose handling when required.
+Updated README install instructions and the basic player bootstrap. The documented sample now uses the implemented config-first constructor and `Open()` reads the detached `RSConfig.default_data`; the existing four-argument constructor remains supported. Player lifecycle/leaderstats binding is application code; RecordStore itself registers bounded BindToClose handling when required.
 
 ### Regression test added
 
@@ -392,4 +392,19 @@ Added `bench/verify_two_module_install.py` and a step in `.github/workflows/luau
 
 The first verifier version incorrectly read instance names from Item attributes. It was corrected to read the XML `Properties/Name` value. The earlier failing run is not counted as a valid red test because the verifier had that parsing defect. The corrected verifier must be confirmed on the next completed CI run before this slice is marked verified.
 
-**Current status:** package source changes are present; the typecheck workflow passed at head `cf98b61a1f021aad77da52371ddbd841662be824`, including full-source analysis and the exact two-module Rojo build assertion. The most recent subsequent documentation-only head must be checked for current regression/benchmark status. The config-first constructor is proposed but not implemented. No persistence, session, scheduler or messaging runtime logic has been modified.
+**Current status:** the config-first constructor is implemented as an additive overload in production and Mock, with private default-data snapshotting. Regression/typecheck runs for the implementation head `4d17112c5dadb776082e217aa09dd297313f91c9` are queued; no current-head pass is claimed yet. Persistence/lease/save internals, scheduler and messaging runtime have not been redesigned.
+
+
+### Task 3 implementation progress - config-first constructor
+
+Implemented in `src/PlayerDataInitializer/RecordStore.luau`:
+
+- Exported `Config` and `ProfileOverrides` types.
+- Additive `RecordStore.new(config, profile_id, overrides?)` overload and matching `RecordStore.Mock.new` overload.
+- Strict config/option/override field allowlists and validation through the existing `normalize_options` path.
+- One-time key prefix composition followed by the existing DataStore identity/key validation.
+- Detached configured default-data snapshot stored privately on the Record. `Open()` uses it only when no explicit default is supplied; explicit `Open(default_data, recreate?)` retains precedence and behavior.
+- Existing four-argument production and Mock constructor paths remain unchanged in their validation and `make_record` call.
+- Added `RecordStore_RSConfigRegression` covering config default detachment, key composition, schema persistence, metadata/UserIds overrides, explicit Open-default precedence, invalid configurations, and the legacy constructor.
+
+CI has been triggered on the implementation head but remains queued. The change does not alter the UpdateAsync transform, profile envelope serialization, lease/fencing or unknown-write reconciliation.
