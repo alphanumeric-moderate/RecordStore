@@ -45,7 +45,7 @@
 - [ ] Complete parser-backed scope/capture/call-edge analysis and classify every function body with side effects, yielding, failure behavior, bounds, callers and tests.
 - [x] Inventory profile envelope versions, sidecars, metadata names, legacy queue/mailbox key families, RecordStoreV2 store families, Durable Streams schemas, CodeNumValue formats, purchase/entitlement formats, and supported legacy readers from repository source.
 - [ ] Obtain consuming-game DataStore names/scopes/key builders and confirm external API callers; these cannot be established from this repository alone.
-- [x] Inventory all 22 checked-in regression scripts, main runner/workflow entry points, primary benchmark scenarios and measurement contracts. Per-minor-support-script assertion coverage remains open.
+- [x] Inventory all 22 checked-in regression scripts on the main baseline (24 on the current branch), main runner/workflow entry points, primary benchmark scenarios and measurement contracts. Per-minor-support-script assertion coverage remains open.
 
 **Acceptance:** no public function, persisted format, runtime module, direct module dependency, or current behavior is left unclassified.
 
@@ -326,7 +326,7 @@ Added the repository-local audit documents:
 - `docs/performance/recordstore-vnext-benchmark-contracts.md`: four standalone diagnostics, 24 Hyperfine commands, 33 CodSpeed simulation entries and the measured workload inputs.
 - `docs/performance/recordstore-vnext-public-api.md`: compatibility-first API proposal.
 
-The base inventory describes the original 30-file main source snapshot (47,674 newline-terminated source lines). The current branch adds 188 newline-terminated lines to `RecordStore.luau` and `RSConfig.luau` as a 31st source file (29 newline-terminated lines and zero function expressions), bringing the source total to 47,891 newline-terminated lines. The default and example Rojo projects install exactly two ModuleScripts: RecordStore and RSConfig.
+The base inventory describes the original 30-file main source snapshot (47,674 newline-terminated source lines). The current branch adds 188 newline-terminated lines to `RecordStore.luau` and `RSConfig.luau` as a 31st source file (30 newline-terminated lines and zero function expressions), bringing the source total to 47,892 newline-terminated lines. The default and example Rojo projects install exactly two ModuleScripts: RecordStore and RSConfig.
 
 **Task 1 remains open** for the parser-backed AST/capture inventory, per-function body-level side-effect/yield/error/caller/test evidence, full minor-benchmark review, and consuming-game call-site/configuration evidence. No local Luau AST executable is installed in this working environment; the CI analyzer proves syntax/type acceptance but does not export an AST. The connected repositories show no clear consumer project, which is not proof that no deployed or unlinked game uses the APIs.
 
