@@ -32,8 +32,6 @@ return {
     scope = "global",
     key_prefix = "Player_",
 
-    schema_version = 1,
-
     default_data = {
         kills = 0,
         equipped = "Default",
