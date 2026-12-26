@@ -7,7 +7,7 @@
 - Latest documentation-only head at this inventory: `8dab848bb4357543629c3dc41d586fc0946ae0d3`.
 - Checked-in test scripts: 22 `tests/*.server.luau` files.
 - Benchmark and test-support scripts: 102 `bench/**/*.luau` files.
-- `bench/run_regression_tests.luau` syntax-compiles 60 unique source/harness paths and calls `RobloxShim.run_script` on 27 unique entries. Its literal path list also contains 24 unique `bench/*.luau` references; that count is not the runtime invocation count.
+- Main baseline (`main` at the source snapshot above): `bench/run_regression_tests.luau` syntax-compiles 60 unique source/harness paths and makes 27 unique `RobloxShim.run_script` calls. The current PR branch adds two regression scripts, bringing those counts to 62 and 29 respectively. The literal path list contains 24 unique `bench/*.luau` references; that count is not the runtime invocation count.
 - Current `.github/workflows/luau-regression.yml` contains 30 named steps.
 
 This is a source and CI inventory, not proof that every listed test is executed by every workflow. Some checked-in test files are run directly; many Lune harnesses wrap or invoke Studio-style test scripts through RobloxShim. Test filenames are labels, not sufficient evidence of the exact assertions they contain.
@@ -44,7 +44,7 @@ This is a source and CI inventory, not proof that every listed test is executed 
 
 ## Regression runner entry points
 
-The following 24 distinct `bench/*.luau` paths occur in the main runner's literal compile/run path list. The main runner separately makes 27 unique `RobloxShim.run_script` calls:
+The following 24 distinct `bench/*.luau` paths occur in the runner's literal compile/run path list. The current PR branch makes 29 unique `RobloxShim.run_script` calls (the main baseline made 27):
 
 - `bench/run_transient_messaging_regression.luau`
 - `bench/run_durable_streams_regression.luau`
