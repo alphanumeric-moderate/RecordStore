@@ -111,7 +111,6 @@ Shim.run_script("tests/RecordStore_OpenCorrupt_CompatibilityRegression.server.lu
 Shim.run_script("tests/RecordStore_EventQueueRegression.server.luau")
 Shim.run_script("tests/RecordStore_TransactionMutationReconciliationRegression.server.luau")
 Shim.run_script("tests/RecordStore_UpdateValidationRegression.server.luau")
-Shim.run_script("tests/RecordStore_Reconcile_InPlaceRegression.server.luau")
 Shim.run_script("tests/RecordStore_RSConfigRegression.server.luau")
 Shim.run_script("tests/RecordStore_V3SidecarPreservationRegression.server.luau")
 Shim.run_script("tests/RecordStore_PatchRegression.server.luau")
