@@ -167,7 +167,7 @@ RecordStore.new(config: Config, profile_id: string, overrides: ProfileOverrides?
 RecordStore.new(name: string, scope: string, key: string, options: Options): Record
 ~~~
 
-- The new overload validates the config snapshot and profile identifier synchronously.
+- The new overload synchronously validates the config/override field sets, store identity, physical key, and normalized options; it deep-copies `config.default_data` at construction. The full profile-data shape and configured validator checks run during `Open()` before any acquisition write.
 - It composes the physical profile key as `config.key_prefix .. profile_id` exactly once and validates the final key against the existing Roblox DataStore key limit.
 - It resolves DataStore name/scope from config, copies and validates `config.options` (including its required `schema_version`), and applies only the supported per-profile overrides (`user_ids` and `metadata`).
 - It stores a detached copy of `config.default_data` as the config-first Open default; an explicit `Open(default_data, recreate)` argument still takes precedence.
