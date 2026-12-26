@@ -3,7 +3,7 @@
 ## Snapshot and evidence boundary
 
 - Source snapshot: main at f9d7295095c4ea63d695524c8526fb798ba54f50.
-- Checked-in server-script tests: 22.
+- Checked-in server-script tests: 24 on the current branch (22 baseline + 2 additions).
 - Main Lune runner: 60 unique source/harness paths syntax-compiled, then 27 unique RobloxShim.run_script calls.
 - .github/workflows/luau-regression.yml: 30 named steps, including Lune installation and 29 regression stages.
 - This map is based on inspected assertion paths and runner calls. It does not claim every Roblox engine behavior is exercised by the Lune mock runtime.
@@ -43,6 +43,9 @@
 | **RecordStore_TransactionMutationReconciliationRegression.server.luau** | General transaction callback mutations interleaved with local changes; preflush deadline; array mutation; unknown committed transaction retry returns duplicate receipt; validator-rejected merge and same-ID recovery. | Split | Retire user-facing business transaction API and receipt tests. Preserve tests for concurrent local mutation during persistence, revision correctness, unknown-write reconciliation and dirty watermark semantics through core Save/Update tests. |
 | **RecordStore_UnknownSaveRecoveryRegression.server.luau** | Extensive unknown save/renew/release cases: commit-then-error, read failure, write ID reconciliation, uncertain ownership/durability, mutation fencing, authoritative read-back, stale lease, concurrent local mutation, close/release recovery. | Core retain | Preserve and expand. This suite protects core persistence idempotency and must not be removed with generic business transactions. |
 | **RecordStore_UpdateValidationRegression.server.luau** | Detached Update snapshot, validator invocation rules, saved snapshot, direct mutation detection, reconciliation, sparse arrays/string/node/depth/cycle validation, custom iterator, close-time snapshot and persisted data checks. | Core retain | Preserve and expand around new internal codec/validator structure, no-yield callback contract and bounded validation cost. |
+
+| **RecordStore_RSConfigRegression.server.luau** | Config-first `RecordStore.new` and `Mock.new`; strict config/options/override validation; key prefix is applied exactly once; configured defaults are detached at construction; profile overrides are applied; explicit `Open(default_data, recreate)` wins; legacy four-argument constructor remains supported. | Core retain | Keep as constructor acceptance coverage. Expand after CI to cover same-key record reuse and any per-profile override precedence decision. |
+| **RecordStore_V3SidecarPreservationRegression.server.luau** | Seeds a format-3 profile containing inbox receipts, transaction receipts and a pending outbox event, then checks that Open, Save and Close preserve all sidecar records and the envelope version while profile data changes. | Core retain | Keep after removing sidecar writers and public business APIs. This guards against destructive format downgrade or sidecar loss. |
 
 ## 2. Runner-level suites not represented as one checked-in test file
 
@@ -118,3 +121,8 @@ Before deleting/externalizing public methods, the consuming game owner must supp
 The first verifier draft incorrectly read names from Item attributes; Rojo stores them under `Properties/Name`. That implementation was corrected. The first run is therefore not accepted as a valid failing test. The current implementation still requires a completed CI pass against the corrected verifier and current package tree.
 
 The separate `RSConfigRegression` runtime test remains required. It should load the actual module through Rojo and assert its store identity, key prefix, schema version, default profile data, and supported option bounds. The current static strict-type check covers syntax/type analysis, not all runtime configuration values.
+
+
+## Current branch regression additions
+
+Two tests were added after the 22-file main baseline: the config-first constructor suite and the version-3 sidecar preservation suite. The main Lune runner now syntax-compiles 62 unique paths and makes 29 runtime script invocations. The latest branch CI status must be checked before reporting these tests as passing.
