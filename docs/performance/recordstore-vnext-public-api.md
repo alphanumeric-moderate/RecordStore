@@ -92,8 +92,10 @@ local function openPlayer(player: Player)
     end
 
     openingPlayers[player] = true
-    local record = RecordStore.new(RSConfig, tostring(player.UserId))
-    local status, message = record:Open()
+    local record = RecordStore.new(RSConfig, tostring(player.UserId), {
+        user_ids = { player.UserId },
+    })
+    local status, message = record:Open(RSConfig.default_data, false)
     openingPlayers[player] = nil
 
     if status ~= "created" and status ~= "loaded" and status ~= "already_open" then
@@ -154,9 +156,23 @@ The sample deliberately leaves the active-record map and Player lifecycle wiring
 ### Construction and identity
 
 ~~~luau
+export type Config = {
+    store_name: string,
+    scope: string,
+    key_prefix: string,
+    schema_version: number,
+    default_data: JsonValue,
+    options: Options,
+}
+
+export type ProfileOverrides = {
+    user_ids: { number }?,
+    metadata: Metadata?,
+}
+
 RecordStore.new(config: Config, profile_id: string, overrides: ProfileOverrides?): Record
 
--- Existing constructor remains supported during the compatibility window:
+-- Existing constructor remains supported:
 RecordStore.new(name: string, scope: string, key: string, options: Options): Record
 ~~~
 
@@ -261,7 +277,7 @@ Every mutating method returns a code plus an optional diagnostic message. The co
 | `Save` | `saved`: durable snapshot and revision were confirmed | `busy`, `fenced`, `conflict`, `validation`, `future_schema`, `corrupt`, `budget`, `retry_exhausted`, `unknown` |
 | `Close` | `closed`: final snapshot/release outcome was confirmed | `busy`, `fenced`, `conflict`, `validation`, `unknown` |
 | `Delete` | `deleted`: tombstone and fencing outcome were confirmed | `fenced`, `conflict`, `validation`, `unknown` |
-| `PublishMessageAsync` | `accepted`: MessagingService accepted the publish request | `unknown`: acceptance could not be determined; `invalid`, `capacity`, `disabled` |
+| `MessageAsync` | existing success result: MessagingService accepted the publish request | `unknown`: acceptance could not be determined; `invalid`, `capacity`, `disabled` |
 
 The table is the target public distinction, not a promise that every current implementation path already returns these exact codes. Add fixture-based tests for each method before implementation is considered complete.
 
@@ -269,54 +285,33 @@ The table is the target public distinction, not a promise that every current imp
 
 For profile opening, missing data may be initialized only when the authoritative DataStore read has been confirmed to be genuinely missing and the new-profile write/lease has been confirmed. A corrupt/future/tombstoned/ambiguous record is never a successful default-data path.
 
-## 5. New cross-server profile messaging API
+## 5. Cross-server profile messaging contract
 
-Replace per-profile dynamic topics, direct handoff channels, and stream-partition topic subscriptions with one internal fixed-shard transport.
+Keep the existing public `Record:MessageAsync(message_type, data?)` method and its configured `on_message` callback during the redesign. Replace the implementation behind that API with one private, bounded, fixed-shard MessagingService transport. Do not require applications to adopt a new public publish/subscribe framework just to receive the reliability improvement.
 
 ~~~luau
-type MessagePublishStatus =
-    "accepted"
-    | "unknown"
-    | "invalid"
-    | "capacity"
-    | "disabled"
-
-type MessagePublishResult = {
-    Status: MessagePublishStatus,
-    MessageId: string,
-}
-
-type MessageSubscription = {
-    Disconnect: (self: MessageSubscription) -> (),
-}
-
-record:PublishMessageAsync(
+record:MessageAsync(
     message_type: string,
-    payload: JsonValue?,
-    ttl_seconds: number?,
-    message_id: string?
-): (MessagePublishResult, string?)
-
-record:SubscribeMessages(
-    observer: (message: ProfileMessage) -> ()
-): (MessageSubscription?, ResultCode, string?)
+    data: JsonValue?
+): (ResultCode, string?)
 ~~~
 
-Contract:
+Transport requirements:
 
-- Messages are sent only for the profile represented by this active Record. The receiver is selected by a stable profile-routing fingerprint derived from the configured store identity and physical profile key. The fingerprint is an address, not a secret; never include the raw store name, scope, profile key, UserId, session token or fencing token in the message body.
-- Physical topic is chosen from a validated fixed namespace and shard count. Each server keeps at most one subscription per configured shard while it has at least one active record; there is no per-profile or per-stream subscription. Received messages are routed locally by fingerprint to the matching active record.
-- Envelope is versioned, size-bounded, namespace-bound, target-bound, TTL-bounded and rate-limited.
-- The API returns a separate `MessagePublishResult`, not a persistence `ResultCode`. `accepted` means MessagingService accepted the publish request; `unknown` means the publish call failed ambiguously and the message may or may not have been accepted. Neither status says that another server received or processed it.
-- A MessageId is generated once before publish and is returned even when acceptance is unknown. The caller may retry with that same ID; receiving servers use bounded in-memory deduplication. Reusing an ID with different content is invalid. Deduplication is not a durable receipt.
-- Duplicate, reordered, expired and lost messages are valid transport outcomes. A successful callback is not guaranteed.
-- Loss, expiry, subscription disconnect, callback exception, rate limiting or service failure cannot block profile persistence. The application must not rely on messaging as a durable work queue.
-- Internal takeover messages use reserved internal message kinds and remain separate from application message callbacks. They only prompt or coordinate an authoritative DataStore read/reconciliation; a message never grants or releases a lease or authorizes a profile write.
-- Callback dispatch uses a bounded local queue, bounded concurrency and per-handler exception isolation. Slow or failing handlers cannot block DataStore work.
-- Subscriptions are local handles. Disconnect removes only that local handler; the shared shard subscriptions remain until no active profile needs them. All shared connections/tasks are released at shutdown.
-- Durable Streams, if retained, use this private transport for wake hints. Their durable sequence/consumer state remains in their own DataStore format.
+- The existing method signature remains compatible. Existing `messaging_enabled`, `takeover_enabled`, `on_message`, and `message_topic_prefix` options continue to be accepted during the compatibility window. Normalize the old topic prefix into a validated fixed transport namespace; it must no longer create one topic per profile.
+- Physical topic names are selected from a fixed, bounded shard set. The server keeps at most one subscription per configured shard while it has active records. Received envelopes are routed locally to the active record selected by an opaque, stable profile-routing fingerprint.
+- The fingerprint is an address, not an ownership secret. Do not include raw store name, scope, profile key, UserId, session token, or fencing token in the application-visible message body.
+- Envelope is versioned, namespace-bound, target-bound, TTL-bounded, size-bounded and rate-limited. Validate every field and encoded size before dispatch.
+- Message IDs are generated once before publish. Retries after an ambiguous MessagingService result reuse the same ID. Receiving servers apply bounded in-memory deduplication; deduplication is not a durable receipt.
+- Duplicate, reordered, expired and lost messages are valid outcomes. A successful `MessageAsync` result means only that MessagingService accepted the publish request. It does not mean another server received or processed it.
+- Existing result-code shape remains `(ResultCode, string?)`. `unknown` means publish acceptance could not be determined; callers must not treat it as a durable DataStore write or assume delivery.
+- Loss, expiry, subscription disconnect, callback exception, rate limiting or service failure cannot block profile persistence. Messages are not a durable work queue.
+- Internal takeover/handoff messages are reserved internal kinds and are never passed to the application `on_message` callback. A hint may trigger an authoritative DataStore read and normal fenced transition. A message by itself never grants/releases ownership or authorizes a profile write.
+- Callback dispatch uses bounded local queues and concurrency with per-handler exception isolation. Slow or failing callbacks cannot block DataStore operations.
+- Shard subscriptions and worker tasks have explicit start/stop/reconnect/close behavior and are all released during shutdown.
+- Durable Streams, if retained, use this same private transport for wake hints. Their durable event/sequence/consumer data remains in their existing DataStore formats.
 
-This API is profile-targeted, not a general pub/sub or server-command framework. Remove the public TransientMessaging factory and the old topic-per-stream/partition client. If a general-purpose messaging facility is needed, it belongs in a separate application library.
+Remove the public `RecordStore.TransientMessaging` factory and the old one-topic-per-stream/partition wake-up client. That adapter is replaced internally; consumers continue using the supported Durable Streams publisher/worker APIs. This transport is profile notification infrastructure, not a general pub/sub or server-command framework.
 
 ## 6. Durable Streams decision
 
@@ -330,49 +325,60 @@ Durable Streams are not one of the explicit Mailbox V2, inbox, generic business 
 
 ## 7. Explicitly removed API surface
 
-Remove the public types, methods, configuration and exports for:
+Remove the public types, methods, configuration and exports for the features explicitly retired by this redesign:
 
-- Mailbox V2 factory, mailbox client and every Mailbox instance method.
-- Legacy durable queue enqueue/process/inspect/dead-letter APIs.
-- Transactional inbox and receipt methods.
-- General-purpose idempotent business transaction API and transaction receipt status.
-- Transactional outbox read/dispatch/prune APIs and outbox event adapters.
-- Mailbox V3-to-V2 migration/import APIs.
+- Mailbox V2 factory, Mailbox V2 client and its instance methods.
+- Transactional inbox and inbox receipt methods.
+- General-purpose idempotent business transaction API and its transaction-receipt status API.
+- Transactional outbox read/dispatch/prune APIs and outbox delivery adapters.
+- Mailbox V3-to-V2 migration/import APIs and adapters.
 - Mailbox-specific MemoryStore acceleration and wake-up queue adapters.
-- Public scheduler selection, shadow rollout, replay and raw scheduling interfaces.
-- Internal SHA-256 export, raw identity internals, handoff internals and public TransientMessaging client.
+- Public `RecordStore.TransientMessaging` client and old per-stream/per-partition wake-up subscription API.
 
-The following persistence safety mechanisms are expressly **not removed**:
+Do not silently widen this list. The following are separate existing public capabilities and remain supported in this migration unless a later, separately reviewed decision changes them:
+
+- Legacy durable per-profile queue APIs (`EnqueueAsync`, `ProcessQueueAsync`, queue inspection and dead-letter methods) and the static `RecordStore.enqueue_async` entry point. They use a separate queue key family and are not the Mailbox V2 API.
+- `Record.Data`, current four-argument `RecordStore.new`, `Open(default_data, recreate?)`, `MessageAsync`, UserIds/metadata, Patch, Reconcile, observers, history/diagnostics and Mock test fixtures.
+- Existing public scheduler administration functions remain as compatibility entry points while the new internal scheduler policy is rolled out. Newcomers do not configure fairness weights, queue internals or request reservations through `RSConfig`.
+- Existing `RecordStore.SHA256` export remains during the compatibility window; internal code must not depend on consumers using it.
+- Durable Streams is retained provisionally; only its old wake-up adapter is replaced.
+
+The following persistence safety mechanisms are expressly **not** removed:
 
 - stable persistence write IDs;
 - write/lease/release uncertain-outcome reconciliation;
 - session leases and fencing generations;
 - profile revision checks and dirty watermark accounting;
 - tombstone, quarantine or erasure fences still required by supported operations;
-- legacy profile envelope parsing and preservation of known old sidecar fields.
+- existing legacy profile envelope parsing and preservation of known v3 sidecar fields, including old inbox/transaction/outbox sidecars.
+
+Removing a public inbox/transaction/outbox writer does not authorize dropping the old sidecar payload from a loaded profile. The vNext decoder and serializer must preserve it unchanged enough that normal profile saves and lease renewals cannot destroy data written by an older server.
 
 ## 8. Migration map from the current API
 
 | Current surface | vNext |
 |---|---|
-| RecordStore.new(store_name, scope, key, options) | RecordStore.new(RSConfig, profile_id) |
-| Record:Open(default_data, recreate?) | Record:Open(default_data?) ; remove implicit recreate flag |
-| Record.Data mutable field | Removed; use Get/Update |
-| Record:Get() | Retained as detached copy |
-| Record:Update(callback) | Retained with explicit no-yield/no-external-side-effect contract |
-| Record:Save(reason?) / Close() / Delete() | Retained |
-| Record:TransactAsync and receipt status | Removed |
-| Record:ApplyInboxAsync | Removed |
-| Record:CommitWithOutboxAsync / GetOutboxAsync / DispatchOutboxAsync / PruneOutboxAsync | Removed |
-| Record:GetMailboxOwner / CreateMailboxStoreAdapter / BindMailboxV2Async | Removed |
-| Record:EnqueueAsync / ProcessQueueAsync / GetQueueAsync / dead-letter methods | Removed |
-| Record:MessageAsync | Replaced by PublishMessageAsync, with best-effort-only semantics |
-| RecordStore.MailboxV2 / TransientMessaging | Removed; new profile message methods are on Record |
-| RecordStore.DurableStreams and worker/publisher factories | Provisional retain; private shared transport for wake hints |
-| RecordStore.Mock | Test-only surface; not a supported game API |
-| PlayerData / PlayerDataCore / ValueBase wrappers | Application-owned bootstrap/integration, not part of RecordStore package |
+| `RecordStore.new(store_name, scope, key, options)` | Retained; additive `RecordStore.new(RSConfig, profile_id, overrides?)` |
+| `Record:Open(default_data, recreate?)` | Retained, including the explicit tombstone recreation flag |
+| `Record.Data` mutable field | Retained with the existing active-record mutation tracking and close-time detachment |
+| `Record:Get()` | Retained as a detached copy |
+| `Record:Update(callback)` | Retained with documented non-yielding/replay-free application callback semantics |
+| `Record:Patch` / `Record:Reconcile` | Retained |
+| UserIds / metadata / `SubscribeChanges` | Retained |
+| `Record:Save()` / `Close()` / `Delete()` | Retained |
+| `Record:TransactAsync` and transaction receipt status | Removed |
+| `Record:ApplyInboxAsync` | Removed |
+| `Record:CommitWithOutboxAsync` / `GetOutboxAsync` / `DispatchOutboxAsync` / `PruneOutboxAsync` | Removed |
+| `Record:GetMailboxOwner` / `CreateMailboxStoreAdapter` / `BindMailboxV2Async` | Removed with Mailbox V2 |
+| Mailbox migration/import APIs and adapters | Removed; old Mailbox keys remain untouched |
+| `Record:EnqueueAsync` / `ProcessQueueAsync` / `GetQueueAsync` / dead-letter methods | Retained as the distinct legacy durable queue API |
+| `Record:MessageAsync` | Retained; implementation moves to the fixed-shard best-effort transport |
+| `RecordStore.MailboxV2` / `RecordStore.TransientMessaging` | Removed; Mailbox is retired and transient wakeups become private transport |
+| `RecordStore.DurableStreams` and publisher/worker factories | Retained provisionally; wakeups use the shared private transport |
+| `RecordStore.Mock` | Retained for deterministic testing and fault injection |
+| PlayerData / PlayerDataCore / ValueBase wrappers | Application-owned bootstrap/integration, not required by the two-module package |
 
-The migration guide must show how to replace direct Data access, durable mailbox calls, transaction/inbox/outbox workflows, and old message callbacks. It must explicitly identify old DataStore key families that remain untouched after the old writers are removed.
+The migration guide must show how to replace transaction/inbox/outbox/Mailbox calls. It must also explain that their old persisted sidecar and Mailbox/queue key families are preserved for compatibility/retention and are not bulk-deleted by opening a profile. Existing code using `Data`, the four-argument constructor, `Open(..., recreate)`, or `MessageAsync` does not need an API-signature migration for this release.
 
 ## 9. Exact public return/error model to implement
 
@@ -397,8 +403,8 @@ Do not collapse unknown into retryable. Do not report "published" as "delivered"
 - Durable Streams external consumer inventory and final keep/remove decision.
 - The exact shape of per-profile overrides accepted by the config-first constructor.
 - Final numeric limits and exact config defaults after source/Roblox budget review.
-- Final numeric limits and exact config defaults after source/Roblox budget review.
 - The external application's acceptance of the explicitly removed Mailbox/inbox/business-transaction/outbox APIs.
+- The exact per-shard subscription lifecycle and whether the app callback requires any additional delivery filter fields; the current `MessageAsync` signature itself remains stable.
 - Studio tests for the new cross-server transport.
 
 Until these are accepted, this document remains a proposed contract. Do not change runtime source merely to make it match this proposal.
@@ -406,6 +412,6 @@ Until these are accepted, this document remains a proposed contract. Do not chan
 
 ## 11. API example correctness review
 
-The consumer example uses the additive config-first constructor while the existing four-argument constructor remains supported. It includes its active-record and opening guards, initial existing-player scan, PlayerAdded/PlayerRemoving connections, and checks the exact successful Open codes. It closes a record if the player leaves while Open yields. The example is still illustrative: deployment tests must cover close/open races, server shutdown during an in-flight Open, and failed/uncertain Close. The core remains responsible for its own bounded BindToClose release path.
+The consumer example demonstrates the additive config-first constructor while the existing four-argument constructor remains supported. It includes its active-record and opening guards, initial existing-player scan, PlayerAdded/PlayerRemoving connections, and checks the exact successful Open codes. It closes a record if the player leaves while Open yields. The example is still illustrative: deployment tests must cover close/open races, server shutdown during an in-flight Open, and failed/uncertain Close. The core remains responsible for its own bounded BindToClose release path.
 
 The result table makes local mutation acceptance distinct from durable save confirmation, and distinguishes uncertain MessagingService acceptance from uncertain DataStore commits. Existing result-code names and method signatures are retained during migration wherever they are not part of the explicitly removed feature set. This distinction is a required test invariant.
