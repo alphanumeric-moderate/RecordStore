@@ -89,6 +89,19 @@ do
 	assert(record:Save() == "saved", "config-created record did not save")
 	assert(record:Close() == "closed", "config-created record did not close")
 
+	local second_record = RecordStore.Mock.new(config, "42b")
+	assert(second_record:GetKey() == "Player_42b", "shared config snapshot changed the second profile key")
+	local second_opened, second_open_message = second_record:Open()
+	assert(second_opened == "created", tostring(second_open_message))
+	local second_data = second_record:Get()
+	assert(type(second_data) == "table", "second config-backed profile has no data")
+	local second_object = second_data :: JsonObject
+	assert(second_object.coins == 10, "shared config snapshot observed a later source-table mutation")
+	local second_settings = second_object.settings
+	assert(type(second_settings) == "table", "second config-backed profile lost nested defaults")
+	assert((second_settings :: JsonObject).music == true, "shared nested default data was mutated by another profile")
+	assert(second_record:Close() == "closed", "second config-backed record did not close")
+
 	local raw = RecordStore.Mock.get_record_raw("RecordStore_RSConfigRegression", "global", "Player_42")
 	assert(type(raw) == "table", "config-created record was not stored under the prefixed key")
 	local envelope = raw :: { [string]: unknown }
