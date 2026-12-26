@@ -32,6 +32,7 @@
 **Files:**
 - Create: `docs/performance/recordstore-vnext-function-inventory.md`
 - Create: `docs/performance/recordstore-vnext-persisted-format-inventory.md`
+- Create: `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
 - Inspect: all current `src/PlayerDataInitializer/*.luau`, `src/CodeNum/*`, tests, CI workflows, Rojo projects, README, and design docs.
 
 - [ ] Capture the exact main commit, tree, module graph, public exports, exported types, direct requires, external callers, and every installed ModuleScript.
@@ -311,6 +312,10 @@ Added:
   - Adds the current RecordStore public surface, exported type categories, current installed-module count, and sampled dependency edges.
 - `docs/performance/recordstore-vnext-persisted-format-inventory.md`
   - Maps current profile envelope versions 1, 2 and 3, legacy envelope shapes, metadata names, queue and mailbox key families, RecordStoreV2 store families, Durable Streams keys, CodeNumValue formats, purchase and entitlement schemas, and existing CI baseline evidence.
+- `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
+  - Lists all checked-in test files, Lune runner references, named regression workflow steps and benchmark/support scripts, with explicit limitations on what filename-based indexing proves.
+- `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
+  - Lists all 22 checked-in regression files, 24 unique runner references in the main Lune regression runner, 30 named Luau Regression workflow steps, and all 102 benchmark/support Luau files; explicitly distinguishes name-derived labels from verified assertions.
 
 Snapshot facts verified against the exact branch tree:
 
