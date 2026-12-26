@@ -2,6 +2,7 @@
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local RecordStore = require(ServerScriptService.RecordStore)
+local shipped_config = require(ServerScriptService.RSConfig)
 
 type JsonObject = { [string]: RecordStore.JsonValue }
 
@@ -33,6 +34,32 @@ local function make_config(): RecordStore.Config
 end
 
 RecordStore.Mock.reset()
+
+do
+	assert(type(shipped_config) == "table", "packaged RSConfig did not return a table")
+	assert(shipped_config.store_name == "PlayerData_Test1", "packaged RSConfig store name changed")
+	assert(shipped_config.scope == "global", "packaged RSConfig scope changed")
+	assert(shipped_config.key_prefix == "Player_", "packaged RSConfig key prefix changed")
+	assert(shipped_config.options.schema_version == 1, "packaged RSConfig schema version changed")
+	assert(type(shipped_config.default_data) == "table", "packaged RSConfig defaults are missing")
+	local configured_data = shipped_config.default_data :: JsonObject
+	assert(configured_data.kills == 0, "packaged RSConfig kills default changed")
+	assert(configured_data.equipped == "Default", "packaged RSConfig equipped default changed")
+	assert(configured_data.admin == false, "packaged RSConfig admin default changed")
+
+	local record = RecordStore.Mock.new(shipped_config, "RSConfigRegression")
+	assert(record:GetKey() == "Player_RSConfigRegression", "packaged RSConfig key prefix was not applied")
+	local opened, open_message = record:Open()
+	assert(opened == "created", tostring(open_message))
+	local data = record:Get()
+	assert(type(data) == "table", "packaged RSConfig did not initialize profile data")
+	local actual = data :: JsonObject
+	assert(actual.kills == 0 and actual.equipped == "Default" and actual.admin == false,
+		"packaged RSConfig defaults were not applied to the profile")
+	assert(record:Close() == "closed", "packaged RSConfig record did not close")
+	local raw = RecordStore.Mock.get_record_raw("PlayerData_Test1", "global", "Player_RSConfigRegression")
+	assert(type(raw) == "table", "packaged RSConfig did not write to its configured store/key")
+end
 
 do
 	local config = make_config()
