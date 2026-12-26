@@ -2,9 +2,9 @@
 
 ## Status
 
-This is the concrete Task 2 API proposal. It intentionally defines a breaking vNext contract; it does not claim the existing public API has no external users. The connected GitHub repositories contain no evident consumer project, but an actual deployed Roblox place or unlinked repository may still call removed methods.
+This is the compatibility-first Task 2 API proposal. It defines an additive config-first constructor and a deliberately narrow removal list for Mailbox V2, inbox, generic business transactions/receipts, outbox/delivery, Mailbox migration/import, and the old transient wake-up client. Existing profile methods and the separate legacy durable queue remain supported. The connected GitHub repositories contain no evident consumer project, but an actual deployed Roblox place or unlinked repository may still call the explicitly removed methods.
 
-Before implementation, the project owner must accept the breaking migration or provide the consuming game repository for call-site migration. This document is the proposed contract for review and implementation planning, not an implemented API.
+The additive constructor and private configured-default snapshot have been implemented. Mailbox/inbox/transaction/outbox removals and the fixed-shard transport have not. Before removing those public APIs, the project owner must accept that breaking migration or provide the consuming game repository for call-site migration.
 
 ## 1. Installed package contract
 
@@ -399,7 +399,7 @@ Do not collapse unknown into retryable. Do not report "published" as "delivered"
 - The exact per-shard subscription lifecycle and whether the existing `on_message` callback requires additional message-filter fields; the current `MessageAsync` signature itself remains stable.
 - Studio tests for the new cross-server transport.
 
-Until these are accepted, this document remains a proposed contract. Do not change runtime source merely to make it match this proposal.
+Until these decisions and the remaining implementation/tests are accepted, this document remains the target contract. The config-first constructor is already implemented; the other proposed changes must still be independently reviewed and tested.
 
 
 ## 11. API example correctness review
