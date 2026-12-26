@@ -34,6 +34,7 @@
 - Create: `docs/performance/recordstore-vnext-persisted-format-inventory.md`
 - Create: `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
 - Create: `docs/performance/recordstore-vnext-public-api-inventory.md`
+- Create: `docs/performance/recordstore-vnext-dependency-graph.md`
 - Inspect: all current `src/PlayerDataInitializer/*.luau`, `src/CodeNum/*`, tests, CI workflows, Rojo projects, README, and design docs.
 
 - [ ] Capture the exact main commit, tree, module graph, public exports, exported types, direct requires, external callers, and every installed ModuleScript.
@@ -317,6 +318,8 @@ Added:
   - Lists all 22 checked-in regression files, 24 unique runner references in the main Lune regression runner, 30 named Luau Regression workflow steps, and all 102 benchmark/support Luau files; explicitly distinguishes name-derived labels from verified assertions.
 - `docs/performance/recordstore-vnext-public-api-inventory.md`
   - Enumerates all 48 exported types, the 58-member `Record` type, 33 `Options` fields, 37 `Mock` members, module exports, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging surfaces; dispositions remain provisional pending external caller review.
+- `docs/performance/recordstore-vnext-dependency-graph.md`
+  - Maps all 36 static `require` edges across the 30 source files, including the lazy CodeNumValue import, the 21-import `RecordStoreServices` hub, and the initializer child-Script reference; excludes game-level external dependencies.
 
 Snapshot facts verified against the exact branch tree:
 
@@ -324,12 +327,14 @@ Snapshot facts verified against the exact branch tree:
 - The current default Rojo layout maps the `PlayerDataInitializer` folder and `CodeNum`, and does not yet contain the desired `RSConfig.luau`.
 - The function inventory contains 1,527 named declaration rows.
 - The test inventory maps 22 `tests/*.server.luau` scripts, 24 unique main-runner references, 30 named regression workflow steps, and 102 `bench/*.luau` support/benchmark scripts.
+- The public API inventory lists all 48 exported type names, 58 Record members, 33 Options fields, 37 Mock members, and nested optional service method surfaces.
+- The repository-local dependency inventory records 36 static `require` edges across 12 files, plus the `init.server.luau` child-Script link.
 
 Task 1 is **not complete**. Remaining gaps:
 
 - Complete AST/parser-backed function and anonymous-closure inventory.
 - Complete the public API matrix with every type signature, runtime return/error union, callback replay/yield contract and copy/ownership guarantee; names and member counts are now inventoried.
-- Finish the complete direct/transitive require graph, including lazy and conditional imports.
+- Repository-local literal direct/lazy `require` graph is mapped; external modules, conditional asset loading and the full consuming-game require graph remain unverified.
 - Search consuming application repositories for external callers; those call sites are not visible in this repository.
 - Map every regression and benchmark runner to the exact behavior, bound, failure mode and invariant it proves.
 - Complete the remaining persisted-format details for Durable Streams manifest, configured maintenance stores and caller-owned external service stores.
@@ -352,3 +357,10 @@ No runtime source file has been changed. Task 2 and all implementation tasks rem
 Added `docs/performance/recordstore-vnext-public-api-inventory.md` from the source type and export declarations. It records 48 exported type names; all 58 members of the `Record` type; all 33 `Options` fields; all 37 `Mock` fields; 18 directly assigned module exports plus the two accessors assigned inside the mock initialization block; and the non-underscore public method names on Mailbox V2, Durable Streams, publisher, worker and TransientMessaging clients.
 
 The document explicitly marks dispositions provisional. The precise API signature matrix and external consumer search remain open. In particular, no absence-of-use claim is made for Mailbox or transaction APIs until consuming-game call sites are available.
+
+
+### Additional Task 1 progress - repository-local dependency graph
+
+Added `docs/performance/recordstore-vnext-dependency-graph.md`. The graph maps all 36 literal static ModuleScript `require` edges found across the 30 source files. It includes the lazy `PlayerDataCore -> CodeNumValue` import, the 21-module `RecordStoreServices` aggregator, and the initializer's child Script reference as a separate non-require edge.
+
+The scan found no ModuleScript `require` calls inside the core `RecordStore.luau`; it is already a dependency-leaf within this repository snapshot. This does not prove there are no dependencies outside the repository or dynamically loaded from asset/package IDs.
