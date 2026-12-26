@@ -35,6 +35,8 @@
 - Create: `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
 - Create: `docs/performance/recordstore-vnext-public-api-inventory.md`
 - Create: `docs/performance/recordstore-vnext-dependency-graph.md`
+- Create: `docs/performance/recordstore-vnext-test-invariant-map.md`
+- Create: `docs/performance/recordstore-vnext-benchmark-contracts.md`
 - Inspect: all current `src/PlayerDataInitializer/*.luau`, `src/CodeNum/*`, tests, CI workflows, Rojo projects, README, and design docs.
 
 - [ ] Capture the exact main commit, tree, module graph, public exports, exported types, direct requires, external callers, and every installed ModuleScript.
@@ -320,13 +322,17 @@ Added:
   - Enumerates all 48 exported types, the 58-member `Record` type, 33 `Options` fields, 37 `Mock` members, module exports, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging surfaces; dispositions remain provisional pending external caller review.
 - `docs/performance/recordstore-vnext-dependency-graph.md`
   - Maps all 36 static `require` edges across the 30 source files, including the lazy CodeNumValue import, the 21-import `RecordStoreServices` hub, and the initializer child-Script reference; excludes game-level external dependencies.
+- `docs/performance/recordstore-vnext-test-invariant-map.md`
+  - Inspects each of the 22 checked-in test files at assertion level; separates core persistence guarantees from mailbox/inbox/outbox/business transaction APIs and app-owned CodeNum, PlayerData, purchase and maintenance services; defines required replacement suites.
+- `docs/performance/recordstore-vnext-benchmark-contracts.md`
+  - Records the four standalone Bencher diagnostics, all 24 Hyperfine commands and their one-warmup/five-run/median measurement settings, 33 CodSpeed simulation scenarios, and primary workload input sizes.
 
 Snapshot facts verified against the exact branch tree:
 
 - Current source contains 30 Luau files: 29 ModuleScripts and one server Script.
 - The current default Rojo layout maps the `PlayerDataInitializer` folder and `CodeNum`, and does not yet contain the desired `RSConfig.luau`.
 - The function inventory contains 1,527 named declaration rows.
-- The test inventory maps 22 `tests/*.server.luau` scripts, 24 unique main-runner references, 30 named regression workflow steps, and 102 `bench/*.luau` support/benchmark scripts.
+- The test inventory maps 22 `tests/*.server.luau` scripts, 60 syntax-compiled source/harness paths, 27 unique main-runner runtime invocations, 30 named regression workflow steps, and 102 `bench/*.luau` support/benchmark scripts.
 - The public API inventory lists all 48 exported type names, 58 Record members, 33 Options fields, 37 Mock members, and nested optional service method surfaces.
 - The repository-local dependency inventory records 36 static `require` edges across 12 files, plus the `init.server.luau` child-Script link.
 
@@ -336,7 +342,7 @@ Task 1 is **not complete**. Remaining gaps:
 - Complete the public API matrix with every type signature, runtime return/error union, callback replay/yield contract and copy/ownership guarantee; names and member counts are now inventoried.
 - Repository-local literal direct/lazy `require` graph is mapped; external modules, conditional asset loading and the full consuming-game require graph remain unverified.
 - Search consuming application repositories for external callers; those call sites are not visible in this repository.
-- Map every regression and benchmark runner to the exact behavior, bound, failure mode and invariant it proves.
+- The checked-in test files have an assertion-level retain/split/externalize/replace map; runner-level mappings and primary benchmark input contracts are documented. Remaining: inspect every minor benchmark/support script and map every assertion/runner branch to a precise invariant and failure mode.
 - Complete the remaining persisted-format details for Durable Streams manifest, configured maintenance stores and caller-owned external service stores.
 - Replace the broad provisional per-function dispositions with final evidence for side effects, yielding, error behavior, limits, callers and tests.
 
@@ -346,7 +352,7 @@ Baseline evidence recorded:
 - Luau Type Check run `51872925985`: success.
 - RecordStore Update Latency run `51872925878`: workflow success; its CodSpeed WallTime values are explicitly not accepted as reliable measurements because the run did not use a Macro Runner.
 - Bencher Continuous Benchmarks run `51872925907`: success on offline diagnostics.
-- Latest head `ec373e34fc7ecb0e6bd477f2b2d9e5db0e58ba63`: Luau Regression Tests and Luau Type Check completed successfully; RecordStore Update Latency, Bencher Continuous Benchmarks, and CodSpeed CPU Simulation were still in progress at the last status check.
+- Latest previously checked documentation head `6fc793d3abb8acd26936f36576fd1efbbd51cbfc`: Type Check was in progress, Regression Tests were queued, RecordStore Update Latency and CodSpeed CPU Simulation were in progress, and Bencher was pending. Historical source-snapshot CI passes above remain the only completed regression/typecheck evidence recorded here.
 - No Studio multi-server, live DataStoreService, live MessagingService, Script Profiler/MicroProfiler, or shutdown acceptance has been run for this redesign.
 
 No runtime source file has been changed. Task 2 and all implementation tasks remain gated on Task 1 review and the outstanding data/API compatibility checks above.
@@ -364,3 +370,15 @@ The document explicitly marks dispositions provisional. The precise API signatur
 Added `docs/performance/recordstore-vnext-dependency-graph.md`. The graph maps all 36 literal static ModuleScript `require` edges found across the 30 source files. It includes the lazy `PlayerDataCore -> CodeNumValue` import, the 21-module `RecordStoreServices` aggregator, and the initializer's child Script reference as a separate non-require edge.
 
 The scan found no ModuleScript `require` calls inside the core `RecordStore.luau`; it is already a dependency-leaf within this repository snapshot. This does not prove there are no dependencies outside the repository or dynamically loaded from asset/package IDs.
+
+
+### Additional Task 1 progress - test and benchmark contracts
+
+Added:
+
+- `docs/performance/recordstore-vnext-test-invariant-map.md`: assertion-level summary and provisional disposition for every checked-in test file; separates invariants that must survive from APIs/features that are being removed or externalized; maps runner-level suites and required vNext regressions.
+- `docs/performance/recordstore-vnext-benchmark-contracts.md`: four standalone Bencher diagnostics; 24 Hyperfine workloads; one warmup, five measured runs and median aggregation; 33 CodSpeed simulation scenarios; key workload shapes and limits.
+
+Runner counts are now explicit and distinct: 60 unique paths syntax-compiled by the main Lune runner, 27 unique runtime `RobloxShim.run_script` calls, and 24 unique `bench/*.luau` strings in its literal compile/run path list. These are not interchangeable metrics.
+
+The checked-in test-to-invariant map is source-based and assertion-oriented, but still preliminary where one test exercises both core and optional APIs. External game code is not available to prove which optional APIs are currently used. The benchmark contracts are source-level Lune/Mock contracts only; no Roblox engine profiler evidence has been produced.
