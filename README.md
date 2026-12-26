@@ -39,16 +39,14 @@ local function open_player(player: Player)
 
     opening[player] = true
 
-    local options = table.clone(RSConfig.options)
-    options.user_ids = { player.UserId }
-
-    local key = RSConfig.key_prefix .. tostring(player.UserId)
-    local record = RecordStore.new(RSConfig.store_name, RSConfig.scope, key, options)
-    local status, message = record:Open(table.clone(RSConfig.default_data))
+    local record = RecordStore.new(RSConfig, tostring(player.UserId), {
+        user_ids = { player.UserId },
+    })
+    local status, message = record:Open()
 
     opening[player] = nil
 
-    if status ~= "created" and status ~= "loaded" then
+    if status ~= "created" and status ~= "loaded" and status ~= "already_open" then
         if player.Parent == Players then
             player:Kick("Your data could not be loaded safely.")
         end
@@ -57,11 +55,26 @@ local function open_player(player: Player)
     end
 
     if player.Parent ~= Players then
-        record:Close()
+        close_record(player, record)
         return
     end
 
     records[player] = record
+end
+
+local function close_record(player: Player, record: RecordStore.Record)
+    local status, message = record:Close()
+    for _ = 1, 3 do
+        if status ~= "busy" then
+            break
+        end
+        task.wait(0.1)
+        status, message = record:Close()
+    end
+
+    if status ~= "closed" then
+        warn("RecordStore Close was not confirmed:", player.UserId, status, message)
+    end
 end
 
 local function close_player(player: Player)
@@ -69,7 +82,7 @@ local function close_player(player: Player)
     records[player] = nil
 
     if record ~= nil then
-        record:Close()
+        task.spawn(close_record, player, record)
     end
 end
 
@@ -84,7 +97,9 @@ for _, player in Players:GetPlayers() do
 end
 ```
 
-This README bootstrap deliberately demonstrates the existing four-argument constructor for compatibility. The additive config-first overload is also supported: `RecordStore.new(RSConfig, tostring(player.UserId), { user_ids = { player.UserId } })`; its `Open()` call uses the detached `RSConfig.default_data` automatically. Player lifecycle wiring is application code; the RecordStore module handles its own server shutdown binding.
+This bootstrap uses the additive config-first constructor. The existing four-argument constructor remains supported for compatibility. Player lifecycle wiring is application code; the RecordStore module handles its own server shutdown binding.
+
+If `Close()` returns `busy`, the helper retries the same in-memory handle a bounded number of times. If it returns `unknown`, do not issue a new logical close/write: the core retains the original release operation ID and automatically reconciles its uncertain outcome. Any non-`closed` result is surfaced through a warning rather than reported as a confirmed release.
 
 **Recommended setup with Rojo:** from the repository root, run `rojo serve default.project.json`, open the place in Studio, connect using the Rojo Studio plugin, and sync. To produce a place/model file instead, run `rojo build default.project.json -o RecordStore.rbxlx`.
 
