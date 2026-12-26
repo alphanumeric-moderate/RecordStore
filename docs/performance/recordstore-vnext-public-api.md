@@ -28,7 +28,7 @@ RSConfig returns one plain table. It contains stable store identity, application
 ~~~luau
 -- RSConfig.luau
 return {
-    store_name = "PlayerData",
+    store_name = "PlayerData_Test1",
     scope = "global",
     key_prefix = "Player_",
 
@@ -38,33 +38,25 @@ return {
         admin = false,
     },
 
-    autosave_interval = 90,
-    lease_duration = 180,
-    lease_renewal = 60,
-
-    retry_attempts = 5,
-    operation_deadline = 20,
-    shutdown_deadline = 25,
-
-    messaging = {
-        enabled = true,
-        namespace = "my-game",
-        shard_count = 8,
-        message_ttl_seconds = 10,
-        max_message_bytes = 850,
-        max_pending_messages = 128,
-        max_publish_per_second = 8,
-    },
-
-    limits = {
-        max_data_nodes = 8192,
-        max_data_depth = 64,
-        max_encoded_bytes = 200000,
+    options = {
+        schema_version = 1,
+        autosave_interval = 90,
+        max_dirty_age_seconds = 180,
+        lease_recovery_enabled = false,
+        messaging_enabled = true,
+        takeover_enabled = true,
+        lease_duration = 180,
+        lease_renewal = 60,
+        retry_attempts = 5,
+        operation_deadline = 20,
+        shutdown_deadline = 25,
+        shutdown_attempts = 2,
+        budget_wait = 2,
     },
 }
 ~~~
 
-Values above are a documentation example, not an assertion that each numeric limit is already implemented. Before implementation, defaults and allowed ranges must be aligned with current source limits, Roblox service budgets, and the persisted-data contract.
+The values and fields above match the checked-in RSConfig module and current Options normalizer. They preserve the current PlayerDataCore store identity so the new constructor continues reading the same physical profile keys.
 
 Do not expose internal scheduler algorithm selection, DRR weights, shadow rollout knobs, queue internals, retry token balances, lease tokens, owner IDs, or private operation IDs in beginner configuration. Those are implementation policy, not application data.
 
@@ -160,7 +152,6 @@ export type Config = {
     store_name: string,
     scope: string,
     key_prefix: string,
-    schema_version: number,
     default_data: JsonValue,
     options: Options,
 }
