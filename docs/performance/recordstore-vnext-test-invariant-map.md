@@ -105,3 +105,12 @@ Before deleting/externalizing public methods, the consuming game owner must supp
 - production rollout and rollback path for old envelopes and durable sidecars.
 
 **Task 1 is not complete** until this evidence is available or the API migration scope is explicitly accepted as a breaking change by the application owner.
+
+
+## 6. Added two-module install regression
+
+`bench/verify_two_module_install.py` is invoked by the Luau Type Check workflow after the Rojo sourcemap step. It builds `default.project.json` to RBXLX and inspects the generated XML using Python's standard library. It asserts that the installed tree contains exactly two scripts, both ModuleScripts named `RecordStore` and `RSConfig`, with both as direct children of the `ServerScriptService.RecordStore` folder. This prevents the default project from accidentally re-installing the old initializer, application adapters or CodeNum.
+
+The first verifier draft incorrectly read names from Item attributes; Rojo stores them under `Properties/Name`. That implementation was corrected. The first run is therefore not accepted as a valid failing test. The current implementation still requires a completed CI pass against the corrected verifier and current package tree.
+
+The separate `RSConfigRegression` runtime test remains required. It should load the actual module through Rojo and assert its store identity, key prefix, schema version, default profile data, and supported option bounds. The current static strict-type check covers syntax/type analysis, not all runtime configuration values.
