@@ -66,7 +66,8 @@
 - [ ] Specify exact constructors and lifecycle method signatures, return tuples/status unions, ownership/copy rules, yielding behavior, and error contracts.
 - [ ] Specify a minimal newcomer flow using only RecordStore and RSConfig.
 - [ ] Define the migration boundary for PlayerDataCore, PlayerData, ValueBase wrappers, and optional CodeNum representations.
-- [x] Classify existing export names into keep/compatibility versus explicit Mailbox/inbox/transaction/outbox removals in the public API proposal; complete signature-level fixtures and migration samples before implementation.
+- [x] Classify existing export names into keep/compatibility versus explicit Mailbox/inbox/transaction/outbox removals in the public API proposal.
+- [ ] Complete signature-level fixtures and migration samples before implementation.
 - [ ] Keep internal queues, owners, tokens, scheduler state, caches, and mutable profile internals private.
 
 **Acceptance:** a consumer can implement open/update/save/close using only the final documented API; no public method has implicit or ambiguous return/error semantics.
@@ -83,13 +84,13 @@
 - Keep: `src/PlayerDataInitializer/RecordStore.luau` as the existing core ModuleScript; its package path is established by Rojo mapping.
 - Update: Rojo project mappings and install documentation.
 
-- [ ] Define a small declarative config table with sensible defaults and comments only where a field is not self-explanatory.
-- [ ] Keep service acquisition, validation, normalization, mutable state, and all runtime behavior in RecordStore.
-- [ ] Validate unknown fields, types, bounds, finite numbers, enum values, and cross-field constraints in one shared boundary.
-- [ ] Normalize into a private immutable configuration snapshot before starting work.
+- [x] Define a small declarative config table with sensible defaults and comments only where a field is not self-explanatory.
+- [x] Keep service acquisition, validation, normalization, mutable state, and all runtime behavior in RecordStore.
+- [x] Validate config/override names and types and normalize option bounds, enums and cross-field timing constraints through the shared normalizer; validate the detached profile default-data shape in `Open()` before any acquisition write.
+- [x] Normalize options and retain the detached default-data snapshot privately before starting work.
 - [x] Map exactly two RecordStore ModuleScripts in the default/example installed hierarchy; leave tests/benchmarks and app adapters outside the runtime install.
 
-**Progress:** `RSConfig.luau`, default/example Rojo mappings, README install guidance, the separate full-source typecheck project, and a generated-RBXLX two-module verifier are in place. The typecheck workflow passed on head `cf98b61a1f021aad77da52371ddbd841662be824`, including the two-module build check. Config validation/normalization and the additive config-first constructor are now implemented in RecordStore; CI verification for the new source and regression test is pending.
+**Progress:** `RSConfig.luau`, default/example Rojo mappings, README install guidance, the separate full-source typecheck project, and a generated-RBXLX two-module verifier are in place. The typecheck workflow passed on head `82ed70355e27a2e8c8610d894fd4cb860ea273b5`, including the two-module build check. The regression suite also passed on that head. Performance, CodSpeed and Bencher runs were still in progress at the last check. Config validation/normalization and the additive config-first constructor are implemented in RecordStore.
 
 **Acceptance:** a fresh Rojo build contains exactly two public RecordStore ModuleScripts and no required hidden module dependency.
 
@@ -325,7 +326,7 @@ Added the repository-local audit documents:
 - `docs/performance/recordstore-vnext-benchmark-contracts.md`: four standalone diagnostics, 24 Hyperfine commands, 33 CodSpeed simulation entries and the measured workload inputs.
 - `docs/performance/recordstore-vnext-public-api.md`: compatibility-first API proposal.
 
-The base inventory describes the original 30-file main source snapshot. The current branch adds `RSConfig.luau` as a 31st source file (31 lines and zero function expressions). The default and example Rojo projects install exactly two ModuleScripts: RecordStore and RSConfig.
+The base inventory describes the original 30-file main source snapshot (47,674 newline-terminated source lines). The current branch adds 164 newline-terminated lines to `RecordStore.luau` and `RSConfig.luau` as a 31st source file (29 newline-terminated lines and zero function expressions), bringing the source total to 47,867 newline-terminated lines. The default and example Rojo projects install exactly two ModuleScripts: RecordStore and RSConfig.
 
 **Task 1 remains open** for the parser-backed AST/capture inventory, per-function body-level side-effect/yield/error/caller/test evidence, full minor-benchmark review, and consuming-game call-site/configuration evidence. No local Luau AST executable is installed in this working environment; the CI analyzer proves syntax/type acceptance but does not export an AST. The connected repositories show no clear consumer project, which is not proof that no deployed or unlinked game uses the APIs.
 
