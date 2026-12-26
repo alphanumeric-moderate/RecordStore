@@ -1,17 +1,17 @@
 {
-  "name": "RecordStore-PlayerDataExample",
+  "name": "RecordStoreExample",
   "tree": {
     "$className": "DataModel",
     "ServerScriptService": {
       "$className": "ServerScriptService",
-      "PlayerDataInitializer": {
-        "$path": "src/PlayerDataInitializer"
-      }
-    },
-    "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
-      "CodeNum": {
-        "$path": "src/CodeNum"
+      "RecordStore": {
+        "$className": "Folder",
+        "RecordStore": {
+          "$path": "src/PlayerDataInitializer/RecordStore.luau"
+        },
+        "RSConfig": {
+          "$path": "src/PlayerDataInitializer/RSConfig.luau"
+        }
       }
     }
   }
