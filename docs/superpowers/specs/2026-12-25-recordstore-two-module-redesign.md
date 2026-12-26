@@ -66,7 +66,7 @@ It may contain:
 - autosave and session-lease timing;
 - bounded retry and request-concurrency settings;
 - scheduler policy defaults and safe priority weights;
-- optional cross-server messaging enablement, namespace, shard count, and rate limits;
+- optional cross-server messaging enablement, namespace, and rate limits; the fixed eight-shard topology is an internal constant;
 - supported value/shape/size limits.
 
 It must not contain:
@@ -96,7 +96,11 @@ Remove the following features and their implementation, public exports, adapters
 4. Transactional outbox APIs, dispatch workers, outbox-to-mailbox delivery, and associated consumer adapters.
 5. Mailbox-only cross-server wake-up and MemoryStore acceleration paths.
 
-These are not to be reintroduced as renamed abstractions, hidden submodules, compatibility wrappers, or generic queues.
+### Persisted v3 sidecar preservation carveout
+
+Retiring the public inbox, generic transaction, and outbox writers does not retire or invalidate data that earlier RecordStore versions already stored in profile envelope implementation-version-3 `sidecars`. Keep the existing strict decoder and validators for `inbox_receipts`, `transaction_receipts`, and `outbox_events`; clone and preserve every recognized field unchanged through Open, save, lease renewal, close, reconciliation, and any normal profile write. Do not reject a profile merely because it contains these old sidecars, and do not silently drop, rewrite, prune, or delete them. New public writers for these retired features remain absent. Any future sidecar conversion or deletion requires a separate, explicit retention/migration decision and compatibility tests.
+
+These are not to be reintroduced as renamed abstractions, hidden submodules, compatibility wrappers, or a replacement generic queue. This prohibition does not remove the existing legacy per-profile `RecordStoreQueue` APIs, formats, callbacks, or freeze/retirement-marker checks; those remain a separate supported surface until a separately approved migration.
 
 ### 4.1 Preserve essential persistence idempotency
 
