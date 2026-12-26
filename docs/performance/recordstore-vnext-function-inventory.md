@@ -1772,14 +1772,14 @@ The tables enumerate named function declarations and named function-valued assig
 
 This supplement records the externally visible API surface separately from the first-pass named function table. The anonymous factory assignments below are public exports even though a line-anchored function-declaration scan cannot attribute their bodies to a named declaration.
 
-### Current installed tree
+### Original main default installed tree (before this redesign branch)
 
-The default Rojo project maps:
+At the audited main baseline, the default Rojo project mapped:
 
 - `src/PlayerDataInitializer` under `ServerScriptService.PlayerDataInitializer`.
 - `src/CodeNum` under `ReplicatedStorage.CodeNum`.
 
-The current source tree contains 29 ModuleScripts plus the `init.server.luau` Script. There is no `RSConfig.luau`. The default installed tree therefore does not meet the two-module target. Current tests and examples use alternate Rojo project files, so their trees must be checked independently from the default installation tree.
+The original main source tree contained 29 ModuleScripts plus the `init.server.luau` Script and had no `RSConfig.luau`. That baseline default install did not meet the two-module target. On the current redesign branch, `default.project.json` and `examples.project.json` map only `RecordStore.luau` and `RSConfig.luau`; the separate `typecheck.project.json` and `tests.project.json` remain broader by design.
 
 ### Core RecordStore public entry points and exported types
 
