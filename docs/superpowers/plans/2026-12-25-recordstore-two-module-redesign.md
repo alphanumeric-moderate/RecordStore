@@ -381,7 +381,7 @@ Changed `default.project.json` and `examples.project.json` to expose only:
 
 The previous default mapping installed the entire `PlayerDataInitializer` folder, its initializer Script, many sibling ModuleScripts and `ReplicatedStorage.CodeNum`. Those are no longer part of the default package project. Their source and the legacy `tests.project.json` compatibility graph remain untouched for this slice.
 
-Updated README install instructions and the basic player bootstrap. The documented sample now uses the implemented config-first constructor and `Open()` reads the detached `RSConfig.default_data`; the existing four-argument constructor remains supported. Player lifecycle/leaderstats binding is application code; RecordStore itself registers bounded BindToClose handling when required.
+Updated README install instructions and the basic player bootstrap. The README sample intentionally retains the existing four-argument constructor as a compatibility example; `docs/performance/recordstore-vnext-public-api.md` demonstrates the additive config-first constructor. Both constructor forms are implemented. Player lifecycle/leaderstats binding is application code; RecordStore itself registers bounded BindToClose handling when required.
 
 ### Regression test added
 
