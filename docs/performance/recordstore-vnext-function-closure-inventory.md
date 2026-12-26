@@ -82,18 +82,24 @@ The branch adds `src/PlayerDataInitializer/RSConfig.luau` (29 newline-terminated
 
 ## Current redesign-branch lexical delta
 
-The current branch adds two named declarations in `RecordStore.luau`: `prepare_config_arguments` and `freeze_config_default_data`. The config-first constructor closures were replaced in place, so they do not add extra anonymous function expressions.
+The current branch adds two anonymous function expressions and one named local declaration to `RecordStore.luau` relative to the original main source snapshot:
+
+- `freeze_config_default_data`: one named local declaration.
+- The internal cache factory and the returned `prepare_config_arguments` function: two function-valued expressions. The preparation function is anonymous in syntax because it is returned from the immediately invoked factory; do not count it as a named declaration.
+- `RSConfig.luau`: 29 newline-terminated lines and no function keywords.
 
 | Current branch measure | Count |
 |---|---:|
 | Source Luau files | 31 |
-| Source line count | 47,886 |
-| Current `RecordStore.luau` newline-terminated lines | 26,620 |
-| Current `RecordStore.luau` executable function keywords | 1,000 |
-| Current `RecordStore.luau` named declarations | 660 |
-| Current `RecordStore.luau` function-valued expressions | 340 |
-| All-source executable function keywords | 2,010 |
-| All-source named declarations | 1,378 |
-| All-source function-valued expressions | 632 |
+| Source line count | 47,891 |
+| Current `RecordStore.luau` newline-terminated lines | 26,625 |
+| Current `RecordStore.luau` executable function keywords | 1,001 |
+| Current `RecordStore.luau` named declarations | 659 |
+| Current `RecordStore.luau` function-valued expressions | 342 |
+| All-source executable function keywords | 2,011 |
+| All-source named declarations | 1,377 |
+| All-source function-valued expressions | 634 |
 
-The branch totals are the main-baseline 30-file totals plus 183 newline-terminated lines and two named declarations in `RecordStore.luau`, plus the 29-line, zero-function `RSConfig.luau` module. They remain lexical counts, not AST or runtime-allocation counts.
+The branch totals are the main-baseline 30-file totals plus 188 newline-terminated lines, one named declaration and two function-valued expressions in `RecordStore.luau`, plus the 29-line, zero-function `RSConfig.luau` module. They remain lexical counts, not AST or runtime-allocation counts.
+
+The cache/factory lives inside the temporary `RecordStore._internals.prepare_config_arguments` closure and is captured by the production and Mock constructor IIFEs before `_internals` is removed from the public module. This placement is deliberate: adding more top-level locals to the consolidated core exceeded Luau's 200-local register limit in the regression compiler. The current typecheck and regression workflows passed on the latest tested head, but this source-level scan remains non-AST.
