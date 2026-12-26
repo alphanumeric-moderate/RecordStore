@@ -83,7 +83,7 @@ The current exported `Record` type has 58 members. The first nine are data/state
 | `GetOutboxAsync` | Read pending/delivered outbox events | Remove as explicit redesign target |
 | `DispatchOutboxAsync` | Dispatch outbox events through a callback | Remove as explicit redesign target |
 | `PruneOutboxAsync` | Prune delivered outbox entries | Remove as explicit redesign target |
-| `MessageAsync` | Publish profile takeover/message hints | Replace with the new advisory cross-server message contract if a public method is still needed |
+| `MessageAsync` | Publish profile takeover/message hints | Keep the signature; replace per-profile topics with the private fixed-shard advisory transport |
 | `GetIdentity` | Return store/scope/key identity | Keep only with strict secret/identifier exposure review |
 | `GetMailboxOwner` | Construct durable mailbox owner identity | Remove with Mailbox V2 |
 | `CreateMailboxStoreAdapter` | Build a mailbox DataStore adapter | Remove with Mailbox V2 |
@@ -139,7 +139,7 @@ The current exported `RecordStore.Mock` object has 37 fields:
 
 `new`, `new_client`, `reconcile`, `renew`, `get_session_status_async`, `inspect_profile_async`, `diff_profile_versions_async`, `preview_migration_async`, `read_async`, `get_erasure_status_async`, `erase_user_data_async`, `purge_erased_versions_async`, `get_quarantine_fence_status_async`, `quarantine_profile_writes_async`, `mark_quarantine_release_pending_async`, `release_quarantine_fence_async`, `claim_queue_message`, `dead_letter_queue_message`, `list_versions_async`, `get_version_async`, `get_version_at_time_async`, `enqueue_async`, `begin_mailbox_v2_migration_async`, `get_mailbox_v2_migration_status_async`, `get_mailbox_v2_migration_source_page_async`, `seed_queue_raw`, `seed_legacy_queue`, `get_queue_raw`, `seed_record_raw`, `get_record_raw`, `get_record_version_raw`, `set_test_clock`, `set_update_replay`, `set_update_failures`, `set_before_next_update`, `set_update_commit_then_failures`, `set_get_failures`, `reset`.
 
-The exact count from the source object is 37 fields. Some fields expose test/failure injection, while others mirror optional production features. Keep queue-specific mock helpers with the separate durable queue. Remove only Mailbox V2 migration-specific mock endpoints when the migration API is retired. Keep production APIs independent of Mock-only knobs.
+The exact current count from the source object is 37 fields. Three fields are Mailbox V2 migration entry points (`begin_mailbox_v2_migration_async`, `get_mailbox_v2_migration_status_async`, and `get_mailbox_v2_migration_source_page_async`) and are removed with that API, leaving 34 proposed fields. Queue-specific mock helpers remain with the separate durable queue. Keep production APIs independent of Mock-only knobs.
 
 ## 5. Embedded Mailbox V2 API surface
 
