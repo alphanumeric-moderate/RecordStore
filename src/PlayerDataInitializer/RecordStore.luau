@@ -21705,6 +21705,20 @@ end)();
 	RecordStore.get_mailbox_v2_migration_source_page_async = mailbox_v2_migration_production.get_mailbox_v2_migration_source_page_async
 end)(mailbox_v2_migration_api(false))
 
+local config_default_data_snapshots: { [Config]: JsonValue } =
+	setmetatable({}, { __mode = "k" })
+
+local function freeze_config_default_data(value: JsonValue)
+	if type(value) ~= "table" then
+		return
+	end
+	local value_table = value :: { [string | number]: JsonValue }
+	for _, child in value_table do
+		freeze_config_default_data(child)
+	end
+	table.freeze(value_table)
+end
+
 local function prepare_config_arguments(
 	config: Config,
 	profile_id: string,
@@ -21811,9 +21825,14 @@ local function prepare_config_arguments(
 	if normalized_options == nil then
 		error(options_message or "config.options are invalid", 3)
 	end
-	local configured_default_data = copy_value(config.default_data)
+	local configured_default_data = config_default_data_snapshots[config]
 	if configured_default_data == nil then
-		error("config.default_data must be a valid JSON value", 3)
+		configured_default_data = copy_value(config.default_data)
+		if configured_default_data == nil then
+			error("config.default_data must be a valid JSON value", 3)
+		end
+		freeze_config_default_data(configured_default_data)
+		config_default_data_snapshots[config] = configured_default_data
 	end
 	return config.store_name, config.scope, physical_key, normalized_options, configured_default_data
 end
