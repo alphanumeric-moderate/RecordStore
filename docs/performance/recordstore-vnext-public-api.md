@@ -167,10 +167,10 @@ RecordStore.new(config: Config, profile_id: string, overrides: ProfileOverrides?
 RecordStore.new(name: string, scope: string, key: string, options: Options): Record
 ~~~
 
-- The new overload synchronously validates the config/override field sets, store identity, physical key, and normalized options; it deep-copies `config.default_data` at construction. The full profile-data shape and configured validator checks run during `Open()` before any acquisition write.
+- The new overload synchronously validates the config/override field sets, store identity, physical key, and normalized options. On first use of a config-table object, it deep-copies and recursively freezes `config.default_data` in a weak-key cache; later records built from that same object share this immutable template. The full profile-data shape and configured validator checks run during `Open()` before any acquisition write.
 - It composes the physical profile key as `config.key_prefix .. profile_id` exactly once and validates the final key against the existing Roblox DataStore key limit.
 - It resolves DataStore name/scope from config, copies and validates `config.options` (including its required `schema_version`), and applies only the supported per-profile overrides (`user_ids` and `metadata`).
-- It stores a detached copy of `config.default_data` as the config-first Open default; an explicit `Open(default_data, recreate)` argument still takes precedence.
+- `Open()` deep-copies the shared immutable template into each profile, so profile data remains independently mutable and no profile can mutate another profile's defaults. Treat a config table's `default_data` as immutable after its first constructor call; to adopt a new default at runtime, construct a new config table. An explicit `Open(default_data, recreate)` argument still takes precedence.
 - It does not load data, yield, create a session, or write DataStore state.
 - Invalid config/key input throws before a Record is returned.
 - The existing four-argument overload remains available and preserves its current behavior. It is not silently reinterpreted as the new config overload.
@@ -190,6 +190,7 @@ record:Delete(): (ResultCode, string?)
 - Defaults are used only when the authoritative record is genuinely missing or deliberate recreation is explicitly requested and validated. A missing or malformed read response is not treated as a missing profile.
 - Open never replaces corrupt, unsupported, future-version or ambiguous data with defaults.
 - Close resolves or reports an uncertain durable operation before relinquishing ownership. It does not silently discard dirty data.
+- A `busy` Close has not started the release write; the caller may retry on the same handle after the in-flight queue work drains. An `unknown` Close is different: it may have committed, so the core retains the original release operation ID and automatically reconciles the uncertain result. Do not start a new logical close/write or treat the profile as released until the state reports `closed`.
 - Delete writes the existing tombstone/fencing model. It is not RemoveAsync and cannot be followed by implicit resurrection.
 - All DataStore operations keep current unknown-write reconciliation and stale-generation protections.
 - Existing result codes `created`, `loaded`, `already_open`, `tombstoned`, `locked`, `unknown` and other current `ResultCode` values remain until the result-contract migration has tests and an explicit replacement table.
