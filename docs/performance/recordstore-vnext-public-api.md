@@ -83,29 +83,67 @@ local package = ServerScriptService:WaitForChild("RecordStore")
 local RecordStore = require(package:WaitForChild("RecordStore"))
 local RSConfig = require(package:WaitForChild("RSConfig"))
 
-local function openPlayer(player: Player)
-    local record = RecordStore.new(RSConfig, tostring(player.UserId))
-    local status, message = record:Open()
+local activeRecords = {}
+local openingPlayers = {}
 
-    if status ~= "created" and status ~= "loaded" then
-        player:Kick("Your data could not be loaded safely.")
+local function openPlayer(player: Player)
+    if activeRecords[player] ~= nil or openingPlayers[player] then
         return
     end
 
-    record:Update(function(data)
+    openingPlayers[player] = true
+    local record = RecordStore.new(RSConfig, tostring(player.UserId))
+    local status, message = record:Open()
+    openingPlayers[player] = nil
+
+    if status ~= "created" and status ~= "loaded" and status ~= "already_open" then
+        if player.Parent == Players then
+            player:Kick("Your data could not be loaded safely.")
+        end
+        warn("RecordStore Open failed:", player.UserId, status, message)
+        return
+    end
+
+    if player.Parent ~= Players then
+        local closeStatus, closeMessage = record:Close()
+        if closeStatus ~= "closed" then
+            warn("RecordStore close after PlayerRemoving failed:", player.UserId, closeStatus, closeMessage)
+        end
+        return
+    end
+
+    activeRecords[player] = record
+
+    local updateStatus, updateMessage = record:Update(function(data)
         data.last_join = os.time()
         return data
     end)
 
-    return record
+    if updateStatus ~= "success" then
+        warn("RecordStore Update failed:", player.UserId, updateStatus, updateMessage)
+    end
 end
 
 local function closePlayer(player: Player)
     local record = activeRecords[player]
+    activeRecords[player] = nil
+
     if record ~= nil then
-        record:Close()
-        activeRecords[player] = nil
+        local status, message = record:Close()
+        if status ~= "closed" then
+            warn("RecordStore Close did not confirm release:", player.UserId, status, message)
+        end
     end
+end
+
+Players.PlayerAdded:Connect(function(player)
+    task.spawn(openPlayer, player)
+end)
+
+Players.PlayerRemoving:Connect(closePlayer)
+
+for _, player in Players:GetPlayers() do
+    task.spawn(openPlayer, player)
 end
 ~~~
 
@@ -154,7 +192,9 @@ record:IsDirty(): boolean
 ~~~
 
 - Get returns a detached copy.
-- Update receives a detached draft and publishes only a validated detached result. The callback must not yield or perform external side effects. It must not call Save/Close or start another durable operation on the same record.
+- Update receives a detached draft and publishes only a validated detached result. The callback must not yield, perform external side effects, or re-enter a durable operation on the same record.
+- A callback throw, yield, nil result, invalid shape or validator rejection leaves the previous in-memory profile unchanged.
+- `"success"` means the validated mutation was accepted locally and autosave was scheduled. It does not mean the data is already durable. Use Save or the durability snapshot to observe persistence.
 - The Update callback is not an UpdateAsync transformer. It runs outside DataStore transforms and does not receive a persistence retry.
 - Patch and Reconcile remain only if Task 2 confirms their API value. If either is removed, its atomicity and no-partial-mutation guarantees must still be tested through the remaining mutation API.
 - Touch remains only if a consumer needs explicit dirty marking without changing data.
@@ -202,16 +242,52 @@ record:SubscribeChanges(observer: (event: ChangeEvent) -> ()): (ChangeSubscripti
 
 Keep as a bounded local observer API only if its memory and callback guarantees remain valuable. Observer calls receive detached event payloads. A slow or failing observer cannot block persistence or escape its configured queue bound. On overflow, events may be coalesced only into a documented truncated full snapshot; no event loss may be represented as complete detail.
 
+### Result and failure semantics
+
+Every mutating method returns a code plus an optional diagnostic message. The core starts with the existing `ResultCode` vocabulary, but removes codes that exist only for retired APIs.
+
+| Method | Confirmed success code(s) | Important non-success outcomes |
+|---|---|---|
+| `Open` | `created`, `loaded`; `already_open` is an idempotent no-op for an already active handle | `locked`, `busy`, `fenced`, `corrupt`, `future_schema`, `tombstoned`, `legacy`, `budget`, `retry_exhausted`, `unknown` |
+| `Update` | `success`: local validated state changed and autosave was requested | `invalid`, `validation`, `fenced`, `closing`, `capacity`, `busy` |
+| `Save` | `saved`: durable snapshot and revision were confirmed | `busy`, `fenced`, `conflict`, `validation`, `future_schema`, `corrupt`, `budget`, `retry_exhausted`, `unknown` |
+| `Close` | `closed`: final snapshot/release outcome was confirmed | `busy`, `fenced`, `conflict`, `validation`, `unknown` |
+| `Delete` | `deleted`: tombstone and fencing outcome were confirmed | `fenced`, `conflict`, `validation`, `unknown` |
+| `PublishMessageAsync` | `accepted`: MessagingService accepted the publish request | `unknown`: acceptance could not be determined; `invalid`, `capacity`, `disabled` |
+
+The table is the target public distinction, not a promise that every current implementation path already returns these exact codes. Add fixture-based tests for each method before implementation is considered complete.
+
+`unknown` from Save/Close/Delete is an uncertain durable outcome. It requires reconciliation and mutation fencing; callers must not blindly repeat the logical write with a new operation ID. `unknown` from PublishMessageAsync is only an uncertain MessagingService publish result. It is not durable profile state and must not be described as a DataStore write uncertainty.
+
+For profile opening, missing data may be initialized only when the authoritative DataStore read has been confirmed to be genuinely missing and the new-profile write/lease has been confirmed. A corrupt/future/tombstoned/ambiguous record is never a successful default-data path.
+
 ## 5. New cross-server profile messaging API
 
 Replace per-profile dynamic topics, direct handoff channels, and stream-partition topic subscriptions with one internal fixed-shard transport.
 
 ~~~luau
+type MessagePublishStatus =
+    "accepted"
+    | "unknown"
+    | "invalid"
+    | "capacity"
+    | "disabled"
+
+type MessagePublishResult = {
+    Status: MessagePublishStatus,
+    MessageId: string,
+}
+
+type MessageSubscription = {
+    Disconnect: (self: MessageSubscription) -> (),
+}
+
 record:PublishMessageAsync(
     message_type: string,
     payload: JsonValue?,
-    ttl_seconds: number?
-): (MessageResult, string?)
+    ttl_seconds: number?,
+    message_id: string?
+): (MessagePublishResult, string?)
 
 record:SubscribeMessages(
     observer: (message: ProfileMessage) -> ()
@@ -220,16 +296,16 @@ record:SubscribeMessages(
 
 Contract:
 
-- Messages target the active profile owner identified by a one-way opaque profile fingerprint. Do not publish the raw store name, scope, profile key, user ID, session token or fencing token.
-- Physical topic is chosen from a validated fixed namespace and shard count. There is no per-profile or per-stream topic creation.
+- Messages are sent only for the profile represented by this active Record. The receiver is selected by a stable profile-routing fingerprint derived from the configured store identity and physical profile key. The fingerprint is an address, not a secret; never include the raw store name, scope, profile key, UserId, session token or fencing token in the message body.
+- Physical topic is chosen from a validated fixed namespace and shard count. Each server keeps at most one subscription per configured shard while it has at least one active record; there is no per-profile or per-stream subscription. Received messages are routed locally by fingerprint to the matching active record.
 - Envelope is versioned, size-bounded, namespace-bound, target-bound, TTL-bounded and rate-limited.
-- Message IDs are generated once and retained across an uncertain publish retry.
-- Duplicate and reordered messages are valid inputs. Deduplication is bounded and only suppresses redundant callbacks; it is not a durable receipt.
-- Publish success means the MessagingService accepted the publish request, not that any server received or processed it.
-- Loss, expiry, subscription disconnect, callback exception, rate limiting, or service failure cannot block profile persistence. The application must not rely on messaging as a durable work queue.
-- Internal takeover messages trigger a fresh authoritative DataStore read/reconciliation. They never release a lease, transfer ownership, or mutate the profile solely because a message arrived.
-- Callback dispatch uses a bounded local queue, bounded concurrency and per-handler exception isolation.
-- Start/stop/close/reconnect are explicit and all connections/tasks are released at shutdown.
+- The API returns a separate `MessagePublishResult`, not a persistence `ResultCode`. `accepted` means MessagingService accepted the publish request; `unknown` means the publish call failed ambiguously and the message may or may not have been accepted. Neither status says that another server received or processed it.
+- A MessageId is generated once before publish and is returned even when acceptance is unknown. The caller may retry with that same ID; receiving servers use bounded in-memory deduplication. Reusing an ID with different content is invalid. Deduplication is not a durable receipt.
+- Duplicate, reordered, expired and lost messages are valid transport outcomes. A successful callback is not guaranteed.
+- Loss, expiry, subscription disconnect, callback exception, rate limiting or service failure cannot block profile persistence. The application must not rely on messaging as a durable work queue.
+- Internal takeover messages use reserved internal message kinds and remain separate from application message callbacks. They only prompt or coordinate an authoritative DataStore read/reconciliation; a message never grants or releases a lease or authorizes a profile write.
+- Callback dispatch uses a bounded local queue, bounded concurrency and per-handler exception isolation. Slow or failing handlers cannot block DataStore work.
+- Subscriptions are local handles. Disconnect removes only that local handler; the shared shard subscriptions remain until no active profile needs them. All shared connections/tasks are released at shutdown.
 - Durable Streams, if retained, use this private transport for wake hints. Their durable sequence/consumer state remains in their own DataStore format.
 
 This API is profile-targeted, not a general pub/sub or server-command framework. Remove the public TransientMessaging factory and the old topic-per-stream/partition client. If a general-purpose messaging facility is needed, it belongs in a separate application library.
@@ -317,3 +393,10 @@ Do not collapse unknown into retryable. Do not report "published" as "delivered"
 - Studio tests for the new cross-server transport.
 
 Until these are accepted, this document remains a proposed contract. Do not change runtime source merely to make it match this proposal.
+
+
+## 11. API example correctness review
+
+The consumer example now includes its active-record and opening guards, initial existing-player scan, PlayerAdded/PlayerRemoving connections, and checks the exact successful Open codes. It closes a record if the player leaves while Open yields. The example is still illustrative: deployment tests must cover close/open races, server shutdown during an in-flight Open, and failed/uncertain Close. The core remains responsible for its own bounded BindToClose release path.
+
+The result table makes local mutation acceptance distinct from durable save confirmation, and distinguishes uncertain MessagingService acceptance from uncertain DataStore commits. This distinction is a required test invariant.
