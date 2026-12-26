@@ -8,6 +8,18 @@ EXPECTED_MODULES = ("RSConfig", "RecordStore")
 SCRIPT_CLASSES = {"ModuleScript", "Script", "LocalScript"}
 
 
+def instance_name(item: ET.Element) -> str:
+    properties = item.find("./Properties")
+    if properties is None:
+        return ""
+
+    for prop in properties:
+        if prop.tag == "string" and prop.attrib.get("name") == "Name":
+            return prop.text or ""
+
+    return ""
+
+
 def fail(message: str) -> None:
     print(message, file=sys.stderr)
     raise SystemExit(1)
@@ -29,7 +41,7 @@ def main() -> None:
     items = root.findall(".//Item")
     scripts = [item for item in items if item.attrib.get("class") in SCRIPT_CLASSES]
     modules = [item for item in scripts if item.attrib.get("class") == "ModuleScript"]
-    module_names = tuple(sorted(item.attrib.get("name", "") for item in modules))
+    module_names = tuple(sorted(instance_name(item) for item in modules))
 
     if module_names != EXPECTED_MODULES:
         fail(
@@ -39,14 +51,14 @@ def main() -> None:
 
     if len(scripts) != len(EXPECTED_MODULES):
         installed = tuple(
-            (item.attrib.get("class"), item.attrib.get("name"))
+            (item.attrib.get("class"), instance_name(item))
             for item in scripts
         )
         fail(f"default install must contain no Script or LocalScript; found {installed}")
 
     packages = [
         item for item in items
-        if item.attrib.get("class") == "Folder" and item.attrib.get("name") == "RecordStore"
+        if item.attrib.get("class") == "Folder" and instance_name(item) == "RecordStore"
     ]
     if len(packages) != 1:
         fail(f"default install must contain one ServerScriptService.RecordStore folder; found {len(packages)}")
@@ -55,7 +67,7 @@ def main() -> None:
         item for item in packages[0].findall("./Item")
         if item.attrib.get("class") == "ModuleScript"
     ]
-    package_names = tuple(sorted(item.attrib.get("name", "") for item in package_modules))
+    package_names = tuple(sorted(instance_name(item) for item in package_modules))
     if package_names != EXPECTED_MODULES:
         fail(f"RecordStore package folder must contain exactly {EXPECTED_MODULES}; found {package_names}")
 
