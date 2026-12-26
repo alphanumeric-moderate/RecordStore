@@ -800,7 +800,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 7137 | `MockStore:DelayUpdateForKey` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
 | 7145 | `MailboxV2.MockStore` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
 | 7226 | `normalize_result_code` | retain | Shared ResultCode normalization used by profile lifecycle, reads, queue and scheduler results; not queue-specific. |
-| 7290 | `normalize_handoff_status` | retain | Handoff result/status normalization remains part of the existing MessageAsync compatibility contract while its transport is replaced. |
+| 7290 | `normalize_handoff_status` | retain | Handoff status normalization remains part of the existing MessageAsync compatibility contract while its transport is replaced. |
 | 8068 | `now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
 | 8072 | `session_now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
 | 8079 | `queue_now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
@@ -873,7 +873,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 10360 | `validate_envelope` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
 | 10382 | `decode_legacy_read` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
 | 10406 | `make_queue_envelope` | retain | Legacy durable per-profile queue envelope encoder; separate from Mailbox V2 and retained for compatibility. |
-| 10419 | `parse_queue_messages` | retain | Legacy durable queue message-array parser; preserve persisted queue format. |
+| 10419 | `parse_queue_messages` | retain | Legacy durable queue message-array parser; preserve the persisted queue format. |
 | 10520 | `parse_queue_envelope` | retain | Legacy durable queue envelope parser; preserve existing queue keys and formats. |
 | 10642 | `parse_legacy_queue_envelope` | retain | Legacy queue format decoder; preserve old queue records and backward compatibility. |
 | 10646 | `read_queue_after_update` | retain | Queue read-after-update reconciliation helper; preserve queue operation safety. |
@@ -885,7 +885,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 10827 | `queue_size_error` | retain | Bounded queue size validation; retained by the queue API. |
 | 10860 | `mailbox_v2_migration_context` | delete | Mailbox V2-specific migration context; remove with the V3-to-V2 migration API. |
 | 10896 | `has_reserved_mailbox_v2_ids` | delete | Mailbox V2 migration ID validation; remove with the V3-to-V2 migration API. |
-| 10908 | `inspect_mailbox_v2_freeze_marker` | simplify | Legacy Mailbox V2 freeze-marker reader; preserve only the read-only branch needed by queue admission guards, then remove writer/upgrade paths. |
+| 10908 | `inspect_mailbox_v2_freeze_marker` | simplify | Legacy Mailbox V2 freeze-marker reader; preserve the read-only check needed by queue admission guards, then remove migration-specific write/upgrade paths. |
 | 10977 | `build_mailbox_v2_freeze_candidate` | delete | Mailbox V2 freeze-candidate construction; remove the migration/freeze writer. Existing marker reads remain fail-closed. |
 | 11039 | `begin_mailbox_v2_migration_internal` | delete | Mailbox V2 migration writer; explicit removal target. |
 | 11083 | `get_mailbox_v2_migration_status_internal` | delete | Mailbox V2 migration status API; explicit removal target. |
@@ -897,8 +897,8 @@ The tables enumerate named function declarations and named function-valued assig
 | 11205 | `normalize_queue_error` | retain | Normalize errors for the separate durable queue API. |
 | 11210 | `claim_queue_message` | retain | Claim a message from the separate durable per-profile queue; preserve its API and ownership checks. |
 | 11328 | `acknowledge_queue_message` | retain | Acknowledge a durable queue message with its existing fencing/idempotency behavior. |
-| 11393 | `enqueue_internal` | retain | Enqueue into the separate durable queue; preserve current API and persisted format. |
-| 11501 | `dead_letter_queue_message` | retain | Dead-letter a message in the separate durable queue; preserve current API and persisted format. |
+| 11393 | `enqueue_internal` | retain | Enqueue into the separate durable queue; preserve the current API and persisted format. |
+| 11501 | `dead_letter_queue_message` | retain | Dead-letter a message in the separate durable queue; preserve the current API and persisted format. |
 | 11611 | `process_queue_internal` | retain | Process the separate durable queue; keep bounded processing and callback isolation. |
 | 11748 | `disconnect_message_subscription` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
 | 11764 | `messaging_enabled` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
@@ -1849,3 +1849,8 @@ The branch adds `src/PlayerDataInitializer/RSConfig.luau` after the original 30-
 ## Disposition correction: legacy queue versus Mailbox V2
 
 The current API and persisted-format review distinguish the legacy per-profile `RecordStoreQueue` from embedded Mailbox V2. The legacy queue API (`EnqueueAsync`, `ProcessQueueAsync`, queue inspection and dead-letter methods, plus static `RecordStore.enqueue_async`) remains supported in this redesign. Queue envelope parsers, writers, processing, dead-letter handling, and fail-closed reads of already-written freeze/retirement markers are therefore marked retain. Mailbox V2 migration/import/freeze writers and APIs remain removal targets. The migration/retirement marker readers remain only where needed to prevent an old frozen queue from becoming writable again.
+
+
+## Scope correction: retain the separate durable queue
+
+The public API review distinguishes the legacy per-profile `RecordStoreQueue` API from embedded Mailbox V2. The queue remains supported in this redesign; its envelope parsers, enqueue/claim/ack/dead-letter/process paths and read-after-update behavior are retained. Mailbox V2 migration/import/freeze writers and public migration APIs remain removal targets. Read-only checks for already-written retirement/freeze markers remain where needed to prevent an old frozen queue from becoming writable again.
