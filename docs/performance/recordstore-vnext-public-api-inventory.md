@@ -4,11 +4,11 @@
 
 - Repository: `alphanumeric-moderate/RecordStore`
 - Reviewed source snapshot: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
-- PR branch source snapshot: `bffed934ec250fef23e08a5b85cb88ce56262923`
+- PR branch source snapshot: `96574100b8259027c58f33ce8562968e3bc9d205`
 - Main implementation: `src/PlayerDataInitializer/RecordStore.luau`
 - This is an exact source-surface inventory, not a final API design and not an external-consumer report.
 
-The original main snapshot exports 48 Luau types. The current branch adds `Config` and `ProfileOverrides`, bringing the current type count to 50. It retains the 58-member `Record` instance type (9 state/data fields and 49 methods), a `RecordStore` module table, a `Mock` table, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging utility objects. The public module is frozen before return; its `_internals` and `_scheduler_runtime` fields are removed with `rawset`. The nested services are module exports, not separate required ModuleScripts.
+The original main snapshot exports 48 Luau types. The current branch adds `Config` and `ProfileOverrides`, bringing the current type count to 50. It retains the 58-member `Record` instance type (9 state/data fields and 49 methods), a `RecordStore` module table, a `Mock` table, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging utility objects. The public module is frozen before return; its `_internals` and `_scheduler_runtime` fields are removed with `rawset`. The root currently exposes 23 names, including two diagnostic accessors assigned inside Mock initialization. The nested services are module exports, not separate required ModuleScripts.
 
 All dispositions below are **preliminary**. A function or type being targeted for removal does not prove no external consumer exists. Task 2 must map every external caller and specify replacement/migration before changing the API.
 
@@ -26,6 +26,9 @@ All dispositions below are **preliminary**. A function or type being targeted fo
 | `register_migration` | Register a schema migration | Keep only if schema migrations remain a core public responsibility |
 | `preview_migration_async` | Read-only schema migration preview | Keep only if schema migrations remain in core |
 | `enqueue_async` | Legacy durable queue append | Keep; separate from Mailbox V2 |
+| `begin_mailbox_v2_migration_async` | Begin legacy mailbox migration/import | Remove with Mailbox V2 migration/import |
+| `get_mailbox_v2_migration_status_async` | Read legacy mailbox migration status | Remove with Mailbox V2 migration/import |
+| `get_mailbox_v2_migration_source_page_async` | Read source pages for mailbox migration | Remove with Mailbox V2 migration/import |
 | `SHA256` | Exposes internal SHA-256 module | Remove as public API or replace with an intentional hashing utility contract |
 | `DurableStreams` | Durable stream factory | Provisional keep; separate feature review required |
 | `DurableStreamPublisher` | Buffered publisher client factory | Provisional keep; review against durable stream API |
@@ -34,8 +37,10 @@ All dispositions below are **preliminary**. A function or type being targeted fo
 | `MailboxV2` | Embedded durable mailbox factory and related APIs | Remove as explicit redesign target |
 | `is_retryable_result` | Result-code classification helper | Keep if useful to callers; otherwise internalize |
 | `get_diagnostic_code` | Diagnostic code lookup | Keep if part of the supported diagnostics contract |
+| `get_server_id` | Return the current server JobId | Keep only as a diagnostic identity accessor; it grants no authority |
+| `is_shutting_down` | Report process shutdown state | Keep as lifecycle diagnostics; it grants no authority |
 
-The direct RecordStore table assignments are defined at source lines 14,196, 18,553, 20,457, 20,864, 20,877, 21,315, 21,322, 21,671, 21,684, 21,712, and 26,419–26,426. The `get_server_id` and `is_shutting_down` accessors are also assigned by function declarations inside the mock-module initialization block (source lines 22,079 and 22,083); verify whether these should be treated as intentional public functions or implementation leakage before finalizing the API.
+The 21 direct public assignments are at source lines 14,210; 18,577; 20,481; 20,888; 20,901; 21,339; 21,346; 21,695; 21,703–21,705; 21,840; 21,881; and 26,602–26,609. Two additional public function declarations inside the Mock initialization block assign `RecordStore.get_server_id` and `RecordStore.is_shutting_down` at lines 22,262 and 22,266. This gives 23 root exports. `_internals` is temporarily assigned at line 18,633 but removed before module return; `_scheduler_runtime` is likewise removed. No public raw scheduler controls are exported.
 
 ## 2. Record instance contract
 
@@ -135,11 +140,11 @@ The current options type is defined at source lines 7,621–7,651. This is not a
 
 ## 4. Mock API
 
-The current exported `RecordStore.Mock` object has 37 fields:
+The current exported `RecordStore.Mock` object has 38 fields:
 
 `new`, `new_client`, `reconcile`, `renew`, `get_session_status_async`, `inspect_profile_async`, `diff_profile_versions_async`, `preview_migration_async`, `read_async`, `get_erasure_status_async`, `erase_user_data_async`, `purge_erased_versions_async`, `get_quarantine_fence_status_async`, `quarantine_profile_writes_async`, `mark_quarantine_release_pending_async`, `release_quarantine_fence_async`, `claim_queue_message`, `dead_letter_queue_message`, `list_versions_async`, `get_version_async`, `get_version_at_time_async`, `enqueue_async`, `begin_mailbox_v2_migration_async`, `get_mailbox_v2_migration_status_async`, `get_mailbox_v2_migration_source_page_async`, `seed_queue_raw`, `seed_legacy_queue`, `get_queue_raw`, `seed_record_raw`, `get_record_raw`, `get_record_version_raw`, `set_test_clock`, `set_update_replay`, `set_update_failures`, `set_before_next_update`, `set_update_commit_then_failures`, `set_get_failures`, `reset`.
 
-The exact current count from the source object is 37 fields. Three fields are Mailbox V2 migration entry points (`begin_mailbox_v2_migration_async`, `get_mailbox_v2_migration_status_async`, and `get_mailbox_v2_migration_source_page_async`) and are removed with that API, leaving 34 proposed fields. Queue-specific mock helpers remain with the separate durable queue. Keep production APIs independent of Mock-only knobs.
+The exact current count from the source object is 38 fields. Three fields are Mailbox V2 migration entry points (`begin_mailbox_v2_migration_async`, `get_mailbox_v2_migration_status_async`, and `get_mailbox_v2_migration_source_page_async`) and are removed with that API, leaving 35 proposed fields. The remaining list includes version reads, erasure/quarantine helpers, queue fault injection and persistence test controls. These are Mock-only tools, not production RecordStore methods. Queue-specific mock helpers remain with the separate durable queue. Keep production APIs independent of Mock-only knobs.
 
 ## 5. Embedded Mailbox V2 API surface
 
@@ -198,7 +203,7 @@ The 48 names below are exported by the original main snapshot. The current branc
 
 1. The module exposes feature APIs both on the top-level `RecordStore` table and on returned Record instances. Removing one does not remove the other; all exports must be checked.
 2. `Options` currently mixes persistence, messaging, durable queue, generic transaction, callbacks and scheduler policy. Newcomer `RSConfig` should only contain stable product configuration. Internal and test-only options should not leak into it.
-3. `RecordStore.Mock` exposes 37 controls. The redesigned test architecture should preserve fault-injection capability but should not carry queue/mailbox APIs into the final public production surface.
+3. `RecordStore.Mock` exposes 38 controls, including the version-read, erasure/quarantine, and queue test helpers; three Mailbox V2 migration entries are removed, leaving 35. These helpers do not create public production version-read/erasure/quarantine APIs.
 4. Durable Streams is not included in the explicit list of removed features. Its public status must be decided before implementation.
 5. `get_server_id` and `is_shutting_down` are currently assigned during Mock initialization rather than in the obvious module export block. Confirm whether callers use them and whether this is intentional before changing.
 6. No repository-local consumer call sites outside source/tests/examples have yet been exhaustively mapped. This inventory is not evidence that external games do not use these APIs.
@@ -209,8 +214,8 @@ The 48 names below are exported by the original main snapshot. The current branc
 - Original exported type names: 48 enumerated; current branch: 50 including `Config` and `ProfileOverrides`.
 - Record members: 58 enumerated.
 - Options fields: 33 enumerated.
-- Mock members: 37 enumerated.
-- RecordStore module exports: 18 enumerated, plus the late-assigned `get_server_id` and `is_shutting_down` accessors.
+- Mock members: 38 enumerated; 35 remain after the three Mailbox V2 migration functions are removed.
+- RecordStore module exports: 23 enumerated (21 direct assignments plus `get_server_id` and `is_shutting_down`).
 - Mailbox/Streams/Publisher/Worker/TransientMessaging method names: enumerated above.
 - Final disposition and external-call-site compatibility review: not complete; owned by Task 2 after the external caller inventory is resolved.
 
@@ -249,6 +254,6 @@ RecordStore.new(config: Config, profile_id: string, overrides: ProfileOverrides?
 RecordStore.new(name: string, scope: string, key: string, options: Options): Record
 ~~~
 
-The matching `RecordStore.Mock.new` overloads accept the same forms. The config-first constructor validates the full config/options/override field sets, composes `key_prefix .. profile_id` exactly once, calls the existing `normalize_options`, and stores a detached `default_data` snapshot privately. `Open(explicit_default, recreate)` still takes precedence; `Open()` falls back to the stored config default. The original four-argument path passes no configured default and otherwise follows its prior code path.
+The matching `RecordStore.Mock.new` overloads accept the same forms. The config-first constructor validates the full config/options/override field sets, composes `key_prefix .. profile_id` exactly once, calls the existing `normalize_options`, and stores a detached default-data snapshot privately. The snapshot is cached by weak config-table identity and recursively frozen, so all records created from the same config table share one immutable template; `Open()` deep-copies that template into each profile. `Open(explicit_default, recreate)` still takes precedence; `Open()` falls back to the stored config default. The original four-argument path passes no configured default and otherwise follows its prior code path.
 
 The constructor regression and sidecar-preservation regression are now part of the checked-in test suite. Their latest-head CI execution is pending.
