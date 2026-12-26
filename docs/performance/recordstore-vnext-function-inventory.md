@@ -1831,7 +1831,7 @@ This is a boundary-level graph, not yet a complete transitive require graph. The
 
 The current inventory is substantial but still a first-pass audit, not the Task 1 acceptance proof:
 
-- The 1,527 named declarations are enumerated and given provisional dispositions. Anonymous function expressions and factory-return closures are counted only indirectly, not individually inventoried.
+- The 1,527 line-anchored named-declaration/function-assignment candidates are enumerated and given provisional dispositions. Anonymous function expressions and factory-return closures are counted only indirectly, not individually inventoried.
 - Exported type names and major public API categories are listed, but every exported type member and every nested `MailboxV2`/Streams/Mock method has not yet been expanded into the public API matrix.
 - Internal direct-require edges have been sampled at module boundaries, but a full AST/parser-backed transitive require graph has not yet been generated.
 - External consumer call sites outside this repository have not been searched; they cannot be inferred from this repository alone.
