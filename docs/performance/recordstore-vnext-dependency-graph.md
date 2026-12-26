@@ -3,7 +3,9 @@
 ## Snapshot and method
 
 - Repository: `alphanumeric-moderate/RecordStore`
-- Reviewed source tree snapshot: `96574100b8259027c58f33ce8562968e3bc9d205` (source tree unchanged since this commit; later PR commits update docs/tests only).
+- Reviewed PR source head: `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
+- `RecordStore.luau` blob: `c909c96c2d670b7ac334b9f75bf19df5c0eebef7`; `RSConfig.luau` blob: `8a4ebebec043ccb8bf7432d62027744df3c0faa7`.
+- No new static `require` edges were introduced after the 38-edge inventory scan.
 - Scope: all 31 `.luau` files under `src/` (the original 30-file baseline plus `RSConfig.luau`).
 - Method: each source blob was inspected for literal `require(...)` expressions, including `script.Parent.Module` and `script.Parent:WaitForChild("Module")` forms. The scanner records file/line/argument, then resolves the direct parent-child module name against the source tree. Dependency injection and plain child Script references are recorded separately.
 - Result: 38 statically resolved ModuleScript require edges across 13 requiring source modules; 18 source files have no direct ModuleScript require edge. This includes lazy `require` calls inside `CodeNumValue` and `PlayerDataCore`.
