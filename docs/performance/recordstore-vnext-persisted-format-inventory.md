@@ -422,3 +422,8 @@ The current V2 module also generates operation identity strings such as:
 These strings are **operation IDs passed into the Record profile transaction path**, not separate DataStore key prefixes. Their receipts are stored inside the profile envelope's implementation-version-3 `sidecars.transaction_receipts` (and related inbox/outbox sidecars), not under an `rv2:...` top-level DataStore key family. This distinction matters when removing general transaction APIs: stop generating new business transaction receipts only after feature retirement is approved, but continue reading and preserving existing v3 sidecars. Core RecordStore persistence write IDs remain a separate mechanism and are not removed.
 
 The Reserved application-data namespaces `__recordstore_` and `__recordstore_v2_` are also embedded profile-data keys, not standalone DataStore key prefixes. Their collision protection must remain intact until every V2 consumer has been externalized and the reserved-field compatibility plan is explicit.
+
+
+## Current redesign-branch source layout
+
+The persisted-format and source-size baseline tables above use the original 30-file main snapshot at `f9d7295095c4ea63d695524c8526fb798ba54f50`. The redesign branch adds one runtime ModuleScript, `src/PlayerDataInitializer/RSConfig.luau` (31 lines, `--!strict`, declarative table only). The current branch therefore contains 31 source Luau files: the original 29 ModuleScripts plus initializer Script, and the new RSConfig ModuleScript. The default Rojo project maps exactly two ModuleScripts; source file count and installed ModuleScript count are different measures.
