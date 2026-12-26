@@ -1766,3 +1766,76 @@ The tables enumerate named function declarations and named function-valued assig
 | - | No named function declarations | delete | Remove the installer script from the package and put runtime startup under application control. |
 
 <caption> 12 lines; 257 UTF-8 characters; 0 named declarations; 0 total `function` keyword tokens. </caption>
+
+
+## Supplement: current public surface and installed module graph
+
+This supplement records the externally visible API surface separately from the first-pass named function table. The anonymous factory assignments below are public exports even though a line-anchored function-declaration scan cannot attribute their bodies to a named declaration.
+
+### Current installed tree
+
+The default Rojo project maps:
+
+- `src/PlayerDataInitializer` under `ServerScriptService.PlayerDataInitializer`.
+- `src/CodeNum` under `ReplicatedStorage.CodeNum`.
+
+The current source tree contains 29 ModuleScripts plus the `init.server.luau` Script. There is no `RSConfig.luau`. The default installed tree therefore does not meet the two-module target. Current tests and examples use alternate Rojo project files, so their trees must be checked independently from the default installation tree.
+
+### Core RecordStore public entry points and exported types
+
+The current `RecordStore` module exposes these categories:
+
+| Surface | Exported names / members |
+|---|---|
+| Construction | `RecordStore.new`, `RecordStore.Mock` |
+| Lifecycle | `RecordStore.shutdown`, `RecordStore.is_shutting_down`, `RecordStore.get_server_id` |
+| Profile inspection | `read_async`, `get_session_status_async`, `inspect_profile_async`, `diff_profile_versions_async`, `list_versions_async`, `get_version_async`, `get_version_at_time_async` |
+| Schema migration | `register_migration`, `preview_migration_async` |
+| Quarantine | `get_quarantine_fence_status_async`, `quarantine_profile_writes_async`, `mark_quarantine_release_pending_async`, `release_quarantine_fence_async` |
+| Erasure | `get_erasure_status_async`, `erase_user_data_async`, `purge_erased_versions_async` |
+| Scheduler administration | `configure_scheduler_policy`, `configure_scheduler_rollout`, `set_scheduler_enabled`, `schedule_work`, `get_scheduler_snapshot`, `compare_scheduler_shadow`, `replay_scheduler_trace` |
+| Diagnostics | `get_health_snapshot`, `is_retryable_result`, `get_diagnostic_code` |
+| Durable queue | `enqueue_async` |
+| Mailbox migration | `begin_mailbox_v2_migration_async`, `get_mailbox_v2_migration_status_async`, `get_mailbox_v2_migration_source_page_async` |
+| Utility and optional services | `SHA256`, `DurableStreams`, `DurableStreamPublisher`, `DurableStreamWorker`, `TransientMessaging`, `MailboxV2` |
+
+The `Record` exported type declares the instance contract, including read accessors, data/metadata mutation, observers, user IDs, save, lifecycle, diagnostics, queue and mailbox methods, and the generic transaction/inbox/outbox methods. The complete signatures are in the `Record` type block in `RecordStore.luau`; they must be copied into the Task 2 API matrix before the redesign chooses which signatures survive. The current module also exports 48 Luau types, including `Record`, `Options`, `JsonValue`, `ResultCode`, `SessionState`, `Snapshot`, `DurableSnapshot`, diagnostic and migration types, queue/message types, transaction and outbox types, and erasure/quarantine types.
+
+The embedded `MailboxV2`, durable stream `Stream`, stream publisher/worker and transient messaging `Client` have their own method surfaces. They are not all members of the profile `Record` object, but are reachable through module exports. Task 2 must inventory and decide every reachable name, not only `Record` instance methods.
+
+### Direct dependency graph observed at module boundaries
+
+The current implementation intentionally puts the core in one large file, with optional application services layered outside it. The following static edges were observed in module headers and service constructors:
+
+| Consumer | Direct dependency |
+|---|---|
+| `PlayerData` | `PlayerDataCore` |
+| `PlayerDataCore` | `RecordStore`, `IntegerInfinityValue`; lazy application factory requires for `CodeNumValue` and number formatting |
+| `PlayerDataErasure` | `RecordStore`, `RecordStoreV2` |
+| `PlayerDataErasureManifestBinding` | `RecordStore` |
+| `PurchaseAuthorityMigrationRunner` | `RecordStore` SHA-256 export |
+| `PurchaseDataStoreAuthority` | `RecordStore` SHA-256 export |
+| `PurchaseEntitlementDataStoreAuthority` | `RecordStore` SHA-256 export |
+| `PurchaseReceiptProcessor` | `RecordStore` |
+| `RecordStoreMaintenanceManifestBinding` | `RecordStoreMaintenanceAtomicTombstone` |
+| `RecordStoreOutboxConsumerAdapter` | `RecordStore`, `RecordStoreV2` |
+| `RecordStoreOutboxMailboxAdapter` | `RecordStore` |
+| `RecordStoreServices` | `RecordStoreV2`, acceleration, mailbox migration and adapter, purchase and entitlement modules, maintenance modules, application inventory, erasure modules, and outbox adapters |
+| `init.server.luau` | Child Script `PlayerData` |
+
+`RecordStoreV2`, `RecordStoreV2Acceleration`, most maintenance adapters, CodeNum and the CodeNumValue codec do not show a direct ModuleScript require in their module headers; dependencies are injected or provided by callers. This is relevant to the consolidation: removing a file from the default Rojo tree is not sufficient while an external app script, service aggregator, or optional adapter can still require it.
+
+This is a boundary-level graph, not yet a complete transitive require graph. The follow-up must scan all require expressions, including lazy and conditional ones, across complete source files and all application repositories that consume this package.
+
+### Task 1 completion gaps
+
+The current inventory is substantial but still a first-pass audit, not the Task 1 acceptance proof:
+
+- The 1,527 named declarations are enumerated and given provisional dispositions. Anonymous function expressions and factory-return closures are counted only indirectly, not individually inventoried.
+- Exported type names and major public API categories are listed, but every exported type member and every nested `MailboxV2`/Streams/Mock method has not yet been expanded into the public API matrix.
+- Internal direct-require edges have been sampled at module boundaries, but a full AST/parser-backed transitive require graph has not yet been generated.
+- External consumer call sites outside this repository have not been searched; they cannot be inferred from this repository alone.
+- Tests and benchmark runners have been counted and selected CI steps have been recorded, but every test has not yet been mapped to its exact invariant and failure mode.
+- The persisted-format map records all key families identified so far, but leaves explicit follow-up work for the Durable Streams manifest, configured maintenance stores, and application-specific external stores.
+
+Do not mark Task 1 complete until these gaps are resolved or explicitly scoped as external deployment evidence that the consuming game owner must provide. This avoids treating a useful first inventory as proof that no compatibility dependency remains.
