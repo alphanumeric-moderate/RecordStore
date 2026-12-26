@@ -47,6 +47,19 @@ do
 	assert(configured_data.equipped == "Default", "packaged RSConfig equipped default changed")
 	assert(configured_data.admin == false, "packaged RSConfig admin default changed")
 
+	local store_name_mutable = pcall(function()
+		shipped_config.store_name = "MutatedStore"
+	end)
+	local defaults_mutable = pcall(function()
+		configured_data.kills = 100
+	end)
+	local options_mutable = pcall(function()
+		shipped_config.options.autosave_interval = 1
+	end)
+	assert(not store_name_mutable, "packaged RSConfig top-level table must be frozen")
+	assert(not defaults_mutable, "packaged RSConfig default_data must be frozen")
+	assert(not options_mutable, "packaged RSConfig options must be frozen")
+
 	local record = RecordStore.Mock.new(shipped_config, "RSConfigRegression")
 	assert(record:GetKey() == "Player_RSConfigRegression", "packaged RSConfig key prefix was not applied")
 	local opened, open_message = record:Open()
@@ -151,10 +164,14 @@ do
 	local config = make_config()
 	local invalid_config = table.clone(config)
 	invalid_config.key_prefix = string.rep("x", 49)
-	local accepted = pcall(function()
+	local accepted, error_message = pcall(function()
 		RecordStore.Mock.new(invalid_config, "42")
 	end)
 	assert(not accepted, "config constructor accepted a prefixed key over the DataStore key limit")
+	assert(
+		string.find(tostring(error_message), "key_prefix plus profile_id must not exceed 50 bytes", 1, true) ~= nil,
+		"config constructor must reject an oversized composed key before concatenation"
+	)
 end
 
 do
