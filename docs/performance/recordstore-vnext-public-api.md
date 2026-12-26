@@ -155,6 +155,8 @@ The sample deliberately leaves the active-record map and Player lifecycle wiring
 
 ### Construction and identity
 
+The config-first overload is additive, not a replacement for the current constructor. Its config shape is deliberately small and matches the checked-in `RSConfig.luau` module:
+
 ~~~luau
 export type Config = {
     store_name: string,
@@ -178,7 +180,8 @@ RecordStore.new(name: string, scope: string, key: string, options: Options): Rec
 
 - The new overload validates the config snapshot and profile identifier synchronously.
 - It composes the physical profile key as `config.key_prefix .. profile_id` exactly once and validates the final key against the existing Roblox DataStore key limit.
-- It resolves DataStore name/scope from config, copies `config.options`, applies the top-level `schema_version`, and applies only the supported per-profile overrides.
+- It resolves DataStore name/scope from config, copies `config.options`, applies the top-level `schema_version`, and applies only the supported per-profile overrides (`user_ids` and `metadata`).
+- It stores a detached copy of `config.default_data` as the config-first Open default; an explicit `Open(default_data, recreate)` argument still takes precedence.
 - It does not load data, yield, create a session, or write DataStore state.
 - Invalid config/key input throws before a Record is returned.
 - The existing four-argument overload remains available and preserves its current behavior. It is not silently reinterpreted as the new config overload.
@@ -281,7 +284,7 @@ Every mutating method returns a code plus an optional diagnostic message. The co
 
 The table is the target public distinction, not a promise that every current implementation path already returns these exact codes. Add fixture-based tests for each method before implementation is considered complete.
 
-`unknown` from Save/Close/Delete is an uncertain durable outcome. It requires reconciliation and mutation fencing; callers must not blindly repeat the logical write with a new operation ID. `unknown` from PublishMessageAsync is only an uncertain MessagingService publish result. It is not durable profile state and must not be described as a DataStore write uncertainty.
+`unknown` from Save/Close/Delete is an uncertain durable outcome. It requires reconciliation and mutation fencing; callers must not blindly repeat the logical write with a new operation ID. `unknown` from MessageAsync is only an uncertain MessagingService publish result. It is not durable profile state and must not be described as a DataStore write uncertainty.
 
 For profile opening, missing data may be initialized only when the authoritative DataStore read has been confirmed to be genuinely missing and the new-profile write/lease has been confirmed. A corrupt/future/tombstoned/ambiguous record is never a successful default-data path.
 
@@ -318,7 +321,7 @@ Remove the public `RecordStore.TransientMessaging` factory and the old one-topic
 Durable Streams are not one of the explicit Mailbox V2, inbox, generic business transaction or outbox removals. Keep them provisionally as a distinct durable event-log capability, subject to a separate API and format review.
 
 - Keep current stream manifests, partition heads, segments, groups, consumer cursors, event IDs, sequence ranges, retention and integrity fields readable.
-- Preserve its public methods only if the Task 1/2 caller inventory confirms actual supported use.
+- Keep its public stream/partition event APIs and persisted formats during this migration; only replace the private transient wake-up adapter. A later removal requires a separate caller-compatibility decision.
 - Remove the standalone transient wake-up API; stream workers can use the shared internal fixed-shard transport or bounded polling.
 - Do not merge stream events with profile message notifications.
 - Do not alter stream format versions or key prefixes in the first transport migration.
@@ -404,7 +407,7 @@ Do not collapse unknown into retryable. Do not report "published" as "delivered"
 - The exact shape of per-profile overrides accepted by the config-first constructor.
 - Final numeric limits and exact config defaults after source/Roblox budget review.
 - The external application's acceptance of the explicitly removed Mailbox/inbox/business-transaction/outbox APIs.
-- The exact per-shard subscription lifecycle and whether the app callback requires any additional delivery filter fields; the current `MessageAsync` signature itself remains stable.
+- The exact per-shard subscription lifecycle and whether the existing `on_message` callback requires additional message-filter fields; the current `MessageAsync` signature itself remains stable.
 - Studio tests for the new cross-server transport.
 
 Until these are accepted, this document remains a proposed contract. Do not change runtime source merely to make it match this proposal.
