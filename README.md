@@ -306,10 +306,7 @@ The repository also includes:
 
 This section documents the existing application integration only. It is not part of the default install and will be migrated or removed as the two-module API is completed.
 
-The legacy application project maps `src/PlayerDataInitializer/PlayerData.luau` to a shared `ServerScriptService.PlayerDataInitializer.PlayerData` ModuleScript.
-Use the included `src/PlayerDataInitializer/init.server.luau` Script (mapped as `PlayerDataInitializer` in
-`examples.project.json`) to start the controller and shut it down safely. Gameplay Scripts require the
-same ModuleScript, so they share one controller and persistence queue.
+The current `examples.project.json` mirrors the default two-ModuleScript package and does not install these legacy PlayerData modules. The PlayerData snippets below are historical migration references only. A game that still uses this integration must own and map the required application modules and initializer outside the default RecordStore package.
 
 The `PlayerDataInitializer` Script initializes the shared controller from its child `PlayerData` ModuleScript:
 
