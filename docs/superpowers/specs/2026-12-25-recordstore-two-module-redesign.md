@@ -24,7 +24,7 @@ This is a deliberate public-API redesign. The final API must be easy to install 
 The target is the current merged `main`, not the old PR #82 source branch and not PR #85's stacked audit branch.
 
 - Main commit: `f9d7295095c4ea63d695524c8526fb798ba54f50`.
-- Current consolidated `RecordStore.luau`: 26,437 newline-terminated lines, approximately 1.07 MB, SHA `42ecfa7033c4209b28ab6fc43b1a93895c777c9c`.
+- Original main baseline `RecordStore.luau`: 26,437 newline-terminated lines, approximately 1.07 MB, SHA `42ecfa7033c4209b28ab6fc43b1a93895c777c9c`.
 - The current installation tree includes PlayerData, PlayerDataCore, IntegerInfinityValue, CodeNumFormatter, CodeNumValue, RecordStore, RecordStore V2 and acceleration/migration/maintenance/outbox adapters, plus a separate CodeNum module.
 - PR #82 is merged. PR #85 remains a separate draft audit and must not be rewritten, closed, or used as the base for this branch.
 
@@ -165,9 +165,9 @@ Every message must use a versioned, bounded envelope with fields equivalent to:
 
 Never publish raw profile keys, session tokens, fencing tokens, personal data, or full profile payloads. Use a SHA-256 profile-routing fingerprint for correlation. Application message payloads are visible to every server subscribed to the same shard, so callers must not send secrets or personal data.
 
-Authenticate protocol-v2 envelopes with HMAC-SHA256 keyed by the profile's current durable session token. The token is a local signing/verification key and is never included in the envelope. Normal owner messages are signed with the sender's current token; a takeover request is signed with the target session token read from the authoritative DataStore envelope; the target verifies with its own in-memory token. Handoff acknowledgements are verified by the requester with its stored target-token snapshot. HMAC prevents unrelated shard subscribers from forging a valid message without the profile token, but it does not encrypt message contents.
+MessagingService does not provide application-level sender authentication. Treat every received field, including sender JobId/place identity, sequence, message ID, target fingerprint, message kind and payload, as untrusted input. Do not claim that a message is authenticated or authorized. A per-profile session token stored in the same DataStore is not a secret from other servers in the same experience, because those servers may also read the authoritative record.
 
-Construct HMAC input from an ordered, length-prefixed set of primitive fields and the already-encoded data JSON string. Do not sign an arbitrary Luau table by serializing it again with unspecified key order. Keep message ID, creation/expiry times, kind, namespace, target fingerprint, JobIds, generation, message type, handoff status, and data bytes covered by the authentication tag.
+A message is only an advisory wake-up hint. It may cause a local handler to read the authoritative DataStore record again and run the existing normal fenced state transition. The receiver must independently validate its current owner token, fencing generation, expected revision and legal state before any mutation. A message by itself can never grant or release ownership, commit data, or bypass DataStore reconciliation.
 
 Validate the entire received envelope at runtime: primitive types, exact allowed fields, schema/version, identifier lengths, finite timestamps, expiry, target identity, message kind, nested payload size, and total encoded byte size. Reject malformed, oversized, stale, unknown-version, or unauthorized messages before dispatch. Type annotations alone are not runtime validation.
 
@@ -465,5 +465,5 @@ Re-check these at implementation time; platform limits and API contracts can cha
 
 ### Messaging security clarification
 
-A fixed shard subscription intentionally means more than one server receives each envelope. The envelope is therefore authenticated but not encrypted. The per-profile session token is used only as a local HMAC-SHA256 key and is never sent; a receiver verifies against its own session token for that profile. A takeover request is signed with the target token obtained from the authoritative record. This preserves the current handoff authorization check without placing a bearer token on a shared topic.
+A fixed shard subscription intentionally means more than one server receives each envelope. There is no application-level sender-authentication secret shared only with the rightful owner; a profile token stored in DataStore is readable by other servers with the same store access. Treat sender metadata and payload as untrusted. Routing fingerprints prevent disclosure of raw profile keys in topic names, but they are not authorization. Notifications only wake handlers to perform a fresh DataStore read and the ordinary fenced transition; no message may independently authorize a mutation or ownership change.
 
