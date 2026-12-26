@@ -31,6 +31,9 @@
       "RecordStoreLegacyPayloadRegression": {
         "$path": "tests/RecordStore_LegacyPayloadRegression.server.luau"
       },
+      "RecordStoreRSConfigRegression": {
+        "$path": "tests/RecordStore_RSConfigRegression.server.luau"
+      },
       "CodeNumFormattingRegression": {
         "$path": "tests/CodeNumFormattingRegression.server.luau"
       },
