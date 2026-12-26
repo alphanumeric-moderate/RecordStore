@@ -199,7 +199,68 @@ The current durable stream key families are:
 | `rs2s` | Segmented event storage | `rs2s` + stream hash + fixed-width base36(partition) + fixed-width base36(segment ID) |
 | `rs2c` | Consumer cursor / lease state | `rs2c` + first 36 hex characters of SHA-256(stream hash + NUL + group + NUL + partition) |
 
-The source validators require format version 3 for partition heads, segments, consumer cursors and consumer-group registries. Segments include sequence ranges, bounded message arrays, producer checkpoints, payload digests, chain integrity and segment integrity. Head and group metadata include retention positions, generations and lease details. The manifest format was not fully enumerated in this pass and must be added during the Durable Streams sub-audit before changing any stream writer.
+All five persisted record families currently require format version 3. The parser fails closed for missing, malformed, or unsupported formats; no version-1 or version-2 Durable Streams decoder was found in the inspected implementation. The manifest is created by `OpenStreamAsync` and pins the immutable stream configuration. Its fields are:
+
+- `format = 3`, `stream`, and `partitions`;
+- `max_segment_messages`, `max_segment_bytes`, `max_payload_bytes`, `max_batch_messages`;
+- `max_retained_segments`, `min_segment_age_seconds`, and optional `max_segment_age_seconds`.
+
+An existing manifest must match each configured field exactly. Changing partition count or any pinned size/retention setting therefore produces a configuration conflict instead of silently rewriting the stream definition.
+
+The detailed record schemas are:
+
+| Family | Required fields and invariants |
+|---|---|
+| Manifest (`rs2m`) | Format 3; stream identity; partition count; max segment message/byte limits; max payload bytes; max batch size; max retained segments; minimum segment age; optional maximum segment age. The manifest is created only if missing, then compared field-by-field on each open. |
+| Partition head (`rs2h`) | Format 3; stream; partition; active segment; next sequence; retained segment and sequence; cleanup segment; retention generation; producer checkpoint map; producer-state digest. Retained/cleanup segments cannot move ahead of the active segment or violate the retained floor. |
+| Segment (`rs2s`) | Format 3; stream/partition/segment identity; created time; first/last sequence; exact byte count; sealed flag; chain-integrity digest; segment-integrity digest; dense message array; producer checkpoint map. Message sequences must be contiguous and match the segment range. Event IDs are unique inside a segment. |
+| Consumer-group registry (`rs2g`) | Format 3; stream; dense group array; per-partition retention floors; maintenance lease owner/generation/expiry. A maximum of 16 groups is supported. Each group records name, retention protection, removal state, start mode, optional explicit segment/offset, and one segment/offset position per partition. |
+| Consumer cursor (`rs2c`) | Format 3; stream; group; partition; segment/offset; fencing generation; optional owner token; lease expiry. The cursor record is the durable consumer claim/checkpoint. There is no separate persisted claim key. |
+
+Each stored segment message contains sequence, event ID, payload, payload digest, payload byte count, creation time, and optional producer ID/producer sequence. Producer checkpoints store the producer's latest producer sequence, stream sequence, event ID and payload digest. The segment chain digest includes each message's sequence, event ID, payload digest, byte count and producer identity where present. Segment integrity also covers the sealed flag and sorted producer-state digest.
+
+The group registry itself holds the maintenance lease used by registration/removal/retention maintenance. Its lease fields are `lease_owner`, `lease_generation` and `lease_until`. Maintenance operations also fence each partition's `retention_generation` in its head. Consumer claims instead use the cursor's `owner_token`, `generation` and `lease_until`. Do not infer a sixth persisted claim table from the in-memory `ClaimState.claim_key`.
+
+### Durable Streams limits and defaults observed in source
+
+| Setting | Hard maximum / valid range | Default |
+|---|---:|---:|
+| Stream name | 1–96 bytes | None |
+| Consumer-group name | 1–96 bytes | None |
+| Route key | 1–128 bytes | None |
+| Event ID | 1–128 bytes | None |
+| Producer ID | 1–64 bytes | None |
+| Partitions | 1–32 | Caller supplied |
+| Payload bytes | 128–32,768 | 8,192 |
+| Payload depth | 32 levels | Fixed |
+| Payload nodes | 4,096 | Fixed |
+| Segment messages | 1–64 | 24 |
+| Segment bytes | At least payload limit + event ID + overhead, at most 262,144 | 131,072 |
+| Batch messages | 1–min(32, max segment messages) | 16 |
+| Retained segments | 2–128 | 32 |
+| Consumer groups | At most 16 | Fixed |
+| Producer IDs per partition | At most 128 | Fixed |
+| Producer-state bytes per partition | At most 65,536 | Fixed |
+| Consumer lease | 5–120 seconds | API default, validated per call |
+| Maintenance lease | 600 seconds | Fixed |
+
+The payload normalizer accepts only finite numbers, booleans, strings, dense arrays and string-keyed object tables. It rejects nil payloads, cyclic tables, metatables, mixed/non-string object keys, sparse arrays, unsupported value kinds, over-depth and over-node payloads. The stored payload bytes and digest are recomputed and checked on read; exact segment byte totals and sequence contiguity are validated.
+
+### Physical key construction and adapter behavior
+
+The stream hash is `SHA256(stream_name):sub(1, 28)`. The exact key encodings are:
+
+| Key | Construction | Maximum observed length |
+|---|---|---:|
+| Manifest | `rs2m` + 28-hex stream hash | 32 |
+| Head | `rs2h` + stream hash + base36(partition) | 34 |
+| Group registry | `rs2g` + stream hash | 32 |
+| Segment | `rs2s` + stream hash + 2-character zero-padded base36 partition + 11-character zero-padded base36 segment ID | 45 |
+| Cursor | `rs2c` + first 36 hex chars of SHA-256(stream hash + NUL + group + NUL + partition) | 40 |
+
+The stream adapter is injected by the caller; `DurableStreams.new` requires a store with `GetAsync`, `UpdateAsync` and `RemoveAsync`. It creates a `DataStoreGetOptions` object with `UseCache = false` for its reads. The source does not establish a universal DataStore name/scope for these keys; that comes from the application-supplied store.
+
+The format-3 validator is deliberately strict. No automatic version-1/2 upgrade or downgrade was identified in the current stream parser. Do not add a format converter or change a key builder as part of the wake-up transport replacement. If old deployments used an earlier stream format, their exact data and conversion path must be separately identified before a vNext stream writer changes.
 
 The stream implementation also contains a transient MessagingService wake-up adapter:
 
