@@ -7,7 +7,7 @@
 - Latest documentation-only head at this inventory: `8dab848bb4357543629c3dc41d586fc0946ae0d3`.
 - Checked-in test scripts: 22 `tests/*.server.luau` files.
 - Benchmark and test-support scripts: 102 `bench/**/*.luau` files.
-- `bench/run_regression_tests.luau` references 24 distinct `bench/*.luau` runner/path strings.
+- `bench/run_regression_tests.luau` syntax-compiles 60 unique source/harness paths and calls `RobloxShim.run_script` on 27 unique entries. Its literal path list also contains 24 unique `bench/*.luau` references; that count is not the runtime invocation count.
 - Current `.github/workflows/luau-regression.yml` contains 30 named steps.
 
 This is a source and CI inventory, not proof that every listed test is executed by every workflow. Some checked-in test files are run directly; many Lune harnesses wrap or invoke Studio-style test scripts through RobloxShim. Test filenames are labels, not sufficient evidence of the exact assertions they contain.
@@ -41,7 +41,7 @@ This is a source and CI inventory, not proof that every listed test is executed 
 
 ## Regression runner entry points
 
-The following distinct benchmark/test scripts are referenced by `bench/run_regression_tests.luau` (including syntax compilation and execution through RobloxShim):
+The following 24 distinct `bench/*.luau` paths occur in the main runner's literal compile/run path list. The main runner separately makes 27 unique `RobloxShim.run_script` calls:
 
 - `bench/run_transient_messaging_regression.luau`
 - `bench/run_durable_streams_regression.luau`
@@ -70,7 +70,7 @@ The following distinct benchmark/test scripts are referenced by `bench/run_regre
 
 ## GitHub Actions regression workflow steps
 
-The following named steps were read from `.github/workflows/luau-regression.yml`. The command is included when the workflow specifies it on the immediate step. These are the current CI proof surfaces to preserve or deliberately replace when deleting a feature.
+The workflow has 30 named steps: one Lune installation step plus 29 named regression scenario steps. The command is included when the workflow specifies it on the immediate step. These are current CI proof surfaces to preserve or deliberately replace when deleting a feature.
 
 | CI step | Command |
 |---|---|
