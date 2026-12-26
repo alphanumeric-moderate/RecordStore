@@ -49,10 +49,10 @@ jobs:
           rojo build tests-native-formatting.project.json -o /tmp/RecordStore-NativeFormattingRegression.rbxlx
           test -s /tmp/RecordStore-NativeFormattingRegression.rbxlx
 
-      - name: Generate a Rojo sourcemap
+      - name: Generate a full-source Rojo sourcemap for analysis
         run: |
           set -euo pipefail
-          rojo sourcemap default.project.json --include-non-scripts --output /tmp/sourcemap.json
+          rojo sourcemap typecheck.project.json --include-non-scripts --output /tmp/sourcemap.json
           test -s /tmp/sourcemap.json
 
       - name: Verify the default package installs exactly two ModuleScripts
