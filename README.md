@@ -32,6 +32,22 @@ local RSConfig = require(package:WaitForChild("RSConfig"))
 local records = {}
 local opening = {}
 
+local function close_record(player: Player, record: RecordStore.Record)
+    local deadline = os.clock() + 10
+    local status, message
+    repeat
+        status, message = record:Close()
+        if status ~= "busy" then
+            break
+        end
+        task.wait(0.1)
+    until os.clock() >= deadline
+
+    if status ~= "closed" then
+        warn("RecordStore Close was not confirmed:", player.UserId, status, message)
+    end
+end
+
 local function open_player(player: Player)
     if records[player] ~= nil or opening[player] then
         return
@@ -60,22 +76,6 @@ local function open_player(player: Player)
     end
 
     records[player] = record
-end
-
-local function close_record(player: Player, record: RecordStore.Record)
-    local deadline = os.clock() + 10
-    local status, message
-    repeat
-        status, message = record:Close()
-        if status ~= "busy" then
-            break
-        end
-        task.wait(0.1)
-    until os.clock() >= deadline
-
-    if status ~= "closed" then
-        warn("RecordStore Close was not confirmed:", player.UserId, status, message)
-    end
 end
 
 local function close_player(player: Player)
@@ -223,7 +223,7 @@ end, 16)
 local pruned = stream:PruneAsync(partition, 4)
 ```
 
-Stream partition count and storage limits are persisted in an immutable format-v2 manifest; reopening with different settings fails closed. Payloads are detached and validated before UpdateAsync. PublishBatchAsync(route_key, events) appends a bounded batch to one segment with one UpdateAsync; a full segment may require a separate head rollover update. PublishAsync is the one-event convenience path. Outcomes distinguish committed, duplicate, conflict, unknown, retryable, and capacity cases. A committed append remains committed even when the head rollover needs repair.
+Stream partition count and storage limits are persisted in an immutable format-v3 manifest; reopening with different settings fails closed. Payloads are detached and validated before UpdateAsync. PublishBatchAsync(route_key, events) appends a bounded batch to one segment with one UpdateAsync; a full segment may require a separate head rollover update. PublishAsync is the one-event convenience path. Outcomes distinguish committed, duplicate, conflict, unknown, retryable, and capacity cases. A committed append remains committed even when the head rollover needs repair.
 
 Segments carry per-partition sequence ranges, creation timestamps, and chained SHA-256 integrity metadata. Consumers use durable (segment, offset) checkpoints and monotonically increasing fencing generations. ConsumeBatchAsync invokes the application handler outside DataStore transforms and advances the cursor only when the handler returns true. The handler can run again if its side effect succeeds but its checkpoint is not confirmed. Application effects therefore need idempotency; exactly-once external effects are not provided.
 
