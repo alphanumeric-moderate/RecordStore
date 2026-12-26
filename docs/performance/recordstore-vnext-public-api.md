@@ -23,7 +23,7 @@ RecordStore acquires Roblox services internally. The consumer does not construct
 
 ## 2. Beginner configuration
 
-RSConfig returns one plain table. It contains stable store identity, application schema/default data, and a small set of safe operational settings. It contains no runtime objects, tasks, mutable state, dynamically changing queues, or service calls.
+RSConfig returns one plain declarative table. The checked-in module freezes its top-level table, `default_data`, and `options` tables. It contains stable store identity, application schema/default data, and a small set of safe operational settings, but no runtime objects, tasks, queues, or service calls. Treat custom config tables as caller-owned immutable inputs while using them to create records.
 
 ~~~luau
 -- RSConfig.luau
@@ -60,7 +60,7 @@ The values and fields above match the checked-in RSConfig module and current Opt
 
 Do not expose internal scheduler algorithm selection, DRR weights, shadow rollout knobs, queue internals, retry token balances, lease tokens, owner IDs, or private operation IDs in beginner configuration. Those are implementation policy, not application data.
 
-The core validates types, finite numeric values, bounds, topic namespace, message settings, key length after prefix application, and cross-field lease timing. It then freezes or privately copies a normalized config snapshot. Invalid or unknown fields fail construction with a precise error; values are never silently clamped unless that field's contract explicitly says so.
+The core validates types, finite numeric values, bounds, topic namespace, message settings, key length after prefix application, and cross-field lease timing. Every constructor call normalizes a detached options table for that Record. The first constructor call using a config-table identity also deep-copies and recursively freezes one default-data template in a weak-key cache; Records created from that same config identity share the immutable template, and each Open receives its own deep copy as mutable profile data. Mutating `default_data` after the first constructor call is therefore ignored for subsequent Records built from that same table, while changing `options` before a later constructor call changes that later Record's normalized settings. Prefer freezing custom config tables as the shipped RSConfig does. Invalid or unknown fields fail construction with a precise error; values are never silently clamped unless that field's contract explicitly says so.
 
 ## 3. Minimal consumer flow
 
@@ -106,14 +106,6 @@ local function openPlayer(player: Player)
 
     activeRecords[player] = record
 
-    local updateStatus, updateMessage = record:Update(function(data)
-        data.last_join = os.time()
-        return data
-    end)
-
-    if updateStatus ~= "success" then
-        warn("RecordStore Update failed:", player.UserId, updateStatus, updateMessage)
-    end
 end
 
 local function closePlayer(player: Player)
@@ -293,33 +285,19 @@ Transport requirements:
 
 - Use exactly 8 fixed topic shards per configured namespace. The namespace is the validated existing `message_topic_prefix`; topic names are `namespace .. "s" .. shard_index`. Profile identity never appears in a topic name.
 - A stable SHA-256 fingerprint of `store_name .. NUL .. scope .. NUL .. physical_profile_key` selects one shard and routes the envelope to the local Record. The full fingerprint is carried in the envelope; raw store name, scope, physical key and UserId are not.
-- Each server keeps one MessagingService subscription per shard while at least one local profile is registered on that shard. A per-shard local routing map delivers each message to the matching active/pending Record. Disconnecting one Record removes only its handler; the shared connection remains while any local handler needs it.
+- Each server keeps one MessagingService subscription per shard while at least one local profile is registered on that shard. A per-shard local routing map delivers a message to the matching active/pending Record. Disconnecting one Record removes only its handler; the shared connection remains while any local handler needs it.
 - The existing public `MessageAsync(message_type, data?)` signature remains unchanged. The envelope is an internal protocol-v2 structure, not a new public type.
-- Every envelope is size-bounded, versioned, namespace-bound, target-fingerprint-bound, timestamped, TTL-limited, and rate-limited. The encoded whole envelope must fit the current `MAX_MESSAGE_BYTES` cap; malformed or expired messages are dropped before callbacks.
-- Authenticate protocol-v2 envelopes with HMAC-SHA256 keyed by the profile's current durable session token. The token is used as a local signing/verification key and is **never included in the envelope**. Normal owner messages are signed with the sender's current token; a takeover request is signed with the target session token already read from the authoritative DataStore record; the target verifies with its own in-memory token. Handoff acknowledgements are verified by the requester with its stored target-token snapshot. Invalid signatures are dropped.
-- Canonical HMAC input is an ordered, length-prefixed sequence of protocol version, kind, namespace, target fingerprint, sender/requester JobIds, request ID, message type, generation, target JobId, handoff status, the already-encoded data JSON string, created-at time and expiry time. Do not sign a re-encoded arbitrary Luau table with unspecified key iteration order.
-- Generate one message/request ID before publish and reuse it across any retry. Maintain a bounded deduplication cache per shard for recent message IDs; deduplication is in-memory only and is not a durable receipt.
-- Duplicate, reordered, expired and lost messages are valid outcomes. Publish success means only that MessagingService accepted the publish request; it does not mean another server received or processed the message.
-- A takeover message is an authenticated advisory request. The target still checks its local generation/token and follows the existing fenced `complete_deferred_takeover` path; the message cannot release a lease or authorize a write by itself. The requester continues DataStore reconciliation and normal lock/lease fallback if no acknowledgement arrives.
+- Every envelope is size-bounded, versioned, namespace-bound, target-fingerprint-bound, timestamped, TTL-limited and rate-limited. Validate exact allowed fields, primitive types, nested payload shape, identifier lengths, finite timestamps, expiry, target identity, message kind and total encoded byte size before dispatch.
+- MessagingService provides best-effort transport, not application-level sender authentication. Treat every received field, including sender JobId/place identity, sequence, message ID, target fingerprint, message kind and payload, as untrusted input. Do not claim that an envelope is authenticated, authorized, or secret merely because it contains a signature derived from a profile session token. A server with access to the same DataStore can read the token; it is not a secret between servers in the same experience.
+- A profile-routing fingerprint is an address, not an ownership secret. Never publish raw store name, scope, profile key, UserId, session token, fencing token, personal data or full profile payloads. Message payloads are visible to every server subscribed to the namespace's shards; callers must not send secrets or personal data.
+- Generate one message/request ID before publish and reuse it across any retry. Maintain a bounded in-memory deduplication cache per shard for recent message IDs; deduplication is not a durable receipt.
+- Duplicate, reordered, expired and lost messages are valid outcomes. A successful `MessageAsync` result means only that MessagingService accepted the publish request. It does not mean another server received or processed it. Its existing return shape remains `(ResultCode, string?)`; `unknown` means publish acceptance could not be determined, not that a DataStore write is uncertain.
+- Any received notification, including a purported takeover/handoff request, can only wake a local handler and prompt a fresh authoritative DataStore read/reconciliation. The sender identity and requested action are not trusted. The normal session-token, fencing-generation, expected-revision and state-transition checks must independently authorize any change. A message by itself can never grant/release ownership, commit data, or bypass the existing lease protocol.
+- Internal takeover/handoff hints are never passed to the application `on_message` callback. Application messages are dispatched only after namespace, routing, envelope and payload validation.
 - Loss, expiry, subscription disconnect, callback exception, rate limiting or service failure cannot block profile persistence. Messages are not a durable work queue.
 - Callback dispatch uses bounded local queues and concurrency with per-handler exception isolation. Slow/failing application callbacks cannot block DataStore operations.
 - Shared shard subscriptions and worker tasks have explicit start/stop/reconnect/close behavior and are all released when the last local handler leaves or the server shuts down.
 - Durable Streams, if retained, use the same private transport for wake hints. Their durable sequence/consumer state remains in the existing stream DataStore format.
-
-
-
-- The existing method signature remains compatible. Existing `messaging_enabled`, `takeover_enabled`, `on_message`, and `message_topic_prefix` options continue to be accepted during the compatibility window. Normalize the old topic prefix into a validated fixed transport namespace; it must no longer create one topic per profile.
-- Physical topic names are selected from a fixed, bounded shard set. The server keeps at most one subscription per configured shard while it has active records. Received envelopes are routed locally to the active record selected by an opaque, stable profile-routing fingerprint.
-- The fingerprint is an address, not an ownership secret. Do not include raw store name, scope, profile key, UserId, session token, or fencing token in the application-visible message body.
-- Envelope is versioned, namespace-bound, target-bound, TTL-bounded, size-bounded and rate-limited. Validate every field and encoded size before dispatch.
-- Message IDs are generated once before publish. Retries after an ambiguous MessagingService result reuse the same ID. Receiving servers apply bounded in-memory deduplication; deduplication is not a durable receipt.
-- Duplicate, reordered, expired and lost messages are valid outcomes. A successful `MessageAsync` result means only that MessagingService accepted the publish request. It does not mean another server received or processed it.
-- Existing result-code shape remains `(ResultCode, string?)`. `unknown` means publish acceptance could not be determined; callers must not treat it as a durable DataStore write or assume delivery.
-- Loss, expiry, subscription disconnect, callback exception, rate limiting or service failure cannot block profile persistence. Messages are not a durable work queue.
-- Internal takeover/handoff messages are reserved internal kinds and are never passed to the application `on_message` callback. A hint may trigger an authoritative DataStore read and normal fenced transition. A message by itself never grants/releases ownership or authorizes a profile write.
-- Callback dispatch uses bounded local queues and concurrency with per-handler exception isolation. Slow or failing callbacks cannot block DataStore operations.
-- Shard subscriptions and worker tasks have explicit start/stop/reconnect/close behavior and are all released during shutdown.
-- Durable Streams, if retained, use this same private transport for wake hints. Their durable event/sequence/consumer data remains in their existing DataStore formats.
 
 Remove the public `RecordStore.TransientMessaging` factory and the old one-topic-per-stream/partition wake-up client. That adapter is replaced internally; consumers continue using the supported Durable Streams publisher/worker APIs. This transport is profile notification infrastructure, not a general pub/sub or server-command framework.
 
