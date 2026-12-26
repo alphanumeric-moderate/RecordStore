@@ -5,8 +5,9 @@
 - Repository: `alphanumeric-moderate/RecordStore`
 - Branch: `redesign/two-module-core-and-messaging-2026-12-25`
 - Source snapshot audited: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
-- PR design branch source snapshot: `bffed934ec250fef23e08a5b85cb88ce56262923`
-- The documentation commits on this PR branch do not change the source snapshot.
+- PR source head reviewed: `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
+- Current `RecordStore.luau` blob: `c909c96c2d670b7ac334b9f75bf19df5c0eebef7`.
+- The PR adds a config constructor and immutable default-template cache; no persisted envelope, sidecar, durable queue or Durable Streams transform/schema/key builder was changed by that constructor slice.
 - Source reviewed: `src/PlayerDataInitializer/RecordStore.luau`, `RecordStoreV2.luau`, the mailbox, maintenance, purchase and player-data adapters, and `src/CodeNum/init.luau`.
 
 This is an inventory of formats and key families found in source. It is not proof that every format is deployed in production. Deployment prevalence, store names, scopes and optional adapter configuration must be established from the consuming game before any data migration or deletion. Where an exact schema was not confirmed, the entry is marked as such instead of being inferred.
@@ -336,7 +337,7 @@ This baseline is for the source commit identified at the top of this document. I
 
 The 30 current source files are listed in `docs/performance/recordstore-vnext-function-inventory.md`. That first-pass function inventory has 1,527 line-anchored named-declaration/function-assignment rows and explicitly marks dispositions as preliminary. It uses line-anchored extraction rather than a Luau AST. It is not yet a full audit of every anonymous callback, closure, branch or side effect.
 
-### Existing PR #86 checks on the unchanged source snapshot
+### Base-main snapshot checks (historical baseline)
 
 The following GitHub Actions runs completed successfully against PR #86's source snapshot `bffed934ec250fef23e08a5b85cb88ce56262923`:
 
@@ -348,6 +349,18 @@ The following GitHub Actions runs completed successfully against PR #86's source
 | Bencher Continuous Benchmarks | `51872925907` | Success | Offline scheduler and stream benchmark diagnostics completed |
 
 The CodSpeed paired Update benchmark uses 3,000 mocked updates per measured round. The baseline workload has one warmup and four measured rounds; the current workload has one warmup and fifteen measured rounds. CodSpeed marked both WallTime results as potentially unreliable because the benchmark ran outside a CodSpeed Macro Runner. The displayed 9.0 s baseline and 2.1 s current values are therefore not accepted as a performance claim and must not be used as the redesign's numeric target.
+
+### Latest implementation-slice checks
+
+On PR head `2bf704332bcb6461429c0febafb658cdcde8c4f1`:
+
+| Workflow | Run ID | Result | What it establishes |
+|---|---:|---|---|
+| Luau Type Check | `51924890980` | Success | Full source analysis, two-module Rojo verifier, and strict/type fixtures passed. |
+| Luau Regression Tests | `51924890990` | Success | All 32 regression workflow steps passed, including actual packaged RSConfig loading and complete v3 sidecar preservation. |
+
+These checks validate the config-first constructor and test-harness wiring. They do not imply that the remaining persistence, scheduler or messaging redesign is complete. No Roblox Studio multi-server acceptance has been run.
+
 
 The CI run establishes only the behavior exercised by its Lune, mock, static-analysis and CI benchmark workloads. No Studio multi-server acceptance, live DataStoreService verification, live MessagingService verification, real MemoryStore behavior, Roblox Script Profiler/MicroProfiler measurement or shutdown acceptance has been performed for this redesign.
 
