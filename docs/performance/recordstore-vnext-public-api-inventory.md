@@ -1,0 +1,215 @@
+# RecordStore vNext public API inventory
+
+## Snapshot and scope
+
+- Repository: `alphanumeric-moderate/RecordStore`
+- Reviewed source snapshot: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
+- PR branch source snapshot: `bffed934ec250fef23e08a5b85cb88ce56262923`
+- Main implementation: `src/PlayerDataInitializer/RecordStore.luau`
+- This is an exact source-surface inventory, not a final API design and not an external-consumer report.
+
+The main module exports 48 Luau types, a 58-member `Record` instance type (9 state/data fields and 49 methods), a `RecordStore` module table, a `Mock` table, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging utility objects. The public module is frozen before return; its `_internals` and `_scheduler_runtime` fields are removed with `rawset`. The nested services are module exports, not separate required ModuleScripts.
+
+All dispositions below are **preliminary**. A function or type being targeted for removal does not prove no external consumer exists. Task 2 must map every external caller and specify replacement/migration before changing the API.
+
+## 1. Module-level RecordStore exports
+
+| Export | Current role | Provisional disposition |
+|---|---|---|
+| `new` | Construct a production Record from store name, scope, key and `Options` | Keep as the core constructor; simplify input shape only through an explicit API migration |
+| `Mock` | Injected mock constructor and test utilities | Retain for tests; keep mock-only controls out of production surface where possible |
+| `get_health_snapshot` | Scheduler/runtime diagnostic summary | Simplify or retain as a read-only diagnostic |
+| `shutdown` | Stops admission and closes active records during BindToClose | Keep; core lifecycle contract |
+| `get_session_status_async` | Non-authoritative read of session status | Review for core diagnostic value |
+| `inspect_profile_async` | Read-only profile diagnosis/classification | Externalize if not required by core callers |
+| `diff_profile_versions_async` | Read-only history comparison | Externalize if not required by core callers |
+| `register_migration` | Register a schema migration | Keep only if schema migrations remain a core public responsibility |
+| `preview_migration_async` | Read-only schema migration preview | Keep only if schema migrations remain in core |
+| `enqueue_async` | Legacy durable queue append | Remove with durable queue API |
+| `SHA256` | Exposes internal SHA-256 module | Remove as public API or replace with an intentional hashing utility contract |
+| `DurableStreams` | Durable stream factory | Provisional keep; separate feature review required |
+| `DurableStreamPublisher` | Buffered publisher client factory | Provisional keep; review against durable stream API |
+| `DurableStreamWorker` | Consumer worker client factory | Provisional keep; review against durable stream API |
+| `TransientMessaging` | Existing per-stream/partition wake-up client factory | Replace with the new single fixed-shard advisory transport |
+| `MailboxV2` | Embedded durable mailbox factory and related APIs | Remove as explicit redesign target |
+| `is_retryable_result` | Result-code classification helper | Keep if useful to callers; otherwise internalize |
+| `get_diagnostic_code` | Diagnostic code lookup | Keep if part of the supported diagnostics contract |
+
+The direct RecordStore table assignments are defined at source lines 14,196, 18,553, 20,457, 20,864, 20,877, 21,315, 21,322, 21,671, 21,684, 21,712, and 26,419–26,426. The `get_server_id` and `is_shutting_down` accessors are also assigned by function declarations inside the mock-module initialization block (source lines 22,079 and 22,083); verify whether these should be treated as intentional public functions or implementation leakage before finalizing the API.
+
+## 2. Record instance contract
+
+The current exported `Record` type has 58 members. The first nine are data/state properties; the remaining 49 are methods.
+
+### State and data fields
+
+`Data`, `State`, `Key`, `Generation`, `Revision`, `CreatedAt`, `UpdatedAt`, `Tombstoned`, `LastError`.
+
+### Method inventory
+
+| Method | Current purpose | Provisional disposition |
+|---|---|---|
+| `Open` | Open or recreate a session | Keep; core lifecycle |
+| `Get` | Return a defensive copy of profile data | Keep; core read/copy contract |
+| `GetKey` | Return profile key | Keep |
+| `GetState` | Return lifecycle state | Keep |
+| `GetRevision` | Return durable revision | Keep |
+| `GetGeneration` | Return fencing generation | Keep; don't remove fencing semantics |
+| `IsOpen` | Report session state | Keep |
+| `GetBackendInfo` | Read backend version/metadata view | Review necessity |
+| `GetLastSaved` | Return last confirmed durable snapshot | Keep; save reconciliation contract |
+| `IsDirty` | Report local unsaved mutations | Keep |
+| `CanMutate` | Check whether mutations are permitted | Keep; ownership/fencing safety |
+| `GetDurabilityStatus` | Return durability risk and pending write status | Keep or simplify; core observability |
+| `GetLastError` | Return structured last error | Keep |
+| `GetHandoff` | Return current handoff status | Replace/remove if old handoff messaging isn't retained |
+| `SubscribeChanges` | Subscribe to profile change notifications | Review; bounded observer queue/lifecycle required |
+| `GetUserIds` | Return associated UserIds | Keep if DataStore UserIds remain supported |
+| `SetUserIds` | Replace associated UserIds | Keep if supported |
+| `AddUserId` | Add associated UserId | Keep if supported |
+| `RemoveUserId` | Remove associated UserId | Keep if supported |
+| `GetMetadata` | Return profile metadata | Keep |
+| `SetMetadata` | Replace profile metadata | Keep |
+| `UpdateMetadata` | Callback-based metadata mutation | Keep only with explicit callback replay/yield contract |
+| `Touch` | Mark record as changed | Keep if required |
+| `Update` | Callback-based data mutation | Keep; define atomicity, purity and no-yield expectations |
+| `Patch` | Apply typed patch operations | Keep only if a compact API is valuable and tested |
+| `Reconcile` | Reconcile data with a template | Keep only if a compact API is valuable and tested |
+| `Save` | Persist a snapshot | Keep; core persistence |
+| `TransactAsync` | General-purpose idempotent profile business transaction | Remove as explicit redesign target; keep core persistence write IDs/reconciliation |
+| `GetTransactionStatusAsync` | Read business transaction receipt status | Remove with general transaction receipt ledger |
+| `ApplyInboxAsync` | Commit an inbox message through a reducer | Remove as explicit redesign target |
+| `CommitWithOutboxAsync` | Commit data plus transactional outbox events | Remove as explicit redesign target |
+| `GetOutboxAsync` | Read pending/delivered outbox events | Remove as explicit redesign target |
+| `DispatchOutboxAsync` | Dispatch outbox events through a callback | Remove as explicit redesign target |
+| `PruneOutboxAsync` | Prune delivered outbox entries | Remove as explicit redesign target |
+| `MessageAsync` | Publish profile takeover/message hints | Replace with the new advisory cross-server message contract if a public method is still needed |
+| `GetIdentity` | Return store/scope/key identity | Keep only with strict secret/identifier exposure review |
+| `GetMailboxOwner` | Construct durable mailbox owner identity | Remove with Mailbox V2 |
+| `CreateMailboxStoreAdapter` | Build a mailbox DataStore adapter | Remove with Mailbox V2 |
+| `BindMailboxV2Async` | Bind an external Mailbox V2 instance | Remove with Mailbox V2 |
+| `EnqueueAsync` | Append a durable queue message | Remove as explicit durable queue target |
+| `ProcessQueueAsync` | Process the durable queue | Remove as explicit durable queue target |
+| `GetQueueAsync` | Read pending queue messages | Remove as explicit durable queue target |
+| `GetDeadLettersAsync` | Read queue dead letters | Remove as explicit durable queue target |
+| `ClaimDeadLetterAsync` | Claim a dead letter | Remove as explicit durable queue target |
+| `ReplayDeadLetterAsync` | Replay a claimed dead letter | Remove as explicit durable queue target |
+| `DiscardDeadLetterAsync` | Discard a claimed dead letter | Remove as explicit durable queue target |
+| `Close` | Release session and stop record lifecycle | Keep; core lifecycle |
+| `Delete` | Tombstone/delete a profile | Keep only with explicit non-resurrection/fencing semantics |
+| `Stats` | Return record counters/state summary | Simplify or retain as read-only diagnostics |
+
+The authoritative signatures are in the `export type Record` block at lines 7,924–8,014 of the current source. The table records every name; Task 2 must create the full replacement signature matrix including parameter optionality, callback contracts, yielding, return unions and copy guarantees.
+
+## 3. Current constructor options
+
+The current `Options` type contains the following fields:
+
+| Field | Current role | Provisional disposition |
+|---|---|---|
+| `schema_version` | Application data schema | Keep |
+| `migrations` | Schema migration callbacks | Keep only if migrations remain core |
+| `validator` | Profile data validation callback | Keep with replay-safe, non-yielding contract |
+| `legacy_decoder` | Explicit legacy payload decoder | Keep for supported compatibility |
+| `user_ids` | DataStore UserIds | Keep if supported |
+| `metadata` | DataStore metadata | Keep |
+| `autosave_interval` | Autosave cadence | Keep with validated bounds |
+| `max_dirty_age_seconds` | Maximum dirty-data age | Keep or simplify into durability policy |
+| `durability_mode` | `balanced`, `durability_first`, `read_only_on_risk` | Review and simplify after scheduler/save contract |
+| `lease_recovery_enabled` | Recovery behavior | Keep only if separate from mandatory ownership safety |
+| `lease_duration`, `lease_renewal` | Session lease timing | Keep with cross-field validation |
+| `retry_attempts` | Retry policy | Keep with explicit unknown-outcome handling |
+| `operation_deadline` | Operation deadline | Keep |
+| `shutdown_deadline`, `shutdown_attempts` | Shutdown bounds | Keep |
+| `budget_wait` | DataStore budget wait | Keep or merge into governor policy |
+| `messaging_enabled` | Messaging toggle | Keep optional |
+| `takeover_enabled`, `takeover_wait` | Legacy takeover-message/handoff configuration | Replace with new advisory transport semantics |
+| `message_topic_prefix` | Current dynamic topic prefix | Replace with validated namespace/shard configuration |
+| `durable_queue_enabled`, `queue_store_name`, `queue_poll_interval`, `queue_lease_duration`, `queue_max_messages`, `queue_max_bytes`, `queue_max_attempts` | Legacy durable queue configuration | Remove with durable queue |
+| `transactional_operations_enabled` | General-purpose transaction API toggle | Remove with generic business transaction API |
+| `on_event` | General event observer | Review |
+| `on_message` | Message callback | Replace or align with fixed-shard transport |
+| `on_queue_message`, `on_queue_message_async` | Durable queue callbacks | Remove with durable queue |
+
+The current options type is defined at source lines 7,621–7,651. This is not an endorsement of the existing constructor shape. The target `RSConfig.luau` should be a small declarative table, with runtime validation and normalization entirely inside the core ModuleScript.
+
+## 4. Mock API
+
+The current exported `RecordStore.Mock` object has 37 fields:
+
+`new`, `new_client`, `reconcile`, `renew`, `get_session_status_async`, `inspect_profile_async`, `diff_profile_versions_async`, `preview_migration_async`, `read_async`, `get_erasure_status_async`, `erase_user_data_async`, `purge_erased_versions_async`, `get_quarantine_fence_status_async`, `quarantine_profile_writes_async`, `mark_quarantine_release_pending_async`, `release_quarantine_fence_async`, `claim_queue_message`, `dead_letter_queue_message`, `list_versions_async`, `get_version_async`, `get_version_at_time_async`, `enqueue_async`, `begin_mailbox_v2_migration_async`, `get_mailbox_v2_migration_status_async`, `get_mailbox_v2_migration_source_page_async`, `seed_queue_raw`, `seed_legacy_queue`, `get_queue_raw`, `seed_record_raw`, `get_record_raw`, `get_record_version_raw`, `set_test_clock`, `set_update_replay`, `set_update_failures`, `set_before_next_update`, `set_update_commit_then_failures`, `set_get_failures`, `reset`.
+
+The exact count from the source object is 37 fields. Some fields expose test/failure injection, while others mirror optional production features. The target design should separate supported public test fixtures from implementation-specific fault hooks; do not make production APIs depend on Mock-only knobs.
+
+## 5. Embedded Mailbox V2 API surface
+
+The `RecordStore.MailboxV2` export exposes a factory and mailbox instances. Non-underscore method names currently include:
+
+`new`, `BindWakeups`, `SetLeaseRenewalScheduler`, `GetOwner`, `GetActiveRecord`, `EnqueueAsync`, `ImportLegacyAsync`, `ImportLegacyDeadLetterAsync`, `GetDeliveryAsync`, `GetQueueAsync`, `RenewClaimAsync`, `ProcessNextAsync`, `RecoverAsync`, `GetDeadLettersAsync`, `ReplayDeadLetterAsync`, `DiscardDeadLetterAsync`, `GetStatsAsync`, `ReclaimAsync`, `MaintenanceAsync`, `MockStore`.
+
+The implementation also has underscore-prefixed helpers reachable on the instance metatable. Treat these as implementation details, but inventory them during the function review. All mailbox instance APIs and its migration/import adapters are explicit removal targets. Its existing durable keys and profile sidecars are compatibility evidence, not disposable data.
+
+## 6. Durable Streams API surface
+
+Durable Streams is separate from the Mailbox V2 feature removal and remains provisional until Task 2 confirms whether it belongs in the core distribution.
+
+| Object | Methods |
+|---|---|
+| `RecordStore.DurableStreams` | `new`, returns a client |
+| Stream client | `OpenStreamAsync` |
+| Stream instance | `GetPartition`, `PublishAsync`, `PublishBatchAsync`, `GetProducerSequenceAsync`, `RegisterConsumerGroupAsync`, `RemoveConsumerGroupAsync`, `PruneAsync`, `GetRetentionStateAsync`, `ClaimConsumerAsync`, `RenewConsumerAsync`, `ConsumeBatchAsync`, `ReleaseConsumerAsync` |
+| `RecordStore.DurableStreamPublisher` | `new`, returns publisher client |
+| Publisher client | `Enqueue`, `FlushAsync`, `CloseAsync`, `GetPendingCount` |
+| `RecordStore.DurableStreamWorker` | `new`, returns worker client |
+| Worker client | `GetStatus`, `Start`, `Wake`, `StopAsync` |
+
+The stream/partition wake-up adapter is part of the old transient messaging surface, not the durable stream records. The new fixed-shard transport should replace wakeups only; it must not change stream sequence, retention, segment, consumer-cursor or lease formats without a separate migration plan.
+
+## 7. Existing TransientMessaging API surface
+
+The currently exported `RecordStore.TransientMessaging` object has:
+
+- `new(messaging_service, http_service, options?)`
+- Client `PublishStreamWakeup(stream, partition, sequence?)`
+- Client `SubscribeStreamWakeups(stream, partition, handler)`
+- Client `Close()`
+
+It uses per-stream/partition hashed topics with an envelope version 1. It has a 1,024-byte configured ceiling and currently permits one subscription per stream/partition call. This is to be replaced by a shared fixed-shard advisory notifier, not retained as a parallel messaging subsystem.
+
+## 8. All exported Luau type names
+
+The 48 names below are exported by the current `RecordStore` module. This list includes types associated with APIs proposed for removal so they are not accidentally overlooked.
+
+**Core/data/session:** `Metadata`, `JsonValue`, `SessionState`, `ResultCode`, `Record`, `Options`, `Snapshot`, `DurableSnapshot`, `BackendInfoView`, `SessionStatus`, `RecordError`, `HandoffStatus`, `HandoffResult`.
+
+**Callbacks/observers/events:** `Migration`, `Validator`, `LegacyDecoder`, `Observer`, `ChangeEvent`, `ChangeObserver`, `ChangeSubscription`, `MessageObserver`, `QueueObserver`.
+
+**Diagnostics and inspection:** `DiagnosticPhase`, `ProfileDoctorClassification`, `ProfileDoctorOptions`, `ProfileInspection`, `ProfileDiffChange`, `ProfileVersionDiff`.
+
+**Migrations/history:** `MigrationRegistration`, `MigrationPreviewOptions`, `MigrationPreviewStep`, `MigrationPreview`, `HistoryEntry`.
+
+**Durable queue / dead letters:** `QueueMessage`, `DeadLetterMessage`, `MockQueueClaim`.
+
+**Transactions and outbox:** `TransactionStatus`, `TransactionReceiptStatusCode`, `TransactionReceiptStatus`, `TransactionOptions`, `OutboxEventSpec`, `OutboxEvent`, `OutboxDispatcher`, `TransactionReducer`.
+
+**Patch and data protection:** `PatchOperation`, `ErasureStatus`, `ErasurePurgeProgress`, `QuarantineFenceStatus`.
+
+## 9. Task 1 / Task 2 implications and unresolved items
+
+1. The module exposes feature APIs both on the top-level `RecordStore` table and on returned Record instances. Removing one does not remove the other; all exports must be checked.
+2. `Options` currently mixes persistence, messaging, durable queue, generic transaction, callbacks and scheduler policy. Newcomer `RSConfig` should only contain stable product configuration. Internal and test-only options should not leak into it.
+3. `RecordStore.Mock` exposes 37 controls. The redesigned test architecture should preserve fault-injection capability but should not carry queue/mailbox APIs into the final public production surface.
+4. Durable Streams is not included in the explicit list of removed features. Its public status must be decided before implementation.
+5. `get_server_id` and `is_shutting_down` are currently assigned during Mock initialization rather than in the obvious module export block. Confirm whether callers use them and whether this is intentional before changing.
+6. No repository-local consumer call sites outside source/tests/examples have yet been exhaustively mapped. This inventory is not evidence that external games do not use these APIs.
+7. Exported method signatures are read from source annotations; runtime values still require validation. Callback replay/yield semantics and copy ownership rules need separate documented contracts.
+
+## Acceptance status
+
+- Exported type name count: 48 enumerated.
+- Record members: 58 enumerated.
+- Options fields: 33 enumerated.
+- Mock members: 37 enumerated.
+- RecordStore module exports: 18 enumerated, plus the late-assigned `get_server_id` and `is_shutting_down` accessors.
+- Mailbox/Streams/Publisher/Worker/TransientMessaging method names: enumerated above.
+- Final disposition and external-call-site compatibility review: not complete; owned by Task 2 after the external caller inventory is resolved.
