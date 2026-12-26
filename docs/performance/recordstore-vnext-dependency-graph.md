@@ -3,8 +3,8 @@
 ## Snapshot and method
 
 - Repository: `alphanumeric-moderate/RecordStore`
-- Reviewed PR source head: `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
-- `RecordStore.luau` blob: `c909c96c2d670b7ac334b9f75bf19df5c0eebef7`; `RSConfig.luau` blob: `8a4ebebec043ccb8bf7432d62027744df3c0faa7`.
+- Reviewed PR source head: `58d809cd2b7371e000df1680ea5e375a461078d6`.
+- `RecordStore.luau` blob: `62db29d8868e2e2258286b34f4f0ba66902bfb50`; `RSConfig.luau` blob: `7e4254b66fdd61d3455147fef05816dbb328df13`.
 - No new static `require` edges were introduced after the 38-edge inventory scan.
 - Scope: all 31 `.luau` files under `src/` (the original 30-file baseline plus `RSConfig.luau`).
 - Method: each source blob was inspected for literal `require(...)` expressions, including `script.Parent.Module` and `script.Parent:WaitForChild("Module")` forms. The scanner records file/line/argument, then resolves the direct parent-child module name against the source tree. Dependency injection and plain child Script references are recorded separately.
