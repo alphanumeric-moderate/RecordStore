@@ -313,16 +313,14 @@ Added:
 - `docs/performance/recordstore-vnext-persisted-format-inventory.md`
   - Maps current profile envelope versions 1, 2 and 3, legacy envelope shapes, metadata names, queue and mailbox key families, RecordStoreV2 store families, Durable Streams keys, CodeNumValue formats, purchase and entitlement schemas, and existing CI baseline evidence.
 - `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
-  - Lists all checked-in test files, Lune runner references, named regression workflow steps and benchmark/support scripts, with explicit limitations on what filename-based indexing proves.
-- `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
   - Lists all 22 checked-in regression files, 24 unique runner references in the main Lune regression runner, 30 named Luau Regression workflow steps, and all 102 benchmark/support Luau files; explicitly distinguishes name-derived labels from verified assertions.
 
 Snapshot facts verified against the exact branch tree:
 
 - Current source contains 30 Luau files: 29 ModuleScripts and one server Script.
 - The current default Rojo layout maps the `PlayerDataInitializer` folder and `CodeNum`, and does not yet contain the desired `RSConfig.luau`.
-- The inventory contains 1,527 named declaration rows.
-- The source tree contains 22 `tests/*.server.luau` regression scripts and 102 `bench/*.luau` support/benchmark scripts.
+- The function inventory contains 1,527 named declaration rows.
+- The test inventory maps 22 `tests/*.server.luau` scripts, 24 unique main-runner references, 30 named regression workflow steps, and 102 `bench/*.luau` support/benchmark scripts.
 
 Task 1 is **not complete**. Remaining gaps:
 
@@ -340,6 +338,7 @@ Baseline evidence recorded:
 - Luau Type Check run `51872925985`: success.
 - RecordStore Update Latency run `51872925878`: workflow success; its CodSpeed WallTime values are explicitly not accepted as reliable measurements because the run did not use a Macro Runner.
 - Bencher Continuous Benchmarks run `51872925907`: success on offline diagnostics.
+- Latest head `ec373e34fc7ecb0e6bd477f2b2d9e5db0e58ba63`: Luau Regression Tests and Luau Type Check completed successfully; RecordStore Update Latency, Bencher Continuous Benchmarks, and CodSpeed CPU Simulation were still in progress at the last status check.
 - No Studio multi-server, live DataStoreService, live MessagingService, Script Profiler/MicroProfiler, or shutdown acceptance has been run for this redesign.
 
 No runtime source file has been changed. Task 2 and all implementation tasks remain gated on Task 1 review and the outstanding data/API compatibility checks above.
