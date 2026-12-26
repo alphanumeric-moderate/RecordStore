@@ -134,16 +134,17 @@ DataStoreService remains the only durable source of profile truth. A message may
 
 ### 5.2 Transport topology
 
-Use Roblox MessagingService as the transport, with a small, fixed set of namespaced topic shards.
+Use Roblox MessagingService as the transport, with exactly 8 fixed topic shards for each configured namespace.
 
-- Use one or a small bounded number of shared topics per channel/shard, not one subscription per player.
-- Route a targeted notification to a deterministic shard derived from a stable, non-secret owner/profile identity.
-- Include the intended server/job identity or local target identity in the envelope and discard messages not addressed to the receiving process.
-- Keep subscriptions bounded and shared across players.
+- Topic names are deterministic: validated namespace plus a shard index from 0 through 7. They never include a profile key or per-profile hash.
+- Route a targeted notification to a deterministic shard derived from SHA-256 of the store/scope/physical-key identity tuple. Carry the full fingerprint in the envelope for local routing.
+- A server keeps at most one MessagingService subscription per shard while it has one or more local records registered on that shard. The local routing table is keyed by the profile fingerprint.
+- Disconnecting one record removes only its handler. The shared connection remains until its last local handler leaves.
+- Keep the shard count fixed inside the implementation; do not expose a newcomer configuration knob that can multiply topic/subscription use.
 - Avoid dynamically creating unbounded topic names or one connection per profile.
 - Do not require MemoryStoreService for the normal path. Any future MemoryStore use must be separately justified, optional, bounded, and strictly advisory.
 
-Topic count and shard count must be configurable only within strict validated bounds. The default topology must be conservative and must stay within current Roblox topic, subscription, payload, and service-rate constraints with substantial headroom.
+With one namespace, the transport uses at most 8 local subscriptions per server. The topic namespace length is validated so the shard suffix stays within the current Roblox 1–80 character topic-name limit. Per-server publish rate and callback admission are governed separately from DataStore request budgets.
 
 ### 5.3 Envelope and validation
 
@@ -158,11 +159,15 @@ Every message must use a versioned, bounded envelope with fields equivalent to:
 - optional monotonic sender sequence or generation;
 - small, explicitly typed payload.
 
-Never publish raw profile keys, session tokens, fencing tokens, personal data, or full profile payloads. Use opaque identifiers where routing requires correlation.
+Never publish raw profile keys, session tokens, fencing tokens, personal data, or full profile payloads. Use a SHA-256 profile-routing fingerprint for correlation. Application message payloads are visible to every server subscribed to the same shard, so callers must not send secrets or personal data.
+
+Authenticate protocol-v2 envelopes with HMAC-SHA256 keyed by the profile's current durable session token. The token is a local signing/verification key and is never included in the envelope. Normal owner messages are signed with the sender's current token; a takeover request is signed with the target session token read from the authoritative DataStore envelope; the target verifies with its own in-memory token. Handoff acknowledgements are verified by the requester with its stored target-token snapshot. HMAC prevents unrelated shard subscribers from forging a valid message without the profile token, but it does not encrypt message contents.
+
+Construct HMAC input from an ordered, length-prefixed set of primitive fields and the already-encoded data JSON string. Do not sign an arbitrary Luau table by serializing it again with unspecified key order. Keep message ID, creation/expiry times, kind, namespace, target fingerprint, JobIds, generation, message type, handoff status, and data bytes covered by the authentication tag.
 
 Validate the entire received envelope at runtime: primitive types, exact allowed fields, schema/version, identifier lengths, finite timestamps, expiry, target identity, message kind, nested payload size, and total encoded byte size. Reject malformed, oversized, stale, unknown-version, or unauthorized messages before dispatch. Type annotations alone are not runtime validation.
 
-The implementation must enforce the currently documented MessagingService message-size ceiling and topic-name bounds. The current Creator documentation lists a 1 KB message maximum and topic names of 1–80 characters; these and all request/receive/subscription quotas must be rechecked against current official documentation at implementation time because platform limits can change.
+The implementation must enforce the currently documented MessagingService message-size ceiling and topic-name bounds. The v2 profile message envelope must also have an explicit maximum TTL, an 8-shard fixed namespace topology, an 8-message-per-second per-server outbound token bucket, and a bounded deduplication ring per subscribed shard. These are implementation ceilings, not promises of service throughput. The current Creator documentation lists a 1 KB message maximum and topic names of 1–80 characters; these and all request/receive/subscription quotas must be rechecked against current official documentation at implementation time because platform limits can change.
 
 ### 5.4 Delivery semantics
 
@@ -452,3 +457,9 @@ Re-check these at implementation time; platform limits and API contracts can cha
 - [Luau performance guide](https://luau.org/performance/) — compiler-recognized optimization guidance.
 - [Roblox Script Profiler](https://create.roblox.com/docs/studio/optimization/scriptprofiler) and [MicroProfiler](https://create.roblox.com/docs/performance-optimization/microprofiler) — runtime performance evidence.
 - [Roblox client-server boundary security](https://create.roblox.com/docs/scripting/security/client-server-boundary) — runtime validation and server authority.
+
+
+### Messaging security clarification
+
+A fixed shard subscription intentionally means more than one server receives each envelope. The envelope is therefore authenticated but not encrypted. The per-profile session token is used only as a local HMAC-SHA256 key and is never sent; a receiver verifies against its own session token for that profile. A takeover request is signed with the target token obtained from the authoritative record. This preserves the current handoff authorization check without placing a bearer token on a shared topic.
+
