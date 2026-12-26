@@ -21708,7 +21708,8 @@ end)(mailbox_v2_migration_api(false))
 local function prepare_config_arguments(
 	config: Config,
 	profile_id: string,
-	overrides: ProfileOverrides?
+	overrides: ProfileOverrides?,
+	normalize_options: (Options) -> (Options?, string?)
 ): (string, string, string, Options, JsonValue)
 	if type(config) ~= "table" then
 		error("config must be a table", 3)
@@ -21806,7 +21807,6 @@ local function prepare_config_arguments(
 			options.metadata = overrides.metadata
 		end
 	end
-	local normalize_options = RecordStore._internals.normalize_options
 	local normalized_options, options_message = normalize_options(options)
 	if normalized_options == nil then
 		error(options_message or "config.options are invalid", 3)
@@ -21852,7 +21852,7 @@ RecordStore.new = (function()
 			error("config RecordStore.new accepts config, profile_id, and optional profile overrides", 2)
 		end
 		local record_overrides: ProfileOverrides? = third
-		local name, scope, key, valid_options, configured_default_data = prepare_config_arguments(first, second, record_overrides)
+		local name, scope, key, valid_options, configured_default_data = prepare_config_arguments(first, second, record_overrides, normalize_options)
 		local record = make_record(name, scope, key, valid_options, false, transact_engine, transaction_status_engine, nil, patch_method, configured_default_data)
 		start_scheduler()
 		return record
@@ -21896,7 +21896,7 @@ RecordStore.Mock = (function()
 			error("config RecordStore.Mock.new accepts config, profile_id, and optional profile overrides", 2)
 		end
 		local record_overrides: ProfileOverrides? = third
-		local name, scope, key, valid_options, configured_default_data = prepare_config_arguments(first, second, record_overrides)
+		local name, scope, key, valid_options, configured_default_data = prepare_config_arguments(first, second, record_overrides, normalize_options)
 		valid_options.messaging_enabled = false
 		valid_options.takeover_enabled = false
 		start_scheduler()
