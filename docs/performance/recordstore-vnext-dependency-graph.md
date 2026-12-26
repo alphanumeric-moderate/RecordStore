@@ -3,7 +3,7 @@
 ## Snapshot and method
 
 - Repository: `alphanumeric-moderate/RecordStore`
-- Reviewed tree: current PR branch at `5ac1392deab41b44a0002c1ab505a6897ecf4b20` (source inventory includes the additive `RSConfig.luau`).
+- Reviewed source tree snapshot: `96574100b8259027c58f33ce8562968e3bc9d205` (source tree unchanged since this commit; later PR commits update docs/tests only).
 - Scope: all 31 `.luau` files under `src/` (the original 30-file baseline plus `RSConfig.luau`).
 - Method: each source blob was inspected for literal `require(...)` expressions, including `script.Parent.Module` and `script.Parent:WaitForChild("Module")` forms. The scanner records file/line/argument, then resolves the direct parent-child module name against the source tree. Dependency injection and plain child Script references are recorded separately.
 - Result: 38 statically resolved ModuleScript require edges across 13 requiring source modules; 18 source files have no direct ModuleScript require edge. This includes lazy `require` calls inside `CodeNumValue` and `PlayerDataCore`.
@@ -170,7 +170,7 @@ RecordStoreServices
 2. The current PlayerData layer has a three-module path: `init.server.luau` references `PlayerData`, which requires `PlayerDataCore`, which requires RecordStore/IntegerInfinityValue and lazily requires CodeNumValue. This layer is not needed for the requested two-module core installation.
 3. `RecordStoreServices` is the largest import hub and should not be part of the two-module package. Optional services need app-owned boundaries or deletion according to confirmed consumers.
 4. Removing an adapter file may break other modules in `RecordStoreServices` or the outbox/erasure/maintenance adapters even when no core require is involved. Remove the dependency cluster atomically or move an app-specific cluster intact.
-5. The 36 static edges are acyclic within this source snapshot. This does not prove the full game-level require graph is acyclic or that no external script references these children.
+5. The 38 static edges are acyclic within this source snapshot. This does not prove the full game-level require graph is acyclic or that no external script references these children.
 
 ## Task 1 status
 
