@@ -799,8 +799,8 @@ The tables enumerate named function declarations and named function-valued assig
 | 7130 | `MockStore:DelayNextUpdateBy` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
 | 7137 | `MockStore:DelayUpdateForKey` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
 | 7145 | `MailboxV2.MockStore` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
-| 7226 | `normalize_result_code` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 7290 | `normalize_handoff_status` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 7226 | `normalize_result_code` | retain | Shared ResultCode normalization used by profile lifecycle, reads, queue and scheduler results; not queue-specific. |
+| 7290 | `normalize_handoff_status` | retain | Handoff result/status normalization remains part of the existing MessageAsync compatibility contract while its transport is replaced. |
 | 8068 | `now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
 | 8072 | `session_now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
 | 8079 | `queue_now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
@@ -872,34 +872,34 @@ The tables enumerate named function declarations and named function-valued assig
 | 10335 | `snapshot_from_envelope` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
 | 10360 | `validate_envelope` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
 | 10382 | `decode_legacy_read` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
-| 10406 | `make_queue_envelope` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10419 | `parse_queue_messages` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10520 | `parse_queue_envelope` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10642 | `parse_legacy_queue_envelope` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10646 | `read_queue_after_update` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10673 | `queue_item_to_public` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10686 | `dead_letter_to_public` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10703 | `legacy_queue_retirement_status` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10739 | `ensure_legacy_queue_clear` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10807 | `queue_backend_for_state` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10827 | `queue_size_error` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10860 | `mailbox_v2_migration_context` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10896 | `has_reserved_mailbox_v2_ids` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10908 | `inspect_mailbox_v2_freeze_marker` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 10977 | `build_mailbox_v2_freeze_candidate` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11039 | `begin_mailbox_v2_migration_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11083 | `get_mailbox_v2_migration_status_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11105 | `get_mailbox_v2_migration_source_page_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11174 | `mailbox_v2_migration_api` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11176 | `begin_mailbox_v2_migration_async` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11184 | `get_mailbox_v2_migration_status_async` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11192 | `get_mailbox_v2_migration_source_page_async` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11205 | `normalize_queue_error` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11210 | `claim_queue_message` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11328 | `acknowledge_queue_message` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11393 | `enqueue_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11501 | `dead_letter_queue_message` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
-| 11611 | `process_queue_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10406 | `make_queue_envelope` | retain | Legacy durable per-profile queue envelope encoder; separate from Mailbox V2 and retained for compatibility. |
+| 10419 | `parse_queue_messages` | retain | Legacy durable queue message-array parser; preserve persisted queue format. |
+| 10520 | `parse_queue_envelope` | retain | Legacy durable queue envelope parser; preserve existing queue keys and formats. |
+| 10642 | `parse_legacy_queue_envelope` | retain | Legacy queue format decoder; preserve old queue records and backward compatibility. |
+| 10646 | `read_queue_after_update` | retain | Queue read-after-update reconciliation helper; preserve queue operation safety. |
+| 10673 | `queue_item_to_public` | retain | Public conversion for the retained legacy durable queue API. |
+| 10686 | `dead_letter_to_public` | retain | Public dead-letter conversion for the retained legacy durable queue API. |
+| 10703 | `legacy_queue_retirement_status` | retain | Read-only retirement/freeze status check. Retain to respect already-written Mailbox V2 migration markers and avoid reopening frozen queue records. |
+| 10739 | `ensure_legacy_queue_clear` | retain | Fail-closed queue admission guard for historical freeze/retirement markers; keep even after removing the migration writer. |
+| 10807 | `queue_backend_for_state` | retain | Resolve the separate durable queue backend; retained by the queue API. |
+| 10827 | `queue_size_error` | retain | Bounded queue size validation; retained by the queue API. |
+| 10860 | `mailbox_v2_migration_context` | delete | Mailbox V2-specific migration context; remove with the V3-to-V2 migration API. |
+| 10896 | `has_reserved_mailbox_v2_ids` | delete | Mailbox V2 migration ID validation; remove with the V3-to-V2 migration API. |
+| 10908 | `inspect_mailbox_v2_freeze_marker` | simplify | Legacy Mailbox V2 freeze-marker reader; preserve only the read-only branch needed by queue admission guards, then remove writer/upgrade paths. |
+| 10977 | `build_mailbox_v2_freeze_candidate` | delete | Mailbox V2 freeze-candidate construction; remove the migration/freeze writer. Existing marker reads remain fail-closed. |
+| 11039 | `begin_mailbox_v2_migration_internal` | delete | Mailbox V2 migration writer; explicit removal target. |
+| 11083 | `get_mailbox_v2_migration_status_internal` | delete | Mailbox V2 migration status API; explicit removal target. |
+| 11105 | `get_mailbox_v2_migration_source_page_internal` | delete | Mailbox V2 migration source-page API; explicit removal target. |
+| 11174 | `mailbox_v2_migration_api` | delete | Mailbox V2 migration API factory; explicit removal target. |
+| 11176 | `begin_mailbox_v2_migration_async` | delete | Mailbox V2 migration public entry point; explicit removal target. |
+| 11184 | `get_mailbox_v2_migration_status_async` | delete | Mailbox V2 migration status public entry point; explicit removal target. |
+| 11192 | `get_mailbox_v2_migration_source_page_async` | delete | Mailbox V2 migration source-page public entry point; explicit removal target. |
+| 11205 | `normalize_queue_error` | retain | Normalize errors for the separate durable queue API. |
+| 11210 | `claim_queue_message` | retain | Claim a message from the separate durable per-profile queue; preserve its API and ownership checks. |
+| 11328 | `acknowledge_queue_message` | retain | Acknowledge a durable queue message with its existing fencing/idempotency behavior. |
+| 11393 | `enqueue_internal` | retain | Enqueue into the separate durable queue; preserve current API and persisted format. |
+| 11501 | `dead_letter_queue_message` | retain | Dead-letter a message in the separate durable queue; preserve current API and persisted format. |
+| 11611 | `process_queue_internal` | retain | Process the separate durable queue; keep bounded processing and callback isolation. |
 | 11748 | `disconnect_message_subscription` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
 | 11764 | `messaging_enabled` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
 | 11768 | `takeover_enabled` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
@@ -1844,3 +1844,8 @@ Do not mark Task 1 complete until these gaps are resolved or explicitly scoped a
 ## Branch addition: RSConfig
 
 The branch adds `src/PlayerDataInitializer/RSConfig.luau` after the original 30-file main snapshot used by the tables above. It is 31 lines, starts with `--!strict`, returns one declarative table, and contains no function declarations or function-valued expressions. It is installed as the second public ModuleScript alongside `RecordStore.luau`. The inventory's historical 30-file function totals remain anchored to the original base commit; current branch inventory is therefore 31 source Luau files, with RSConfig contributing zero functions.
+
+
+## Disposition correction: legacy queue versus Mailbox V2
+
+The current API and persisted-format review distinguish the legacy per-profile `RecordStoreQueue` from embedded Mailbox V2. The legacy queue API (`EnqueueAsync`, `ProcessQueueAsync`, queue inspection and dead-letter methods, plus static `RecordStore.enqueue_async`) remains supported in this redesign. Queue envelope parsers, writers, processing, dead-letter handling, and fail-closed reads of already-written freeze/retirement markers are therefore marked retain. Mailbox V2 migration/import/freeze writers and APIs remain removal targets. The migration/retirement marker readers remain only where needed to prevent an old frozen queue from becoming writable again.
