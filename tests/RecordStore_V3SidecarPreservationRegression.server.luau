@@ -80,8 +80,28 @@ local function get_seeded_envelope(): { [string]: RecordStore.JsonValue }
 	return raw :: { [string]: RecordStore.JsonValue }
 end
 
+local function assert_deep_equal(actual: unknown, expected: unknown, path: string)
+	assert(type(actual) == type(expected), path .. " changed type")
+	if type(expected) ~= "table" then
+		assert(actual == expected, path .. " changed value")
+		return
+	end
+
+	local actual_table = actual :: { [string]: unknown }
+	local expected_table = expected :: { [string]: unknown }
+	for key, expected_value in pairs(expected_table) do
+		local actual_value = actual_table[key]
+		assert(actual_value ~= nil, path .. " is missing field " .. key)
+		assert_deep_equal(actual_value, expected_value, path .. "." .. key)
+	end
+	for key in pairs(actual_table) do
+		assert(expected_table[key] ~= nil, path .. " contains unexpected field " .. key)
+	end
+end
+
 local function assert_sidecar_contents(raw_sidecars: RecordStore.JsonValue?)
 	assert(type(raw_sidecars) == "table", "version-3 sidecars were dropped")
+	assert_deep_equal(raw_sidecars, original_sidecars, "version-3 sidecars")
 	local sidecars = raw_sidecars :: JsonObject
 	assert(sidecars.version == 1, "sidecar protocol version changed")
 
