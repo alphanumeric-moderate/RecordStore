@@ -4,7 +4,7 @@
 
 - Source snapshot: main at f9d7295095c4ea63d695524c8526fb798ba54f50.
 - Checked-in server-script tests: 24 on the current branch (22 baseline + 2 additions).
-- Main Lune runner: baseline 60 unique source/harness paths syntax-compiled and 27 unique RobloxShim.run_script calls; current branch adds two new test files, bringing the compile list to 62 and the run_script call count to 30 (including the newly wired pre-existing Reconcile regression).
+- Main Lune runner: baseline 60 unique paths syntax-compiled, 67 unique literal `.luau` source/harness paths overall and 27 `RobloxShim.run_script` calls; current branch has 62 syntax-compiled paths, 70 literal paths overall and 30 calls. The additional call now invokes the pre-existing Reconcile regression; the two new test files bring the checked-in test count from 22 to 24.
 - .github/workflows/luau-regression.yml: 30 named steps, including Lune installation and 29 regression stages.
 - This map is based on inspected assertion paths and runner calls. It does not claim every Roblox engine behavior is exercised by the Lune mock runtime.
 
@@ -49,7 +49,7 @@
 
 ## 2. Runner-level suites not represented as one checked-in test file
 
-The main bench/run_regression_tests.luau compiles 60 unique paths and executes 27 unique RobloxShim.run_script entries. The direct invocation list includes:
+The main `bench/run_regression_tests.luau` compiles 60 unique paths and executes 27 unique `RobloxShim.run_script` entries. The current branch compiles 62 paths and executes 30 entries; the added call invokes the existing Reconcile in-place regression. The main runner has 67 unique literal `.luau` references overall versus 70 on the current branch. The direct invocation list includes:
 
 | Runner / script | Observed purpose | vNext disposition |
 |---|---|---|
