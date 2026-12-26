@@ -55,6 +55,12 @@ jobs:
           rojo sourcemap default.project.json --include-non-scripts --output /tmp/sourcemap.json
           test -s /tmp/sourcemap.json
 
+      - name: Verify the default package installs exactly two ModuleScripts
+        run: |
+          set -euo pipefail
+          rojo build default.project.json -o /tmp/RecordStore-Default.rbxlx
+          python3 bench/verify_two_module_install.py /tmp/RecordStore-Default.rbxlx
+
       - name: Require strict mode for the consolidated RecordStore module
         run: |
           set -euo pipefail
