@@ -21756,6 +21756,9 @@ RecordStore._internals.prepare_config_arguments = (function()
 	if type(config.options) ~= "table" then
 		error("config.options must be a table", 3)
 	end
+	if #config.key_prefix > 50 or #profile_id > 50 - #config.key_prefix then
+		error("key_prefix plus profile_id must not exceed 50 bytes", 3)
+	end
 	local physical_key = config.key_prefix .. profile_id
 	local valid_identity, identity_message = validate_store_identity(config.store_name, config.scope, physical_key)
 	if not valid_identity then
