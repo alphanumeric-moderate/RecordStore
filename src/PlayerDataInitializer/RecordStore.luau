@@ -21705,17 +21705,10 @@ end)();
 	RecordStore.get_mailbox_v2_migration_source_page_async = mailbox_v2_migration_production.get_mailbox_v2_migration_source_page_async
 end)(mailbox_v2_migration_api(false))
 
-local config_default_data_snapshots = setmetatable(
-	{} :: { [Config]: JsonValue },
-	{ __mode = "k" }
-)
+RecordStore._internals.prepare_config_arguments = (function()
+	local config_default_data_snapshots: { [Config]: JsonValue } = {}
+	setmetatable(config_default_data_snapshots, { __mode = "k" })
 
-local function prepare_config_arguments(
-	config: Config,
-	profile_id: string,
-	overrides: ProfileOverrides?,
-	normalize_options: (Options) -> (Options?, string?)
-): (string, string, string, Options, JsonValue)
 	local function freeze_config_default_data(value: JsonValue)
 		if type(value) ~= "table" then
 			return
@@ -21727,6 +21720,12 @@ local function prepare_config_arguments(
 		table.freeze(value_table)
 	end
 
+	return function(
+	config: Config,
+	profile_id: string,
+	overrides: ProfileOverrides?,
+	normalize_options: (Options) -> (Options?, string?)
+): (string, string, string, Options, JsonValue)
 	if type(config) ~= "table" then
 		error("config must be a table", 3)
 	end
@@ -21838,9 +21837,11 @@ local function prepare_config_arguments(
 		config_default_data_snapshots[config] = configured_default_data
 	end
 	return config.store_name, config.scope, physical_key, normalized_options, configured_default_data
-end
+	end
+end)()
 
 RecordStore.new = (function()
+	local prepare_config_arguments = RecordStore._internals.prepare_config_arguments
 	local patch_method = (RecordStore._internals :: any).patch :: (self: Record, operations: { PatchOperation }) -> (ResultCode, string?)
 	local normalize_options = RecordStore._internals.normalize_options
 	local transact_engine = RecordStore._internals.transact :: (Record, string, string, TransactionReducer, TransactionOptions?, string?, JsonValue?, { OutboxEventSpec }?) -> (JsonValue?, TransactionStatus, string?)
@@ -21882,6 +21883,7 @@ RecordStore.new = (function()
 end)()
 
 RecordStore.Mock = (function()
+	local prepare_config_arguments = RecordStore._internals.prepare_config_arguments
 	local patch_method = (RecordStore._internals :: any).patch :: (self: Record, operations: { PatchOperation }) -> (ResultCode, string?)
 	local normalize_options = RecordStore._internals.normalize_options
 	local transact_engine = RecordStore._internals.transact :: (Record, string, string, TransactionReducer, TransactionOptions?, string?, JsonValue?, { OutboxEventSpec }?) -> (JsonValue?, TransactionStatus, string?)
