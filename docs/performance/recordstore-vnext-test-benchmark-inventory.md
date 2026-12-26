@@ -256,3 +256,12 @@ Do not treat in-progress runs as passed. Skipped CodSpeed scenarios are not resu
 - Map every workflow step to its owning test runner and record any duplicated, unexecuted or obsolete paths.
 - For every deleted feature, replace feature-specific tests with explicit absence/dependency assertions while retaining all tests that protect shared persistence invariants.
 - Re-run all relevant suites on the implementation branch and keep the final test map synchronized with the final source tree.
+
+
+## Evidence-level test review
+
+The separate document `docs/performance/recordstore-vnext-test-invariant-map.md` reads each of the 22 checked-in test files at assertion level, assigns a provisional retain/split/externalize/replace/retire disposition, separates core persistence invariants from business/service features, maps the main Lune runner, and proposes the test suites required for the two-module API and bounded transport.
+
+The separate document `docs/performance/recordstore-vnext-benchmark-contracts.md` maps all 24 Hyperfine commands and their global one-warmup/five-run/median configuration, the four standalone Bencher diagnostics, 33 CodSpeed simulation scenarios, and source-level workload sizes for the primary performance paths.
+
+Neither document completes a parser-backed closure inventory, nor does it prove any external game's use/non-use of the optional APIs.
