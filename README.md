@@ -63,14 +63,15 @@ local function open_player(player: Player)
 end
 
 local function close_record(player: Player, record: RecordStore.Record)
-    local status, message = record:Close()
-    for _ = 1, 3 do
+    local deadline = os.clock() + 10
+    local status, message
+    repeat
+        status, message = record:Close()
         if status ~= "busy" then
             break
         end
         task.wait(0.1)
-        status, message = record:Close()
-    end
+    until os.clock() >= deadline
 
     if status ~= "closed" then
         warn("RecordStore Close was not confirmed:", player.UserId, status, message)
