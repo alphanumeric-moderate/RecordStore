@@ -17,7 +17,7 @@ ServerScriptService
 
 There is no initializer Script, PlayerData controller, ValueBase adapter, CodeNum runtime, or required third ModuleScript in the default package. The application owns its PlayerAdded/PlayerRemoving and leaderstats integration. RecordStore registers its bounded `BindToClose` handling when its ModuleScript is required.
 
-`RSConfig.luau` is the single declarative configuration surface. It contains the DataStore name, scope, profile-key prefix, schema version, default profile data, and the supported core options. The checked-in settings preserve the current PlayerDataCore store identity (`PlayerData_Test1`, scope `global`, key prefix `Player_`) so the example does not silently point at a new DataStore. Change these values only as an intentional storage migration.
+`RSConfig.luau` is the single declarative configuration surface. It contains the DataStore name, scope, profile-key prefix, default profile data and schema version, and the supported core options. The checked-in settings preserve the current PlayerDataCore store identity (`PlayerData_Test1`, scope `global`, key prefix `Player_`) so the example does not silently point at a new DataStore. Change these values only as an intentional storage migration.
 
 A minimal server bootstrap using the current constructor is:
 
@@ -40,7 +40,6 @@ local function open_player(player: Player)
     opening[player] = true
 
     local options = table.clone(RSConfig.options)
-    options.schema_version = RSConfig.schema_version
     options.user_ids = { player.UserId }
 
     local key = RSConfig.key_prefix .. tostring(player.UserId)
