@@ -1854,3 +1854,14 @@ The current API and persisted-format review distinguish the legacy per-profile `
 ## Scope correction: retain the separate durable queue
 
 The public API review distinguishes the legacy per-profile `RecordStoreQueue` API from embedded Mailbox V2. The queue remains supported in this redesign; its envelope parsers, enqueue/claim/ack/dead-letter/process paths and read-after-update behavior are retained. Mailbox V2 migration/import/freeze writers and public migration APIs remain removal targets. Read-only checks for already-written retirement/freeze markers remain where needed to prevent an old frozen queue from becoming writable again.
+
+
+## Current branch addition: config constructor helper
+
+The redesign branch adds one named private function in the core:
+
+| Source line (current branch) | Function | Preliminary disposition | Rationale |
+|---:|---|---|---|
+| 21,780 | `prepare_config_arguments` | retain | Validates the additive config-first constructor input, allowlists config/options/overrides, composes the profile key once, delegates option normalization to the existing validator, and snapshots default data. It must remain side-effect-free with respect to DataStore state; constructor validation is synchronous. |
+
+The current branch adds one named declaration relative to the baseline. The existing production and Mock constructor closures are rewritten in place, not added as additional module-level function entries. The line number above is from the current branch source and must be refreshed if earlier code moves.
