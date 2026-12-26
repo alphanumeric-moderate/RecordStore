@@ -56,11 +56,23 @@ def main() -> None:
         )
         fail(f"default install must contain no Script or LocalScript; found {installed}")
 
-    server_script_service = root.find(
-        "./Item[@class='DataModel']/Item[@class='ServerScriptService']"
-    )
+    data_model = root
+    if root.attrib.get("class") != "DataModel":
+        explicit_data_model = root.find("./Item[@class='DataModel']")
+        if explicit_data_model is not None:
+            data_model = explicit_data_model
+
+    server_script_service = data_model.find("./Item[@class='ServerScriptService']")
     if server_script_service is None:
-        fail("default install must contain ServerScriptService")
+        service_names = tuple(
+            instance_name(item)
+            for item in data_model.findall("./Item")
+            if item.attrib.get("class") == "ServerScriptService"
+        )
+        fail(
+            "default install must contain ServerScriptService directly under the "
+            f"Rojo DataModel root; found service names {service_names}"
+        )
 
     packages = [
         item
