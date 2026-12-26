@@ -399,3 +399,29 @@ Added `docs/performance/recordstore-vnext-public-api.md` as a concrete API propo
 The draft removes direct mutable `Record.Data` access in favor of defensive copies, removes user-facing generic transaction/inbox/outbox/Mailbox APIs, and replaces public legacy `MessageAsync`/TransientMessaging paths with profile-targeted `PublishMessageAsync` and `SubscribeMessages` methods backed by the single fixed-shard transport. Durable Streams remains provisional, with its old wake-up client removed.
 
 The proposal is not yet accepted. External consumers are unknown, several optional APIs (Patch, Reconcile, UserIds/metadata, observers, Durable Streams) still have gated keep/remove decisions, and config defaults/limits need exact source and Roblox budget validation. No runtime source has changed.
+
+
+## Progress log - two-module package slice
+
+### 2026-12-26 - initial package wiring
+
+Added `src/PlayerDataInitializer/RSConfig.luau` as a strict, declarative module. It preserves the current PlayerDataCore DataStore identity (`PlayerData_Test1`, `global`, `Player_`), schema version 1 and default profile data, and carries only the supported persistence/lifecycle settings needed by the current constructor. It does not include leaderstats, ValueBase adapters, CodeNum, purchase/maintenance adapters, or scheduler rollout controls.
+
+Changed `default.project.json` and `examples.project.json` to expose only:
+- `ServerScriptService.RecordStore.RecordStore`
+- `ServerScriptService.RecordStore.RSConfig`
+
+The previous default mapping installed the entire `PlayerDataInitializer` folder, its initializer Script, many sibling ModuleScripts and `ReplicatedStorage.CodeNum`. Those are no longer part of the default package project. Their source and the legacy `tests.project.json` compatibility graph remain untouched for this slice.
+
+Updated README install instructions and the basic player bootstrap. The documented sample uses the current, implemented four-argument constructor and supplies `RSConfig.default_data` to `Open`; the config-first constructor remains only a proposed API and is not claimed to work yet. Player lifecycle/leaderstats binding is application code; RecordStore itself registers bounded BindToClose handling when required.
+
+### Regression test added
+
+Added `bench/verify_two_module_install.py` and a step in `.github/workflows/luau-typecheck.yml` that runs `rojo build default.project.json` and verifies:
+- exactly two ModuleScripts exist, named `RecordStore` and `RSConfig`;
+- no Script or LocalScript is installed;
+- both ModuleScripts are direct children of the `ServerScriptService.RecordStore` folder.
+
+The first verifier version incorrectly read instance names from Item attributes. It was corrected to read the XML `Properties/Name` value. The earlier failing run is not counted as a valid red test because the verifier had that parsing defect. The corrected verifier must be confirmed on the next completed CI run before this slice is marked verified.
+
+**Current status:** package/source changes have been made; the fresh typecheck/build and regression workflows for the latest head have not yet been observed to completion. The constructor API, removal of Mailbox/transactions/outbox, and scheduler changes remain later tasks. No runtime persistence logic has been modified in this slice.
