@@ -24,7 +24,7 @@ This is a deliberate public-API redesign. The final API must be easy to install 
 The target is the current merged `main`, not the old PR #82 source branch and not PR #85's stacked audit branch.
 
 - Main commit: `f9d7295095c4ea63d695524c8526fb798ba54f50`.
-- Current consolidated `RecordStore.luau`: 26,438 lines, approximately 1.07 MB, SHA `42ecfa7033c4209b28ab6fc43b1a93895c777c9c`.
+- Current consolidated `RecordStore.luau`: 26,437 newline-terminated lines, approximately 1.07 MB, SHA `42ecfa7033c4209b28ab6fc43b1a93895c777c9c`.
 - The current installation tree includes PlayerData, PlayerDataCore, IntegerInfinityValue, CodeNumFormatter, CodeNumValue, RecordStore, RecordStore V2 and acceleration/migration/maintenance/outbox adapters, plus a separate CodeNum module.
 - PR #82 is merged. PR #85 remains a separate draft audit and must not be rewritten, closed, or used as the base for this branch.
 
