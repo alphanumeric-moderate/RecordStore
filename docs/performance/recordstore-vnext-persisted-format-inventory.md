@@ -322,10 +322,10 @@ This baseline is for the source commit identified at the top of this document. I
 
 | Item | Snapshot |
 |---|---:|
-| `src/` Luau source files | 30 |
-| ModuleScripts in current source layout | 29 |
-| Server Scripts in current source layout | 1 (`init.server.luau`) |
-| Checked-in `tests/*.server.luau` regression scripts | 22 |
+| `src/` Luau source files on main baseline | 30 |
+| ModuleScripts in main baseline source layout | 29 |
+| Server Scripts in main baseline source layout | 1 (`init.server.luau`) |
+| Checked-in `tests/*.server.luau` regression scripts on main baseline | 22 |
 | `bench/*.luau` benchmark/support scripts | 102 |
 | Main `RecordStore.luau` size | 1,066,471 bytes |
 | Main baseline `RecordStore.luau` newline-terminated line count | 26,437 |
@@ -334,6 +334,9 @@ This baseline is for the source commit identified at the top of this document. I
 | Line-anchored named-declaration/function-assignment rows across the original 30-file source baseline | 1,527 |
 
 The original 30-file main source snapshot is listed in `docs/performance/recordstore-vnext-function-inventory.md`. The current PR source tree has 31 Luau files after adding `RSConfig.luau`. That first-pass function inventory has 1,527 line-anchored named-declaration/function-assignment rows on the original baseline and explicitly marks dispositions as preliminary. It uses line-anchored extraction rather than a Luau AST. It is not yet a full audit of every anonymous callback, closure, branch or side effect.
+
+
+The current PR branch adds `RSConfig.luau` as a 31st `src/` Luau file (30 ModuleScripts plus the original initializer Script), and adds two regression scripts for 24 checked-in `tests/*.server.luau` files. The default install is deliberately narrower: exactly two ModuleScripts under `ServerScriptService.RecordStore`.
 
 ### Base-main snapshot checks (historical baseline)
 
