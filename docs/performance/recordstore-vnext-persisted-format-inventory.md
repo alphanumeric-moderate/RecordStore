@@ -332,9 +332,9 @@ This baseline is for the source commit identified at the top of this document. I
 | Main `RecordStore.luau` line count | 26,438 |
 | `RecordStoreV2.luau` size | 216,761 bytes |
 | `RecordStoreV2.luau` line count | 4,237 |
-| Named declarations inventoried across the 30 source files | 1,527 |
+| Line-anchored named-declaration/function-assignment rows across the 30 source files | 1,527 |
 
-The 30 current source files are listed in `docs/performance/recordstore-vnext-function-inventory.md`. That first-pass function inventory has 1,527 named declaration rows and explicitly marks dispositions as preliminary. It uses line-anchored extraction rather than a Luau AST. It is not yet a full audit of every anonymous callback, closure, branch or side effect.
+The 30 current source files are listed in `docs/performance/recordstore-vnext-function-inventory.md`. That first-pass function inventory has 1,527 line-anchored named-declaration/function-assignment rows and explicitly marks dispositions as preliminary. It uses line-anchored extraction rather than a Luau AST. It is not yet a full audit of every anonymous callback, closure, branch or side effect.
 
 ### Existing PR #86 checks on the unchanged source snapshot
 
@@ -377,12 +377,12 @@ The root `AGENTS.md` refers to `src/AlyaNum/*`, but the current source tree cont
 
 The next source pass must close these specific gaps before the implementation starts:
 
-1. Complete the Durable Streams manifest and group-registry schema map, including all format numbers and any additional durable cursor/claim/maintenance key family.
+1. Complete deployment-specific caller-owned store-name/scope/key inventories for the optional maintenance, quarantine, erasure and purchase families; source alone cannot establish how consuming games configured them.
 2. Enumerate every `RecordStoreV2` durable family, including trace, migration, quarantine, saga, erasure, projection, rebuild and reservation records, with all format versions and caller-owned store names.
 3. Enumerate each maintenance and purchase adapter's exact configured store name, scope, key and record schema from its caller rather than assuming defaults.
 4. Verify the deployed application call sites for Mailbox V2, queue, inbox, transaction, outbox, durable streams, purchase, maintenance, quarantine and erasure APIs.
 5. Add fixture-based compatibility tests for each profile envelope version and any historical queue/mailbox record format retained for export or inspection.
-6. Replace the regex function inventory with parser-backed inventory where available and classify anonymous callbacks, closures, yielded operations, DataStore transforms and event handlers by call path.
+6. A token-aware lexical function/closure inventory is now available; obtain a Luau AST/parser tool in a connected build environment before claiming parser-backed scope/capture analysis. Classify anonymous callbacks, yielded operations, DataStore transforms and event handlers by call path.
 
 No implementation should delete a format merely because its writer or public API is being removed.
 
