@@ -154,30 +154,37 @@ The sample deliberately leaves the active-record map and Player lifecycle wiring
 ### Construction and identity
 
 ~~~luau
-RecordStore.new(config: Config, profile_id: string): Record
+RecordStore.new(config: Config, profile_id: string, overrides: ProfileOverrides?): Record
+
+-- Existing constructor remains supported during the compatibility window:
+RecordStore.new(name: string, scope: string, key: string, options: Options): Record
 ~~~
 
-- Validates the config snapshot and profile identifier synchronously.
-- Applies the configured key prefix exactly once.
-- Resolves DataStore name/scope from config.
-- Does not load data, yield, create a session, or write DataStore state.
-- Invalid config/key input throws a typed construction error before the record is published to application code.
-- The raw physical profile key and ownership token are not exposed by a mutable public field.
+- The new overload validates the config snapshot and profile identifier synchronously.
+- It composes the physical profile key as `config.key_prefix .. profile_id` exactly once and validates the final key against the existing Roblox DataStore key limit.
+- It resolves DataStore name/scope from config, copies `config.options`, applies the top-level `schema_version`, and applies only the supported per-profile overrides.
+- It does not load data, yield, create a session, or write DataStore state.
+- Invalid config/key input throws before a Record is returned.
+- The existing four-argument overload remains available and preserves its current behavior. It is not silently reinterpreted as the new config overload.
+- The raw physical profile key remains available through the existing `GetKey()`/identity API; session tokens and ownership authority remain private.
 
 ### Lifecycle
 
 ~~~luau
-record:Open(default_data: ProfileData?): (OpenResult, string?)
-record:Save(reason: string?): (SaveResult, string?)
-record:Close(): (CloseResult, string?)
-record:Delete(): (DeleteResult, string?)
+record:Open(default_data: ProfileData?, recreate: boolean?): (ResultCode, string?)
+record:Save(reason: string?): (ResultCode, string?)
+record:Close(): (ResultCode, string?)
+record:Delete(): (ResultCode, string?)
 ~~~
 
-- Open uses the explicit default_data argument when supplied, otherwise a detached copy of RSConfig.default_data. Defaults are used only for a genuinely missing profile after successful ownership acquisition.
-- Open never replaces corrupt, unsupported, future-version, tombstoned, or ambiguous data with defaults.
+- Open uses the explicit `default_data` argument when supplied; the config-first overload may pass a detached copy of `RSConfig.default_data` from the application bootstrap.
+- Keep the existing explicit `recreate` boolean. It defaults to false. Only `recreate = true` authorizes the existing deliberate tombstone recreation path; this flag never bypasses corrupt/future-version/ambiguous-data checks.
+- Defaults are used only when the authoritative record is genuinely missing or deliberate recreation is explicitly requested and validated. A missing or malformed read response is not treated as a missing profile.
+- Open never replaces corrupt, unsupported, future-version or ambiguous data with defaults.
 - Close resolves or reports an uncertain durable operation before relinquishing ownership. It does not silently discard dirty data.
 - Delete writes the existing tombstone/fencing model. It is not RemoveAsync and cannot be followed by implicit resurrection.
 - All DataStore operations keep current unknown-write reconciliation and stale-generation protections.
+- Existing result codes `created`, `loaded`, `already_open`, `tombstoned`, `locked`, `unknown` and other current `ResultCode` values remain until the result-contract migration has tests and an explicit replacement table.
 
 ### Data access and mutation
 
@@ -191,14 +198,15 @@ record:GetLastSaved(): DurableSnapshot?
 record:IsDirty(): boolean
 ~~~
 
-- Get returns a detached copy.
+- Preserve the existing `Data` field and its documented mutable-while-active behavior for compatibility. The core detects direct mutations before save/inspection and detaches the data when ownership closes. This behavior is already part of the API and was not among the features requested for removal.
+- Get continues to return a detached copy.
 - Update receives a detached draft and publishes only a validated detached result. The callback must not yield, perform external side effects, or re-enter a durable operation on the same record.
 - A callback throw, yield, nil result, invalid shape or validator rejection leaves the previous in-memory profile unchanged.
-- `"success"` means the validated mutation was accepted locally and autosave was scheduled. It does not mean the data is already durable. Use Save or the durability snapshot to observe persistence.
+- `"success"` means the validated mutation was accepted locally and autosave was requested; it is not proof of durability. Use Save or the durability snapshot to observe confirmed persistence.
 - The Update callback is not an UpdateAsync transformer. It runs outside DataStore transforms and does not receive a persistence retry.
-- Patch and Reconcile remain only if Task 2 confirms their API value. If either is removed, its atomicity and no-partial-mutation guarantees must still be tested through the remaining mutation API.
-- Touch remains only if a consumer needs explicit dirty marking without changing data.
-- The public mutable Data field is removed. It bypasses copy isolation and forces the core to detect arbitrary external mutations. Consumers must use Get/Update. This is a breaking change.
+- Keep Patch and Reconcile because they are existing, regression-tested mutation APIs and were not explicitly requested for removal. Any future removal requires a separate compatibility decision.
+- Keep Touch as an explicit dirty-marking operation.
+- Defensive-copy guarantees remain for Get, GetLastSaved, callback inputs and validator inputs, without breaking direct Data compatibility.
 
 ### State and diagnostics
 
@@ -232,7 +240,7 @@ record:SetMetadata(metadata: Metadata): (MutationResult, string?)
 record:UpdateMetadata(callback: (draft: Metadata) -> Metadata): (MutationResult, string?)
 ~~~
 
-Keep these only if the Roblox DataStore UserIds/metadata fields remain part of the supported core contract. Metadata update callbacks are non-yielding, receive detached input, and cannot cause DataStore side effects directly.
+Keep UserIds and metadata operations as part of the core persistence contract. Metadata update callbacks are non-yielding, receive detached input, and cannot cause DataStore side effects directly.
 
 ### Change notifications
 
@@ -240,7 +248,7 @@ Keep these only if the Roblox DataStore UserIds/metadata fields remain part of t
 record:SubscribeChanges(observer: (event: ChangeEvent) -> ()): (ChangeSubscription?, ResultCode, string?)
 ~~~
 
-Keep as a bounded local observer API only if its memory and callback guarantees remain valuable. Observer calls receive detached event payloads. A slow or failing observer cannot block persistence or escape its configured queue bound. On overflow, events may be coalesced only into a documented truncated full snapshot; no event loss may be represented as complete detail.
+Keep as a bounded local observer API. Observer calls receive detached event payloads. A slow or failing observer cannot block persistence or escape its configured queue bound. On overflow, events may be coalesced only into a documented truncated full snapshot; no event loss may be represented as complete detail.
 
 ### Result and failure semantics
 
@@ -387,9 +395,10 @@ Do not collapse unknown into retryable. Do not report "published" as "delivered"
 ## 10. Decisions that remain gated
 
 - Durable Streams external consumer inventory and final keep/remove decision.
-- Whether Patch, Reconcile, metadata/UserIds and SubscribeChanges remain public.
+- The exact shape of per-profile overrides accepted by the config-first constructor.
 - Final numeric limits and exact config defaults after source/Roblox budget review.
-- The external application's acceptance of removed public APIs and removal of mutable Record.Data.
+- Final numeric limits and exact config defaults after source/Roblox budget review.
+- The external application's acceptance of the explicitly removed Mailbox/inbox/business-transaction/outbox APIs.
 - Studio tests for the new cross-server transport.
 
 Until these are accepted, this document remains a proposed contract. Do not change runtime source merely to make it match this proposal.
@@ -397,6 +406,6 @@ Until these are accepted, this document remains a proposed contract. Do not chan
 
 ## 11. API example correctness review
 
-The consumer example now includes its active-record and opening guards, initial existing-player scan, PlayerAdded/PlayerRemoving connections, and checks the exact successful Open codes. It closes a record if the player leaves while Open yields. The example is still illustrative: deployment tests must cover close/open races, server shutdown during an in-flight Open, and failed/uncertain Close. The core remains responsible for its own bounded BindToClose release path.
+The consumer example uses the additive config-first constructor while the existing four-argument constructor remains supported. It includes its active-record and opening guards, initial existing-player scan, PlayerAdded/PlayerRemoving connections, and checks the exact successful Open codes. It closes a record if the player leaves while Open yields. The example is still illustrative: deployment tests must cover close/open races, server shutdown during an in-flight Open, and failed/uncertain Close. The core remains responsible for its own bounded BindToClose release path.
 
-The result table makes local mutation acceptance distinct from durable save confirmation, and distinguishes uncertain MessagingService acceptance from uncertain DataStore commits. This distinction is a required test invariant.
+The result table makes local mutation acceptance distinct from durable save confirmation, and distinguishes uncertain MessagingService acceptance from uncertain DataStore commits. Existing result-code names and method signatures are retained during migration wherever they are not part of the explicitly removed feature set. This distinction is a required test invariant.
