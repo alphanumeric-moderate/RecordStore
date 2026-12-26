@@ -337,3 +337,158 @@ The tables enumerate named function declarations and named function-valued assig
 | 2595 | `GetTransactionStatus` | compatibility wrapper | Player/leaderstats lifecycle is application integration, not a core dependency; preserve app behavior in an example or external adapter. |
 
 <caption> 2610 lines; 86812 UTF-8 characters; 80 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PlayerDataErasure.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 50 | `valid_user_id` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 55 | `valid_text` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 59 | `make_profile_key` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 63 | `new` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 120 | `resolve_key` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 124 | `kick_active_player` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 141 | `dependencies_clear` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 166 | `inventory` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 195 | `fence_user` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 226 | `redact_or_delete_if_generation` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+
+<caption> 300 lines; 12743 UTF-8 characters; 10 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PlayerDataErasureManifestBinding.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 54 | `valid_text` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 59 | `finite_positive` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 63 | `exact_fields` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 70 | `dense_array` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 88 | `profile_prefix` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 110 | `normalize_runtime` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+| 146 | `ErasureBinding.bind` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
+
+<caption> 298 lines; 12324 UTF-8 characters; 7 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PurchaseAuthorityMigrationRunner.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 114 | `valid_text` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 118 | `valid_cursor` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 123 | `nonnegative_integer` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 132 | `valid_digest` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 136 | `positive_integer` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 141 | `valid_last_purchase_tuple` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 157 | `compute_inventory_digest` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 192 | `copy_checkpoint` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 216 | `valid_checkpoint` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 282 | `same_checkpoint` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 305 | `normalize_config` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 364 | `MigrationRunner.ComputeInventoryDigest` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 368 | `MigrationRunner.new` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 371 | `read_checkpoint` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 403 | `persist_checkpoint` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 435 | `result` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 457 | `runner:GetStatusAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 481 | `runner:RunBatchAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+
+<caption> 754 lines; 31620 UTF-8 characters; 18 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PurchaseDataStoreAuthority.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 78 | `valid_text` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 82 | `positive_integer` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 87 | `finite_timestamp` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 91 | `valid_generation` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 96 | `valid_sha256_digest` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 106 | `digest` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 120 | `valid_outcome` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 124 | `copy_record` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 135 | `read_row` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 220 | `make_record` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 243 | `make_native_store` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 245 | `has_budget` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 266 | `run_request` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 281 | `adapter:GetAsyncFresh` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 292 | `adapter:UpdateAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 307 | `normalize_options` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 367 | `PurchaseDataStoreAuthority.new` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 369 | `validate_identity` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 378 | `key_for` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 381 | `read_status` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 389 | `update` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 413 | `ClaimAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 430 | `CommitAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 459 | `GetStatusAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 464 | `GetErasureLocatorAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 488 | `EraseRetainFenceAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 600 | `BackfillAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+
+<caption> 625 lines; 25026 UTF-8 characters; 27 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PurchaseEntitlementDataStoreAuthority.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 76 | `valid_text` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 81 | `positive_integer` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 86 | `valid_revision` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 91 | `finite_timestamp` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 95 | `entitlement_key_material` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 99 | `digest` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 103 | `validate_erasure_tombstone` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 167 | `copy_record` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 181 | `parse_record` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 213 | `make_record` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 236 | `result` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 244 | `create_native_adapter` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 246 | `get_options` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 252 | `adapter:GetAsyncFresh` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 259 | `adapter:UpdateAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 269 | `normalize_options` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 323 | `check_budget` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 333 | `call_store` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 352 | `read_fresh` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 361 | `update` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 371 | `normalized_input` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 390 | `row_for_identity` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 403 | `result_from_row` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 464 | `AuthorityModule.new` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 467 | `key_for` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 471 | `run_write` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 544 | `self:ReserveAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 553 | `self:CommitAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 559 | `self:BackfillAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 565 | `self:GetStatusAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 574 | `self:GetErasureLocatorAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 602 | `self:EraseRetainFenceAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 628 | `make_tombstone` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+
+<caption> 706 lines; 28032 UTF-8 characters; 33 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PurchaseEntitlementReceiptCoordinator.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 41 | `valid_text` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 46 | `positive_integer` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 51 | `decision` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 55 | `validate_receipt` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 71 | `validate_purchase_record` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 96 | `authority_method` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 108 | `confirm_purchase_status` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 117 | `claim_purchase` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 129 | `confirm_purchase_commit` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 151 | `normalize_entitlement_result` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 161 | `entitlement_matches` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 173 | `read_entitlement_status` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 195 | `reserve_entitlement` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 224 | `commit_entitlement` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 254 | `process_receipt` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 360 | `Coordinator.new` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 405 | `instance:HandlesProduct` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+| 410 | `instance:Process` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
+
+<caption> 417 lines; 17793 UTF-8 characters; 18 named declarations; 0 total `function` keyword tokens. </caption>
