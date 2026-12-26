@@ -96,8 +96,16 @@ local Instance = table.freeze({
 	end,
 })
 
+type RSConfigModule = {
+	store_name: string,
+	scope: string,
+	key_prefix: string,
+	default_data: unknown,
+	options: unknown,
+}
+
 local loaded_module: any = nil
-local loaded_rs_config: any = nil
+local loaded_rs_config: RSConfigModule? = nil
 local loaded_scheduler_module: any = nil
 local loaded_mailbox_module: any = nil
 local loaded_receipt_processor: any = nil
@@ -218,7 +226,7 @@ local function load_record_store(source_path: string?): any
 	return loaded_module
 end
 
-local function load_rs_config(): any
+local function load_rs_config(): RSConfigModule
 	if loaded_rs_config ~= nil then
 		return loaded_rs_config
 	end
@@ -226,7 +234,25 @@ local function load_rs_config(): any
 		debugName = "RSConfig",
 		environment = Shim.environment,
 	})
-	loaded_rs_config = chunk()
+	local config: unknown = chunk()
+	assert(type(config) == "table", "RSConfig must return a table")
+	local store_name = rawget(config, "store_name")
+	local scope = rawget(config, "scope")
+	local key_prefix = rawget(config, "key_prefix")
+	local default_data = rawget(config, "default_data")
+	local options = rawget(config, "options")
+	assert(type(store_name) == "string" and store_name ~= "", "RSConfig store_name must be a non-empty string")
+	assert(type(scope) == "string", "RSConfig scope must be a string")
+	assert(type(key_prefix) == "string", "RSConfig key_prefix must be a string")
+	assert(default_data ~= nil, "RSConfig default_data is required")
+	assert(type(options) == "table", "RSConfig options must be a table")
+	loaded_rs_config = {
+		store_name = store_name,
+		scope = scope,
+		key_prefix = key_prefix,
+		default_data = default_data,
+		options = options,
+	}
 	return loaded_rs_config
 end
 
