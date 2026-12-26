@@ -1862,6 +1862,6 @@ The redesign branch adds one named private function in the core:
 
 | Source line (current branch) | Function | Preliminary disposition | Rationale |
 |---:|---|---|---|
-| 21,780 | `prepare_config_arguments` | retain | Validates the additive config-first constructor input, allowlists config/options/overrides, composes the profile key once, delegates option normalization to the existing validator, and snapshots default data. It must remain side-effect-free with respect to DataStore state; constructor validation is synchronous. |
+| 21,708 | `prepare_config_arguments` | retain | Validates the additive config-first constructor input, allowlists config/options/overrides, composes the profile key once, delegates option normalization to the existing validator, and snapshots default data. It must remain side-effect-free with respect to DataStore state; constructor validation is synchronous. |
 
 The current branch adds one named declaration relative to the baseline. The existing production and Mock constructor closures are rewritten in place, not added as additional module-level function entries. The line number above is from the current branch source and must be refreshed if earlier code moves.
