@@ -330,7 +330,7 @@ This baseline is for the source commit identified at the top of this document. I
 | Main `RecordStore.luau` size | 1,066,471 bytes |
 | Main baseline `RecordStore.luau` newline-terminated line count | 26,437 |
 | `RecordStoreV2.luau` size | 216,761 bytes |
-| `RecordStoreV2.luau` line count | 4,237 |
+| `RecordStoreV2.luau` newline-terminated line count | 4,236 |
 | Line-anchored named-declaration/function-assignment rows across the original 30-file source baseline | 1,527 |
 
 The original 30-file main source snapshot is listed in `docs/performance/recordstore-vnext-function-inventory.md`. The current PR source tree has 31 Luau files after adding `RSConfig.luau`. That first-pass function inventory has 1,527 line-anchored named-declaration/function-assignment rows on the original baseline and explicitly marks dispositions as preliminary. It uses line-anchored extraction rather than a Luau AST. It is not yet a full audit of every anonymous callback, closure, branch or side effect.
