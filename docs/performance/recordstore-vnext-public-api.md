@@ -56,7 +56,7 @@ return {
 }
 ~~~
 
-The values and fields above match the checked-in RSConfig module and current Options normalizer. They preserve the current PlayerDataCore store identity so the new constructor continues reading the same physical profile keys.
+The values and fields above match the checked-in RSConfig module and current Options normalizer. The shipped module freezes its root table, `default_data`, and `options` tables. It preserves the current PlayerDataCore store identity so the config-first constructor continues reading the same physical profile keys.
 
 Do not expose internal scheduler algorithm selection, DRR weights, shadow rollout knobs, queue internals, retry token balances, lease tokens, owner IDs, or private operation IDs in beginner configuration. Those are implementation policy, not application data.
 
@@ -159,10 +159,10 @@ RecordStore.new(config: Config, profile_id: string, overrides: ProfileOverrides?
 RecordStore.new(name: string, scope: string, key: string, options: Options): Record
 ~~~
 
-- The new overload synchronously validates the config/override field sets, store identity, physical key, and normalized options. On first use of a config-table object, it deep-copies and recursively freezes `config.default_data` in a weak-key cache; later records built from that same object share this immutable template. The full profile-data shape and configured validator checks run during `Open()` before any acquisition write.
-- It composes the physical profile key as `config.key_prefix .. profile_id` exactly once and validates the final key against the existing Roblox DataStore key limit.
-- It resolves DataStore name/scope from config, copies and validates `config.options` (including its required `schema_version`), and applies only the supported per-profile overrides (`user_ids` and `metadata`).
-- `Open()` deep-copies the shared immutable template into each profile, so profile data remains independently mutable and no profile can mutate another profile's defaults. Treat a config table's `default_data` as immutable after its first constructor call; to adopt a new default at runtime, construct a new config table. An explicit `Open(default_data, recreate)` argument still takes precedence.
+- The new overload synchronously validates the config/override field sets, store identity, physical key, and normalized options. On first use of a config-table object, it deep-copies and recursively freezes `config.default_data` in a weak-key cache; later records built from that same object share this one immutable template. It does not retain a separate full default-data copy per Record. The full profile-data shape and configured validator checks run during `Open()` before any acquisition write.
+- It validates the combined byte length before concatenation (`#key_prefix <= 50` and `#profile_id <= 50 - #key_prefix`), then composes the physical profile key as `config.key_prefix .. profile_id` exactly once.
+- It resolves DataStore name/scope from config, copies and validates `config.options` (including its required `schema_version`) for each Record, and applies only the supported per-profile overrides (`user_ids` and `metadata`).
+- `Open()` deep-copies the shared immutable template into each profile, so profile data remains independently mutable and no profile can mutate another profile's defaults. The config table's default-data template is captured on its first constructor call and remains fixed for that table identity; an explicit `Open(default_data, recreate)` argument still takes precedence. The core normalizes a fresh options copy for each new Record, so callers must not mutate a custom config table while constructing records; use a new, preferably recursively frozen config table when intentionally changing settings.
 - It does not load data, yield, create a session, or write DataStore state.
 - Invalid config/key input throws before a Record is returned.
 - The existing four-argument overload remains available and preserves its current behavior. It is not silently reinterpreted as the new config overload.
