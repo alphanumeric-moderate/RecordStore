@@ -65,7 +65,7 @@ do
 	local raw = RecordStore.Mock.get_record_raw("RecordStore_RSConfigRegression", "global", "Player_42")
 	assert(type(raw) == "table", "config-created record was not stored under the prefixed key")
 	local envelope = raw :: { [string]: unknown }
-	assert(envelope.schema_version == 2, "top-level configuration schema version was not persisted")
+	assert(envelope.schema_version == 2, "Options schema_version was not persisted")
 	local raw_data = envelope.data
 	assert(type(raw_data) == "table", "config-created envelope omitted its data")
 	assert((raw_data :: { [string]: unknown }).coins == 10, "saved config default data changed")
