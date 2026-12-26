@@ -6,7 +6,7 @@
 - Reviewed tree: PR source snapshot `bffed934ec250fef23e08a5b85cb88ce56262923` (the documentation-only branch retains this source unchanged).
 - Scope: all 30 `.luau` files under `src/`.
 - Method: each source blob was inspected for literal `require(...)` expressions, including `script.Parent.Module` and `script.Parent:WaitForChild("Module")` forms. The scanner records file/line/argument, then resolves the direct parent-child module name against the source tree. Dependency injection and plain child Script references are recorded separately.
-- Result: 35 static require edges across 12 requiring source modules; 18 source files have no direct ModuleScript require edge.
+- Result: 36 static require edges across 12 requiring source modules; 18 source files have no direct ModuleScript require edge.
 
 This is the repository-local dependency graph. It does not include dependencies loaded through external game scripts, string-based dynamic asset loading, packages installed only in consuming games, or modules outside this repository.
 
@@ -143,7 +143,7 @@ RecordStoreServices
 | `src/PlayerDataInitializer/RecordStoreMaintenanceRunner.luau` | None |
 | `src/PlayerDataInitializer/RecordStoreOutboxConsumerAdapter.luau` | RecordStore, RecordStoreV2 |
 | `src/PlayerDataInitializer/RecordStoreOutboxMailboxAdapter.luau` | RecordStore |
-| `src/PlayerDataInitializer/RecordStoreServices.luau` | 20 optional/application modules listed above |
+| `src/PlayerDataInitializer/RecordStoreServices.luau` | 21 optional/application modules listed above |
 | `src/PlayerDataInitializer/RecordStoreV2.luau` | None |
 | `src/PlayerDataInitializer/RecordStoreV2Acceleration.luau` | None |
 | `src/PlayerDataInitializer/init.server.luau` | None (references child Script `PlayerData`) |
