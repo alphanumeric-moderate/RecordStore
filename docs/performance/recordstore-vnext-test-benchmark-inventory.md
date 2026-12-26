@@ -39,6 +39,9 @@ This is a source and CI inventory, not proof that every listed test is executed 
 | `tests/RecordStore_UnknownSaveRecoveryRegression.server.luau` | RecordStore UnknownSaveRecoveryRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
 | `tests/RecordStore_UpdateValidationRegression.server.luau` | RecordStore UpdateValidationRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
 
+| `tests/RecordStore_RSConfigRegression.server.luau` | Additive config-first constructor validation; default-data snapshot detachment; key-prefix composition; schema persistence; per-profile metadata/UserIds overrides; explicit Open default precedence; legacy constructor preservation. | Core retain | Keep as the constructor and RSConfig acceptance suite. |
+| `tests/RecordStore_V3SidecarPreservationRegression.server.luau` | Seeds a valid implementation-version-3 envelope with non-empty inbox, transaction and outbox sidecars; checks exact persisted identities/revisions/expiry/destination/state after Open, Update/Save and Close. | Core retain | Keep after inbox/transaction/outbox APIs are removed; it proves old sidecar data remains preserved by normal profile persistence. |
+
 ## Regression runner entry points
 
 The following 24 distinct `bench/*.luau` paths occur in the main runner's literal compile/run path list. The main runner separately makes 27 unique `RobloxShim.run_script` calls:
@@ -265,3 +268,8 @@ The separate document `docs/performance/recordstore-vnext-test-invariant-map.md`
 The separate document `docs/performance/recordstore-vnext-benchmark-contracts.md` maps all 24 Hyperfine commands and their global one-warmup/five-run/median configuration, the four standalone Bencher diagnostics, 33 CodSpeed simulation scenarios, and source-level workload sizes for the primary performance paths.
 
 Neither document completes a parser-backed closure inventory, nor does it prove any external game's use/non-use of the optional APIs.
+
+
+## Latest branch test-count delta
+
+The main source baseline had 22 checked-in regression scripts. The current branch adds `RecordStore_RSConfigRegression.server.luau` and `RecordStore_V3SidecarPreservationRegression.server.luau`, for 24 total. The main Lune runner syntax-compiles 62 unique paths and executes 29 `RobloxShim.run_script` calls. The two new tests are added to both `tests.project.json` and the Lune runner. Their CI result on the current head remains pending until the queued workflow completes.
