@@ -84,7 +84,7 @@ for _, player in Players:GetPlayers() do
 end
 ```
 
-This example uses the additive config-first `RecordStore.new(RSConfig, profile_id, overrides?)` constructor. The existing four-argument constructor remains supported. Player lifecycle wiring is application code; the RecordStore module handles its own server shutdown binding.
+This README bootstrap deliberately demonstrates the existing four-argument constructor for compatibility. The additive config-first overload is also supported: `RecordStore.new(RSConfig, tostring(player.UserId), { user_ids = { player.UserId } })`; its `Open()` call uses the detached `RSConfig.default_data` automatically. Player lifecycle wiring is application code; the RecordStore module handles its own server shutdown binding.
 
 **Recommended setup with Rojo:** from the repository root, run `rojo serve default.project.json`, open the place in Studio, connect using the Rojo Studio plugin, and sync. To produce a place/model file instead, run `rojo build default.project.json -o RecordStore.rbxlx`.
 
