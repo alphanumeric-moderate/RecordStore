@@ -5,8 +5,6 @@ return {
 	scope = "global",
 	key_prefix = "Player_",
 
-	schema_version = 1,
-
 	default_data = {
 		kills = 0,
 		equipped = "Default",
@@ -14,6 +12,7 @@ return {
 	},
 
 	options = {
+		schema_version = 1,
 		autosave_interval = 90,
 		max_dirty_age_seconds = 180,
 		lease_recovery_enabled = false,
