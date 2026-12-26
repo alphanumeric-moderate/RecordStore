@@ -247,7 +247,17 @@ On implementation head `2bf704332bcb6461429c0febafb658cdcde8c4f1`, the following
 | Luau Type Check | `51924890980` | Success |
 | Luau Regression Tests | `51924890990` | Success; all 32 workflow steps passed |
 
-The Type Check includes strict source analysis, full-source and two-module Rojo builds, and fixture evaluation. The Regression workflow includes the actual packaged RSConfig test and complete v3 sidecar-preservation test. RecordStore Update Latency, Bencher Continuous Benchmarks and CodSpeed CPU Simulation were still running at the last check; no result is claimed for them here. Skipped CodSpeed scenarios are not results. No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign.
+On implementation/test head `30d01de74cff0fd21faae75140fcbd1245eca2a5`:
+
+| Workflow | Run ID | Result | Evidence |
+|---|---:|---|---|
+| Luau Type Check | `51979752066` | Success | Full-source analysis, full-source and two-module Rojo builds, and strict/type fixtures passed. |
+| Luau Regression Tests | `51979752038` | Success | All 32 workflow steps passed. The log explicitly records the RSConfig constructor/freeze/key-bound regression and the recursive v3 sidecar-preservation regression as passed. |
+| RecordStore Update Latency | `51979752442` | Success | Paired mocked Update workload completed; this is not a Roblox DataStore latency result. |
+| CodSpeed CPU Simulation | `51979752025` | In progress at last poll | No final result claimed. |
+| Bencher Continuous Benchmarks | `51979752070` | Cancelled | Not a pass or a failure result. |
+
+The next PR head changes the Lune shim's RSConfig cache from `any` to a typed, runtime-validated shape and updates documentation. It requires a fresh typecheck/regression pass. Skipped CodSpeed scenarios are not results. No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign.
 
 ## Work still required for Task 1
 
