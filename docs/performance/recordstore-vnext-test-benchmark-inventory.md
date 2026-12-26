@@ -1,0 +1,258 @@
+# RecordStore vNext test and benchmark inventory
+
+## Snapshot
+
+- Source snapshot: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`.
+- PR design source snapshot: `bffed934ec250fef23e08a5b85cb88ce56262923`.
+- Latest documentation-only head at this inventory: `8dab848bb4357543629c3dc41d586fc0946ae0d3`.
+- Checked-in test scripts: 22 `tests/*.server.luau` files.
+- Benchmark and test-support scripts: 102 `bench/**/*.luau` files.
+- `bench/run_regression_tests.luau` references 24 distinct `bench/*.luau` runner/path strings.
+- Current `.github/workflows/luau-regression.yml` contains 30 named steps.
+
+This is a source and CI inventory, not proof that every listed test is executed by every workflow. Some checked-in test files are run directly; many Lune harnesses wrap or invoke Studio-style test scripts through RobloxShim. Test filenames are labels, not sufficient evidence of the exact assertions they contain.
+
+## Checked-in regression scripts
+
+| File | Name-derived subject | Evidence limitation |
+|---|---|---|
+| `tests/CodeNumFormattingRegression.server.luau` | CodeNumFormattingRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/CodeNumValueRegression.server.luau` | CodeNumValueRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/IntegerInfinityValueRegression.server.luau` | IntegerInfinityValueRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/PlayerDataSetRegression.server.luau` | PlayerDataSetRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/PurchaseAuthorityMigrationRunnerRegression.server.luau` | PurchaseAuthorityMigrationRunnerRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/PurchaseDataStoreAuthorityRegression.server.luau` | PurchaseDataStoreAuthorityRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/PurchaseReceiptProcessorRegression.server.luau` | PurchaseReceiptProcessorRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStoreMaintenanceRobloxAdapterRegression.server.luau` | RecordStoreMaintenanceRobloxAdapterRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStoreV2NonSaveServicesRegression.server.luau` | RecordStoreV2NonSaveServicesRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_EventQueueRegression.server.luau` | RecordStore EventQueueRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_LegacyPayloadRegression.server.luau` | RecordStore LegacyPayloadRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_NonFiniteNumbersRegression.server.luau` | RecordStore NonFiniteNumbersRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_NonSaveRoadmapRegression.server.luau` | RecordStore NonSaveRoadmapRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_OpenCorrupt_CompatibilityRegression.server.luau` | RecordStore OpenCorrupt CompatibilityRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_OutboxConsumerAdapterRegression.server.luau` | RecordStore OutboxConsumerAdapterRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_OutboxMailboxAdapterRegression.server.luau` | RecordStore OutboxMailboxAdapterRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_PatchRegression.server.luau` | RecordStore PatchRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_QuarantineFenceRegression.server.luau` | RecordStore QuarantineFenceRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_Reconcile_InPlaceRegression.server.luau` | RecordStore Reconcile InPlaceRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_TransactionMutationReconciliationRegression.server.luau` | RecordStore TransactionMutationReconciliationRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_UnknownSaveRecoveryRegression.server.luau` | RecordStore UnknownSaveRecoveryRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+| `tests/RecordStore_UpdateValidationRegression.server.luau` | RecordStore UpdateValidationRegression | Path-derived label only; inspect assertions before claiming exact invariant coverage. |
+
+## Regression runner entry points
+
+The following distinct benchmark/test scripts are referenced by `bench/run_regression_tests.luau` (including syntax compilation and execution through RobloxShim):
+
+- `bench/run_transient_messaging_regression.luau`
+- `bench/run_durable_streams_regression.luau`
+- `bench/run_scheduler_bugfix_regression.luau`
+- `bench/scheduler_backlog_scaling.bench.luau`
+- `bench/run_v2_services_regression.luau`
+- `bench/run_mailbox_v2_migration_regression.luau`
+- `bench/DeterministicCrashSimulator.luau`
+- `bench/run_erasure_regression.luau`
+- `bench/run_crash_simulator_regression.luau`
+- `bench/run_acceleration_regression.luau`
+- `bench/run_offline_maintenance_runner_regression.luau`
+- `bench/codenum_shim.luau`
+- `bench/run_codenum_regression_tests.luau`
+- `bench/run_codenumvalue_regression_tests.luau`
+- `bench/codenum.bench.luau`
+- `bench/codenumvalue.bench.luau`
+- `bench/reconcile_pipeline.bench.luau`
+- `bench/playerdata_set_harness.luau`
+- `bench/playerdata_set_paths.bench.luau`
+- `bench/playerdata_startup_common.luau`
+- `bench/playerdata_startup_eager.bench.luau`
+- `bench/playerdata_startup_lazy.bench.luau`
+- `bench/run_services_regression.luau`
+- `bench/run_outbox_adapter_unit_regression.luau`
+
+## GitHub Actions regression workflow steps
+
+The following named steps were read from `.github/workflows/luau-regression.yml`. The command is included when the workflow specifies it on the immediate step. These are the current CI proof surfaces to preserve or deliberately replace when deleting a feature.
+
+| CI step | Command |
+|---|---|
+| Install Lune | / |
+| Regression - CodeNum 0.6 range and precise arithmetic | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_codenum_regression_tests.luau |
+| Regression - CodeNumValue legacy migration and payload preservation | timeout --signal=TERM --kill-after=5s 60s lune run bench/codenumvalue_migration.bench.luau |
+| Regression - CodeNumValue persistence | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_codenumvalue_regression_tests.luau |
+| Regression - RecordStore core | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_regression_tests.luau |
+| Regression - PlayerData.Set | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_playerdata_set_regression_tests.luau |
+| Regression - PlayerData ResetOnJoin | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_playerdata_reset_on_join_regression.luau |
+| Regression - 64-edge raw-envelope mutation boundary | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_raw_envelope_depth_regression.luau |
+| Regression - DRR stale cursor first-live-lane fallback | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_drr_missing_cursor_regression.luau |
+| Regression - Advanced scheduler | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_advanced_scheduler_regression.luau |
+| Regression - scheduler admission safety | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_scheduler_security_regression.luau |
+| Regression - scheduler bug fixes | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_scheduler_bugfix_regression.luau |
+| Regression - scheduler critical vulnerabilities | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_scheduler_critical_vulnerability_regression.luau |
+| Regression - scheduler hot-path performance | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_scheduler_hot_path_regression.luau |
+| Regression - wake-up acceleration queues | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_acceleration_regression.luau |
+| Regression - bounded scheduler metric windows | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_scheduler_metrics_window_regression.luau |
+| Regression - V2 mailbox ordering and security | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_mailbox_v2_ordering_regression.luau |
+| Regression - V3-to-V2 migration protocol | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_mailbox_v2_migration_regression.luau |
+| Regression - independent maintenance runner | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_offline_maintenance_runner_regression.luau |
+| Regression - production DataStore adapter safety | timeout --signal=TERM --kill-after=5s 240s lune run bench/run_production_adapter_safety_regression.luau |
+| Regression - real DataStore maintenance adapter contract | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_maintenance_roblox_adapter_regression.luau |
+| Regression - multi-family maintenance adapter catalog | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_maintenance_datastore_adapter_regression.luau |
+| Regression - SHA-256 known-answer vectors | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_sha256_regression.luau |
+| Regression - purchase authority erasure | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_purchase_authority_erasure_regression.luau |
+| Regression - purchase inventory manifest | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_purchase_inventory_manifest_regression.luau |
+| Regression - lifetime purchase entitlements | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_purchase_entitlement_regression.luau |
+| Regression - lifetime entitlement erasure fences | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_entitlement_authority_erasure_regression.luau |
+| Regression - atomic maintenance tombstone | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_maintenance_atomic_tombstone_regression.luau |
+| Regression - maintenance manifest binding | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_maintenance_manifest_binding_regression.luau |
+| Regression - RTBF manifest binding | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_rtbf_manifest_binding_regression.luau |
+
+## Full benchmark and test-support file inventory
+
+All 102 Luau files under `bench/` on the reviewed source snapshot:
+
+- `bench/CodeNumAptIntComparison.server.luau`
+- `bench/DeterministicCrashSimulator.luau`
+- `bench/FakeDataStore.luau`
+- `bench/RobloxShim.luau`
+- `bench/acceleration_event_dedup.bench.luau`
+- `bench/acceleration_pending_queue.bench.luau`
+- `bench/acceleration_workload.luau`
+- `bench/advanced_scheduler.bench.luau`
+- `bench/advanced_scheduler_deadline.bench.luau`
+- `bench/advanced_scheduler_drr.bench.luau`
+- `bench/advanced_scheduler_fifo.bench.luau`
+- `bench/advanced_scheduler_weighted.bench.luau`
+- `bench/advanced_scheduler_workload.luau`
+- `bench/change_diff.bench.luau`
+- `bench/change_diff_baseline.bench.luau`
+- `bench/codenum.bench.luau`
+- `bench/codenum_multiprecision.bench.luau`
+- `bench/codenum_shim.luau`
+- `bench/codenumvalue.bench.luau`
+- `bench/codenumvalue_migration.bench.luau`
+- `bench/copy_traversal_baseline.bench.luau`
+- `bench/drr_lane_cardinality.bench.luau`
+- `bench/durable_stream_publish_batch.bench.luau`
+- `bench/durable_stream_publish_single.bench.luau`
+- `bench/durable_streams_index_break_even.bench.luau`
+- `bench/event_payload_reuse.bench.luau`
+- `bench/event_payload_reuse_baseline.bench.luau`
+- `bench/event_payloads.bench.luau`
+- `bench/event_payloads_baseline.bench.luau`
+- `bench/identity_set_baseline.bench.luau`
+- `bench/identity_set_diff_baseline.bench.luau`
+- `bench/identity_set_diff_optimized.bench.luau`
+- `bench/identity_set_optimized.bench.luau`
+- `bench/large_profile.bench.luau`
+- `bench/lease_renewal_advice.bench.luau`
+- `bench/lease_renewal_stats.bench.luau`
+- `bench/lease_renewal_timing_workload.luau`
+- `bench/legacy_migration.bench.luau`
+- `bench/patch_update_pipeline.bench.luau`
+- `bench/playerdata_set_harness.luau`
+- `bench/playerdata_set_paths.bench.luau`
+- `bench/playerdata_startup_common.luau`
+- `bench/playerdata_startup_eager.bench.luau`
+- `bench/playerdata_startup_lazy.bench.luau`
+- `bench/production_adapter.bench.luau`
+- `bench/read_history.bench.luau`
+- `bench/reconcile.bench.luau`
+- `bench/reconcile_baseline.bench.luau`
+- `bench/reconcile_pipeline.bench.luau`
+- `bench/run_acceleration_regression.luau`
+- `bench/run_advanced_scheduler_regression.luau`
+- `bench/run_codenum_regression_tests.luau`
+- `bench/run_codenumvalue_regression_tests.luau`
+- `bench/run_compatibility_regression_tests.luau`
+- `bench/run_crash_simulator_regression.luau`
+- `bench/run_drr_missing_cursor_regression.luau`
+- `bench/run_durable_streams_regression.luau`
+- `bench/run_entitlement_authority_erasure_regression.luau`
+- `bench/run_erasure_regression.luau`
+- `bench/run_mailbox_v2_migration_regression.luau`
+- `bench/run_mailbox_v2_ordering_regression.luau`
+- `bench/run_maintenance_atomic_tombstone_regression.luau`
+- `bench/run_maintenance_datastore_adapter_regression.luau`
+- `bench/run_maintenance_manifest_binding_regression.luau`
+- `bench/run_maintenance_roblox_adapter_regression.luau`
+- `bench/run_offline_maintenance_runner_regression.luau`
+- `bench/run_outbox_adapter_unit_regression.luau`
+- `bench/run_playerdata_reset_on_join_regression.luau`
+- `bench/run_playerdata_set_regression_tests.luau`
+- `bench/run_production_adapter_safety_regression.luau`
+- `bench/run_purchase_authority_erasure_regression.luau`
+- `bench/run_purchase_entitlement_regression.luau`
+- `bench/run_purchase_inventory_manifest_regression.luau`
+- `bench/run_raw_envelope_depth_regression.luau`
+- `bench/run_reconcile_regression_tests.luau`
+- `bench/run_regression_tests.luau`
+- `bench/run_rtbf_manifest_binding_regression.luau`
+- `bench/run_scheduler_bugfix_regression.luau`
+- `bench/run_scheduler_critical_vulnerability_regression.luau`
+- `bench/run_scheduler_hot_path_regression.luau`
+- `bench/run_scheduler_metrics_window_regression.luau`
+- `bench/run_scheduler_security_regression.luau`
+- `bench/run_services_regression.luau`
+- `bench/run_sha256_regression.luau`
+- `bench/run_transient_messaging_regression.luau`
+- `bench/run_v2_services_regression.luau`
+- `bench/scheduler_backlog_scaling.bench.luau`
+- `bench/scheduler_completion_scaling.bench.luau`
+- `bench/scheduler_disabled_overhead.bench.luau`
+- `bench/scheduler_enabled_overhead.bench.luau`
+- `bench/scheduler_first_selection_scaling_codspeed.bench.luau`
+- `bench/scheduler_metrics_observe.bench.luau`
+- `bench/scheduler_metrics_wait.bench.luau`
+- `bench/scheduler_rollout_overhead_workload.luau`
+- `bench/session_lifecycle.bench.luau`
+- `bench/update_sync.bench.luau`
+- `bench/update_sync_baseline.bench.luau`
+- `bench/update_validation_pipeline.bench.luau`
+- `bench/v2_read_coalescer.bench.luau`
+- `bench/v2_service_structures_workload.luau`
+- `bench/v2_trace_ring.bench.luau`
+- `bench/validation_identity_baseline.bench.luau`
+
+## Scenario families and redesign relevance
+
+This table groups workloads by the names and current repository layout. Each family still requires an execution-level review before being used as an acceptance benchmark.
+
+| Family | Current benchmark surfaces | Redesign implication |
+|---|---|---|
+| Core profile open, save, lease and lifecycle | Files beginning with `lease`, `session`, `update`, `reconcile`, and `production` | Preserve unknown write, stale owner, open-corrupt, save/close and DataStore adapter correctness. |
+| Scheduler/governor | `advanced`, `scheduler`, `drr`, `event` and scheduler runner files | Redesign fairness, bounded queueing, stale completion, budget admission and protected critical work. |
+| Copy/validation/serialization/patch | `copy`, `validation`, `patch`, `identity`, `large`, `nonfinite` and reconciliation files | Compare semantic equivalence, allocations, bounds and end-to-end save/update behavior. |
+| Mailbox/queue/inbox/outbox | `mailbox`, `queue`, `outbox`, `acceleration` and V2 migration files | Feature-removal tests should assert the removed API and writers are absent while old profile envelope compatibility remains. |
+| Durable Streams and transient wakeups | `durable`, `transient`, `stream` files | Keep durable stream formats provisionally; replace existing stream wake-ups with the new transport. |
+| App adapters | `playerdata`, `codenum`, `codenumvalue`, `purchase`, `maintenance`, `erasure` | Keep outside core where appropriate and preserve app-level regression coverage only for supported integrations. |
+| Crash/failure injection | `crash`, `fake datastore`, `RobloxShim`, `unknown save`, `commit then fail` fixtures | Required for unknown-write, shutdown, retry, fencing and callback isolation tests. |
+
+## CI baseline and latest-head status
+
+On the unchanged source snapshot, these runs completed successfully:
+
+| Workflow | Run ID | Result |
+|---|---:|---|
+| Luau Regression Tests | `51872925875` | Success |
+| Luau Type Check | `51872925985` | Success |
+| RecordStore Update Latency | `51872925878` | Workflow success; the CodSpeed WallTime values were flagged unreliable outside Macro Runner |
+| Bencher Continuous Benchmarks | `51872925907` | Success; offline scheduler/stream diagnostics |
+
+On the latest documentation-only head `8dab848bb4357543629c3dc41d586fc0946ae0d3`, the latest observed status was:
+
+| Workflow | Run ID | Observed status |
+|---|---:|---|
+| Luau Type Check | `51876080982` | Success |
+| Luau Regression Tests | `51876081001` | In progress |
+| RecordStore Update Latency | `51876081023` | In progress |
+| Bencher Continuous Benchmarks | `51876080975` | In progress |
+| CodSpeed CPU Simulation | `51876080978` | In progress |
+
+Do not treat in-progress runs as passed. Skipped CodSpeed scenarios are not results. No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign.
+
+## Work still required for Task 1
+
+- Inspect each test's actual assertions and associate it with a named invariant, input boundary, expected outcome and failure mode.
+- Inspect each benchmark's harness, input distribution, warmup, repetitions, metric and result parser; determine whether it measures a representative end-to-end path.
+- Map every workflow step to its owning test runner and record any duplicated, unexecuted or obsolete paths.
+- For every deleted feature, replace feature-specific tests with explicit absence/dependency assertions while retaining all tests that protect shared persistence invariants.
+- Re-run all relevant suites on the implementation branch and keep the final test map synchronized with the final source tree.
