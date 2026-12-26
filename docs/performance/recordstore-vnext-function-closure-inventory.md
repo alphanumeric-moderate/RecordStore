@@ -13,7 +13,7 @@
 | Measure | Count |
 |---|---:|
 | Source Luau files | 30 |
-| Source lines | 47,704 |
+| Source lines | 47,674 |
 | Executable `function` keywords | 2,008 |
 | Named function declarations | 1,376 |
 | Anonymous / function-valued expressions | 632 |
@@ -77,23 +77,23 @@ The final column lists the starting source lines of every function expression th
 
 ## Current redesign-branch addition
 
-The branch adds `src/PlayerDataInitializer/RSConfig.luau` (31 lines). It begins with `--!strict`, contains a declarative return table, and has zero `function` keywords or function-valued expressions. Current branch source count is therefore 31 Luau files (30-file base snapshot + RSConfig); the aggregate above remains tied to the base snapshot so comparisons against main are reproducible.
+The branch adds `src/PlayerDataInitializer/RSConfig.luau` (29 newline-terminated source lines). It begins with `--!strict`, contains a declarative return table, and has zero `function` keywords or function-valued expressions. Current branch source count is therefore 31 Luau files (30-file base snapshot + RSConfig); the aggregate above remains tied to the base snapshot so comparisons against main are reproducible.
 
 
 ## Current redesign-branch lexical delta
 
-The current branch has an additional private `prepare_config_arguments` named function in `RecordStore.luau`. It adds one named function expression/declaration relative to the 30-file baseline scan above. The two constructor closures were replaced in place, so they do not add extra anonymous function expressions.
+The current branch adds two named declarations in `RecordStore.luau`: `prepare_config_arguments` and `freeze_config_default_data`. The config-first constructor closures were replaced in place, so they do not add extra anonymous function expressions.
 
 | Current branch measure | Count |
 |---|---:|
 | Source Luau files | 31 |
-| Source line count | 47,899 |
-| Main `RecordStore.luau` lines | 26,602 |
-| Main `RecordStore.luau` executable function keywords | 999 |
-| Main `RecordStore.luau` named declarations | 659 |
-| Main `RecordStore.luau` function-valued expressions | 340 |
-| All-source executable function keywords | 2,009 |
-| All-source named declarations | 1,377 |
+| Source line count | 47,886 |
+| Current `RecordStore.luau` newline-terminated lines | 26,620 |
+| Current `RecordStore.luau` executable function keywords | 1,000 |
+| Current `RecordStore.luau` named declarations | 660 |
+| Current `RecordStore.luau` function-valued expressions | 340 |
+| All-source executable function keywords | 2,010 |
+| All-source named declarations | 1,378 |
 | All-source function-valued expressions | 632 |
 
-The branch totals are the main-baseline 30-file totals plus the one new private config argument-preparation function and the 31-line, zero-function `RSConfig.luau` module. They remain lexical counts, not AST or runtime-allocation counts.
+The branch totals are the main-baseline 30-file totals plus 183 newline-terminated lines and two named declarations in `RecordStore.luau`, plus the 29-line, zero-function `RSConfig.luau` module. They remain lexical counts, not AST or runtime-allocation counts.
