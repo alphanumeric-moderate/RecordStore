@@ -1,7 +1,7 @@
 # Implementation plan: RecordStore two-module core redesign
 
 - Date: 2026-12-25
-- Status: Task 1 in progress; runtime implementation has not started. Task 1 remains open pending the gaps listed below.
+- Status: Task 1 source inventories substantially complete; API proposal corrected for compatibility; package wiring is partially implemented. The RecordStore persistence engine, scheduler and transport implementation has not started. Task 1 remains open for parser-backed/body-level and external-deployment evidence.
 - Specification: `docs/superpowers/specs/2026-12-25-recordstore-two-module-redesign.md`
 - Base: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
 - Active separate audit: PR #85. Do not modify its branch or silently stack this redesign on it.
@@ -40,11 +40,12 @@
 - Create: `docs/performance/recordstore-vnext-public-api.md`
 - Inspect: all current `src/PlayerDataInitializer/*.luau`, `src/CodeNum/*`, tests, CI workflows, Rojo projects, README, and design docs.
 
-- [ ] Capture the exact main commit, tree, module graph, public exports, exported types, direct requires, external callers, and every installed ModuleScript.
-- [ ] Enumerate every public and private function in the current RecordStore, PlayerDataCore, scheduler/governor, V2, acceleration, adapters, codecs, and lifecycle modules.
-- [ ] Classify every function as rewrite, simplify, retain with evidence, compatibility wrapper, or delete. Record call sites, side effects, yielding, failure behavior, bounds, and tests.
-- [ ] Inventory DataStore names/scopes/key prefixes, envelope versions, sidecars, metadata, legacy formats, migrations, quarantine/erasure markers, and old-binary compatibility.
-- [ ] Inventory all tests and benchmark scenarios and map them to the behavior they prove.
+- [x] Capture the exact main commit/tree, repository-local ModuleScript map, public export names/types, direct literal requires, and default/current Rojo install trees. External consumers are separately marked unknown.
+- [x] Enumerate named function declarations/function assignments and all lexical function expressions across the 30-file main baseline; the current branch's new RSConfig module is inventoried separately.
+- [ ] Complete parser-backed scope/capture/call-edge analysis and classify every function body with side effects, yielding, failure behavior, bounds, callers and tests.
+- [x] Inventory profile envelope versions, sidecars, metadata names, legacy queue/mailbox key families, RecordStoreV2 store families, Durable Streams schemas, CodeNumValue formats, purchase/entitlement formats, and supported legacy readers from repository source.
+- [ ] Obtain consuming-game DataStore names/scopes/key builders and confirm external API callers; these cannot be established from this repository alone.
+- [x] Inventory all 22 checked-in regression scripts, main runner/workflow entry points, primary benchmark scenarios and measurement contracts. Per-minor-support-script assertion coverage remains open.
 
 **Acceptance:** no public function, persisted format, runtime module, direct module dependency, or current behavior is left unclassified.
 
@@ -60,12 +61,12 @@
 - Create: `docs/performance/recordstore-vnext-public-api.md`
 - Inspect: README examples and all current public RecordStore callers.
 
-**Progress:** a proposed public API contract is drafted in `docs/performance/recordstore-vnext-public-api.md`. It defines the two-ModuleScript install tree, a plain declarative RSConfig, a beginner open/update/save/close flow, profile-targeted fixed-shard messaging methods, and explicit remove/retain decisions. It is deliberately a breaking proposal. No API has been accepted or implemented yet.
+**Progress:** `docs/performance/recordstore-vnext-public-api.md` now defines an additive config-first constructor while retaining the current four-argument constructor, `Record.Data`, `Open(default_data, recreate?)`, `MessageAsync`, the separate durable queue, Patch/Reconcile, UserIds/metadata, observers and scheduler compatibility entry points. The explicitly removed APIs are Mailbox V2, inbox, generic business transactions, outbox and their migration/delivery/wakeup adapters. No new API overload or transport implementation has been added to RecordStore yet.
 
 - [ ] Specify exact constructors and lifecycle method signatures, return tuples/status unions, ownership/copy rules, yielding behavior, and error contracts.
 - [ ] Specify a minimal newcomer flow using only RecordStore and RSConfig.
 - [ ] Define the migration boundary for PlayerDataCore, PlayerData, ValueBase wrappers, and optional CodeNum representations.
-- [ ] Classify every existing exported API as keep, replace, or remove; map each breaking change to an explicit migration note.
+- [x] Classify existing export names into keep/compatibility versus explicit Mailbox/inbox/transaction/outbox removals in the public API proposal; complete signature-level fixtures and migration samples before implementation.
 - [ ] Keep internal queues, owners, tokens, scheduler state, caches, and mutable profile internals private.
 
 **Acceptance:** a consumer can implement open/update/save/close using only the final documented API; no public method has implicit or ambiguous return/error semantics.
@@ -78,15 +79,17 @@
 ## Task 3 — implement RSConfig and two-module project mapping
 
 **Files:**
-- Create: `src/RecordStore/RSConfig.luau`
-- Create or move: `src/RecordStore/RecordStore.luau` (initial strict shell/API boundary only)
+- Create: `src/PlayerDataInitializer/RSConfig.luau`
+- Keep: `src/PlayerDataInitializer/RecordStore.luau` as the existing core ModuleScript; its package path is established by Rojo mapping.
 - Update: Rojo project mappings and install documentation.
 
 - [ ] Define a small declarative config table with sensible defaults and comments only where a field is not self-explanatory.
 - [ ] Keep service acquisition, validation, normalization, mutable state, and all runtime behavior in RecordStore.
 - [ ] Validate unknown fields, types, bounds, finite numbers, enum values, and cross-field constraints in one shared boundary.
 - [ ] Normalize into a private immutable configuration snapshot before starting work.
-- [ ] Map exactly two RecordStore ModuleScripts in the installed hierarchy; leave tests/benchmarks outside the runtime install.
+- [x] Map exactly two RecordStore ModuleScripts in the default/example installed hierarchy; leave tests/benchmarks and app adapters outside the runtime install.
+
+**Progress:** `RSConfig.luau`, default/example Rojo mappings, README install guidance, the separate full-source typecheck project, and a generated-RBXLX two-module verifier are in place. The typecheck workflow passed on head `cf98b61a1f021aad77da52371ddbd841662be824`, including the two-module build check. Actual config validation/normalization inside RecordStore and a config-first constructor overload remain unimplemented.
 
 **Acceptance:** a fresh Rojo build contains exactly two public RecordStore ModuleScripts and no required hidden module dependency.
 
@@ -309,57 +312,24 @@
 
 ## Progress log
 
-### 2026-12-26 - Task 1 inventory pass
+### 2026-12-26 - repository baseline and inventory
 
-Added:
+Added the repository-local audit documents:
 
-- `docs/performance/recordstore-vnext-function-inventory.md`
-  - Enumerates all 30 current source Luau files and 1,527 named function declarations.
-  - Gives a preliminary disposition for each named declaration.
-  - Adds the current RecordStore public surface, exported type categories, current installed-module count, and sampled dependency edges.
-- `docs/performance/recordstore-vnext-persisted-format-inventory.md`
-  - Maps current profile envelope versions 1, 2 and 3, legacy envelope shapes, metadata names, queue and mailbox key families, RecordStoreV2 store families, Durable Streams keys, CodeNumValue formats, purchase and entitlement schemas, and existing CI baseline evidence.
-- `docs/performance/recordstore-vnext-test-benchmark-inventory.md`
-  - Lists all 22 checked-in regression files, 24 unique runner references in the main Lune regression runner, 30 named Luau Regression workflow steps, and all 102 benchmark/support Luau files; explicitly distinguishes name-derived labels from verified assertions.
-- `docs/performance/recordstore-vnext-public-api-inventory.md`
-  - Enumerates all 48 exported types, the 58-member `Record` type, 33 `Options` fields, 37 `Mock` members, module exports, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging surfaces; dispositions remain provisional pending external caller review.
-- `docs/performance/recordstore-vnext-dependency-graph.md`
-  - Maps all 36 static `require` edges across the 30 source files, including the lazy CodeNumValue import, the 21-import `RecordStoreServices` hub, and the initializer child-Script reference; excludes game-level external dependencies.
-- `docs/performance/recordstore-vnext-test-invariant-map.md`
-  - Inspects each of the 22 checked-in test files at assertion level; separates core persistence guarantees from mailbox/inbox/outbox/business transaction APIs and app-owned CodeNum, PlayerData, purchase and maintenance services; defines required replacement suites.
-- `docs/performance/recordstore-vnext-benchmark-contracts.md`
-  - Records the four standalone Bencher diagnostics, all 24 Hyperfine commands and their one-warmup/five-run/median measurement settings, 33 CodSpeed simulation scenarios, and primary workload input sizes.
+- `docs/performance/recordstore-vnext-function-inventory.md`: 1,527 line-anchored named-declaration/function-assignment candidates with preliminary dispositions. This count is not a count of AST functions.
+- `docs/performance/recordstore-vnext-function-closure-inventory.md`: token-aware lexical scan of the original 30-file `main` baseline, 47,704 lines, 2,008 executable `function` expressions, 1,376 named declarations and 632 function-valued expressions. It is explicitly not an AST.
+- `docs/performance/recordstore-vnext-persisted-format-inventory.md`: profile envelope versions 1/2/3 and sidecars; legacy queue and Mailbox key families; RecordStoreV2 durable row shapes; Durable Streams manifest/head/segment/group/cursor schemas and bounds; CodeNumValue and purchase/entitlement formats. Deployment-owned adapter stores remain application evidence.
+- `docs/performance/recordstore-vnext-public-api-inventory.md`: 48 exported type names, all 58 `Record` members, 33 `Options` fields, 37 `Mock` fields and nested service surfaces.
+- `docs/performance/recordstore-vnext-dependency-graph.md`: 36 static `require` edges across 12 source files, including PlayerDataCore's lazy CodeNumValue edge and RecordStoreServices' 21 imports.
+- `docs/performance/recordstore-vnext-test-benchmark-inventory.md` and `docs/performance/recordstore-vnext-test-invariant-map.md`: 22 checked-in tests, main Lune runner counts (60 syntax-checked paths, 27 runtime calls), 30 regression workflow steps and assertion-level core/optional-feature dispositions.
+- `docs/performance/recordstore-vnext-benchmark-contracts.md`: four standalone diagnostics, 24 Hyperfine commands, 33 CodSpeed simulation entries and the measured workload inputs.
+- `docs/performance/recordstore-vnext-public-api.md`: compatibility-first API proposal.
 
-Snapshot facts verified against the exact branch tree:
+The base inventory describes the original 30-file main source snapshot. The current branch adds `RSConfig.luau` as a 31st source file (31 lines and zero function expressions). The default and example Rojo projects install exactly two ModuleScripts: RecordStore and RSConfig.
 
-- Current source contains 30 Luau files: 29 ModuleScripts and one server Script.
-- The current default Rojo layout maps the `PlayerDataInitializer` folder and `CodeNum`, and does not yet contain the desired `RSConfig.luau`.
-- The function inventory contains 1,527 named declaration rows.
-- The test inventory maps 22 `tests/*.server.luau` scripts, 60 syntax-compiled source/harness paths, 27 unique main-runner runtime invocations, 30 named regression workflow steps, and 102 `bench/*.luau` support/benchmark scripts.
-- The public API inventory lists all 48 exported type names, 58 Record members, 33 Options fields, 37 Mock members, and nested optional service method surfaces.
-- The repository-local dependency inventory records 36 static `require` edges across 12 files, plus the `init.server.luau` child-Script link.
+**Task 1 remains open** for the parser-backed AST/capture inventory, per-function body-level side-effect/yield/error/caller/test evidence, full minor-benchmark review, and consuming-game call-site/configuration evidence. No local Luau AST executable is installed in this working environment; the CI analyzer proves syntax/type acceptance but does not export an AST. The connected repositories show no clear consumer project, which is not proof that no deployed or unlinked game uses the APIs.
 
-Task 1 is **not complete**. Remaining gaps:
-
-- Complete AST/parser-backed function and anonymous-closure inventory.
-- Complete the public API matrix with every type signature, runtime return/error union, callback replay/yield contract and copy/ownership guarantee; names and member counts are now inventoried.
-- Repository-local literal direct/lazy `require` graph is mapped; external modules, conditional asset loading and the full consuming-game require graph remain unverified.
-- Search consuming application repositories for external callers; those call sites are not visible in this repository.
-- The checked-in test files have an assertion-level retain/split/externalize/replace map; runner-level mappings and primary benchmark input contracts are documented. Remaining: inspect every minor benchmark/support script and map every assertion/runner branch to a precise invariant and failure mode.
-- Complete the remaining persisted-format details for Durable Streams manifest, configured maintenance stores and caller-owned external service stores.
-- Replace the broad provisional per-function dispositions with final evidence for side effects, yielding, error behavior, limits, callers and tests.
-
-Baseline evidence recorded:
-
-- Luau Regression Tests run `51872925875`: success.
-- Luau Type Check run `51872925985`: success.
-- RecordStore Update Latency run `51872925878`: workflow success; its CodSpeed WallTime values are explicitly not accepted as reliable measurements because the run did not use a Macro Runner.
-- Bencher Continuous Benchmarks run `51872925907`: success on offline diagnostics.
-- Latest previously checked documentation head `6fc793d3abb8acd26936f36576fd1efbbd51cbfc`: Type Check was in progress, Regression Tests were queued, RecordStore Update Latency and CodSpeed CPU Simulation were in progress, and Bencher was pending. Historical source-snapshot CI passes above remain the only completed regression/typecheck evidence recorded here.
-- No Studio multi-server, live DataStoreService, live MessagingService, Script Profiler/MicroProfiler, or shutdown acceptance has been run for this redesign.
-
-No runtime source file has been changed. Task 2 and all implementation tasks remain gated on Task 1 review and the outstanding data/API compatibility checks above.
-
+Historical base-source CI passed regression and typecheck. On the later redesigned head `cf98b61a1f021aad77da52371ddbd841662be824`, the typecheck workflow passed using the separate full-source DataModel map and the exact two-module Rojo verifier. No Studio multi-server, live DataStoreService/MessagingService, Script Profiler/MicroProfiler or shutdown acceptance has been run.
 
 ### Additional Task 1 progress - public API inventory
 
@@ -387,19 +357,17 @@ Runner counts are now explicit and distinct: 60 unique paths syntax-compiled by 
 The checked-in test-to-invariant map is source-based and assertion-oriented, but still preliminary where one test exercises both core and optional APIs. External game code is not available to prove which optional APIs are currently used. The benchmark contracts are source-level Lune/Mock contracts only; no Roblox engine profiler evidence has been produced.
 
 
-### Task 2 proposal draft - 2026-12-26
+### Task 2 proposal - compatibility-first API (2026-12-26)
 
-Added `docs/performance/recordstore-vnext-public-api.md` as a concrete API proposal. It narrows normal profile usage to:
+The API proposal is additive for ordinary profile construction:
 
-- `RecordStore.new(RSConfig, profile_id)`
-- `record:Open(default_data?)`
-- `record:Get()` and `record:Update(callback)`
-- `record:Save()`, `record:Close()`, and `record:Delete()`
+- New: `RecordStore.new(RSConfig, profile_id, overrides?)`
+- Retained: `RecordStore.new(store_name, scope, key, options)`
+- Retained: `record:Open(default_data, recreate?)`, `record.Data`, Get/Update/Patch/Reconcile, Save/Close/Delete, UserIds/metadata, SubscribeChanges, MessageAsync, and existing lifecycle/diagnostic compatibility surfaces.
+- Removed by explicit redesign scope: Mailbox V2, transactional inbox, generic business transactions/receipts, transactional outbox/delivery, Mailbox migration/import APIs, and old TransientMessaging wake-up adapters.
+- Retained separately: the legacy `RecordStoreQueue` durable queue API and formats. It is not the Mailbox V2 API; old migration/freeze marker reads remain fail-closed.
 
-The draft removes direct mutable `Record.Data` access in favor of defensive copies, removes user-facing generic transaction/inbox/outbox/Mailbox APIs, and replaces public legacy `MessageAsync`/TransientMessaging paths with profile-targeted `PublishMessageAsync` and `SubscribeMessages` methods backed by the single fixed-shard transport. Durable Streams remains provisional, with its old wake-up client removed.
-
-The proposal is not yet accepted. External consumers are unknown, several optional APIs (Patch, Reconcile, UserIds/metadata, observers, Durable Streams) still have gated keep/remove decisions, and config defaults/limits need exact source and Roblox budget validation. No runtime source has changed.
-
+The config-first constructor, config normalization, and fixed-shard transport are documented but not implemented in RecordStore yet. This proposal does not remove mutable `Record.Data` or silently change the existing constructor/lifecycle signatures.
 
 ## Progress log - two-module package slice
 
@@ -424,4 +392,4 @@ Added `bench/verify_two_module_install.py` and a step in `.github/workflows/luau
 
 The first verifier version incorrectly read instance names from Item attributes. It was corrected to read the XML `Properties/Name` value. The earlier failing run is not counted as a valid red test because the verifier had that parsing defect. The corrected verifier must be confirmed on the next completed CI run before this slice is marked verified.
 
-**Current status:** package/source changes have been made; the fresh typecheck/build and regression workflows for the latest head have not yet been observed to completion. The constructor API, removal of Mailbox/transactions/outbox, and scheduler changes remain later tasks. No runtime persistence logic has been modified in this slice.
+**Current status:** package source changes are present; the typecheck workflow passed at head `cf98b61a1f021aad77da52371ddbd841662be824`, including full-source analysis and the exact two-module Rojo build assertion. The most recent subsequent documentation-only head must be checked for current regression/benchmark status. The config-first constructor is proposed but not implemented. No persistence, session, scheduler or messaging runtime logic has been modified.
