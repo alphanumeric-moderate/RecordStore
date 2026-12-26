@@ -1,17 +1,17 @@
 --!strict
 
-return {
+return table.freeze({
 	store_name = "PlayerData_Test1",
 	scope = "global",
 	key_prefix = "Player_",
 
-	default_data = {
+	default_data = table.freeze({
 		kills = 0,
 		equipped = "Default",
 		admin = false,
-	},
+	}),
 
-	options = {
+	options = table.freeze({
 		schema_version = 1,
 		autosave_interval = 90,
 		max_dirty_age_seconds = 180,
@@ -25,5 +25,5 @@ return {
 		shutdown_deadline = 25,
 		shutdown_attempts = 2,
 		budget_wait = 2,
-	},
-}
+	}),
+})
