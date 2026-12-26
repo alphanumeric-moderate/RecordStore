@@ -156,8 +156,8 @@ Durable event streams are exposed by the main `RecordStore` ModuleScript. They a
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
 local ServerScriptService = game:GetService("ServerScriptService")
-local initializer = ServerScriptService:WaitForChild("PlayerDataInitializer")
-local RecordStore = require(initializer:WaitForChild("RecordStore"))
+local package = ServerScriptService:WaitForChild("RecordStore")
+local RecordStore = require(package:WaitForChild("RecordStore"))
 local DurableStreams = RecordStore.DurableStreams
 
 local store = DataStoreService:GetDataStore("ApplicationEventStreams", "global")
@@ -470,7 +470,9 @@ This project intentionally omits `ServerScriptService.CodeNumValue` while keepin
 
 Regression scripts use `RecordStore.Mock`; they do not read or write live DataStore records.
 
-## Advanced server-local scheduler
+## Legacy advanced server-local scheduler
+
+This section documents the current embedded scheduler API. The vNext redesign proposes removing its public policy/rollout controls and keeping scheduling private to RecordStore. The current source implementation has not been changed yet.
 
 RecordStore includes an advanced **opt-in** server-local scheduler. It is disabled by
 default so an existing experience can explicitly review policy and enable the new
@@ -858,7 +860,7 @@ These operations can read and update the source outbox while the source `Record`
 
 ### Unified service entry point
 
-The optional service modules are exposed through `RecordStoreServices.new(record_store, options?)`. Keep the core and registry as separate ModuleScripts: this avoids require cycles because several adapters depend on core RecordStore types. Constructing the bundle explicitly loads the optional modules and creates a V2 facade bound to the supplied core and its embedded Mailbox V2.
+The legacy optional service modules are exposed through `RecordStoreServices.new(record_store, options?)`. They are not included in the default two-ModuleScript package and are not supported by the default project mapping. This section documents their current source API for compatibility review only; the redesign plans to externalize or remove these services. Constructing the bundle explicitly loads the optional modules and creates a V2 facade bound to the supplied core and its embedded Mailbox V2.
 
 ```lua
 local initializer = game:GetService("ServerScriptService"):WaitForChild("PlayerDataInitializer")
