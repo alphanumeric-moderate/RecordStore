@@ -14692,12 +14692,7 @@ local function reconcile(self: Record, template: JsonValue): (ResultCode, string
 		if not valid then
 			return "validation", validation_message
 		end
-		local public_source = copy_value(copied)
-		if public_source == nil then
-			return "validation", "record data could not be isolated"
-		end
 		state.data = copied
-		state.public_data_source = public_source
 		self.Data = copied
 		local skip_sync_external_mutation_check = state.options.on_event == nil and next(state.change_observers) == nil
 		observe(state, "reconcile", "success", nil)

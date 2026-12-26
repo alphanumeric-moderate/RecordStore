@@ -36,10 +36,18 @@ do
 	local badges = data["Badges"] :: { [string]: RecordStore.JsonValue }
 	assert(badges["First"] == true, "Reconcile did not add a missing subtree")
 
+	local stale_data_reference = record.Data :: { [string]: RecordStore.JsonValue }
 	local incompatible_result, incompatible_message = record:Reconcile({ Inventory = { Label = "ignored" } })
 	assert(incompatible_result == "success", incompatible_message)
+	local stale_inventory = stale_data_reference["Inventory"] :: { RecordStore.JsonValue }
+	local stale_item = stale_inventory[1] :: { [string]: RecordStore.JsonValue }
+	stale_item["Count"] = -999
+	local repeated_incompatible_result, repeated_incompatible_message = record:Reconcile({ Inventory = { Label = "still ignored" } })
+	assert(repeated_incompatible_result == "success", repeated_incompatible_message)
 	local after_incompatible = record:Get() :: { [string]: RecordStore.JsonValue }
 	local unchanged_inventory = after_incompatible["Inventory"] :: { RecordStore.JsonValue }
+	local unchanged_item = unchanged_inventory[1] :: { [string]: RecordStore.JsonValue }
+	assert(unchanged_item["Count"] == 2, "no-op Reconcile retained an alias to an earlier public Data table")
 	assert(unchanged_inventory[1] ~= nil and (unchanged_inventory :: { [string]: RecordStore.JsonValue })["Label"] == nil, "incompatible template shape changed an array")
 
 	local invalid_result = record:Reconcile({ Inventory = { [3] = { Count = 999 } } })
