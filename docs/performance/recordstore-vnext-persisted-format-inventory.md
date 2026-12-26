@@ -29,27 +29,25 @@ The new two-module package should own current profile persistence and the new ad
 
 ### Identity and key layout
 
-The RecordStore core receives the DataStore identity from the caller. The durable profile key is the caller's profile key. The core does not apply a fixed player prefix to every profile.
+RecordStore currently supports two constructor paths. They use the same persisted envelope and ownership protocol, but their profile-key inputs differ:
 
-The identity tuple used throughout the code is:
+| Constructor | DataStore name and scope | Input key | Physical profile key |
+|---|---|---|---|
+| Legacy `RecordStore.new(name, scope, key, options)` | Caller-supplied | Complete key argument | Exactly the supplied `key`; no prefix is added |
+| Additive `RecordStore.new(config, profile_id, overrides?)` | `config.store_name` and `config.scope` | Logical profile identifier | `config.key_prefix .. profile_id` |
 
-| Field | Current contract |
-|---|---|
-| DataStore name | Caller supplied, 1 to 50 bytes |
-| Scope | Caller supplied, up to 50 bytes; empty scope is allowed |
-| Profile key | Caller supplied, 1 to 50 bytes |
-| Physical profile key | The supplied profile key, not an internally generated mailbox key |
+Both paths validate the final physical profile key as 1–50 bytes before any DataStore operation. The config-first path must check `#key_prefix <= 50` and `#profile_id <= 50 - #key_prefix` before concatenating; it must not allocate an arbitrarily large temporary key and only then reject it. Empty scopes are allowed; store name must be 1–50 bytes and scope at most 50 bytes.
 
-The current PlayerDataCore example configuration uses:
+The checked-in `RSConfig.luau` uses:
 
 | Setting | Example value |
 |---|---|
 | `store_name` | `PlayerData_Test1` |
 | `scope` | `global` |
 | `key_prefix` | `Player_` |
-| `schema_version` | `1` |
+| `options.schema_version` | `1` |
 
-These are example application settings, not hard-coded RecordStore defaults. In the new API, `RSConfig.luau` should declare the store name, scope, key prefix and schema version in plain, beginner-readable values. The bootstrap must pass the chosen profile key consistently.
+These are application settings, not hard-coded core defaults. In the additive config-first path, the core constructs the physical key by applying the prefix exactly once. Do not manually prefix the identifier in the game bootstrap as well.
 
 ### Current canonical envelope
 
@@ -330,12 +328,12 @@ This baseline is for the source commit identified at the top of this document. I
 | Checked-in `tests/*.server.luau` regression scripts | 22 |
 | `bench/*.luau` benchmark/support scripts | 102 |
 | Main `RecordStore.luau` size | 1,066,471 bytes |
-| Main `RecordStore.luau` line count | 26,437 |
+| Main `RecordStore.luau` newline-terminated line count | 26,437 |
 | `RecordStoreV2.luau` size | 216,761 bytes |
 | `RecordStoreV2.luau` line count | 4,237 |
-| Line-anchored named-declaration/function-assignment rows across the 30 source files | 1,527 |
+| Line-anchored named-declaration/function-assignment rows across the original 30-file source baseline | 1,527 |
 
-The 30 current source files are listed in `docs/performance/recordstore-vnext-function-inventory.md`. That first-pass function inventory has 1,527 line-anchored named-declaration/function-assignment rows and explicitly marks dispositions as preliminary. It uses line-anchored extraction rather than a Luau AST. It is not yet a full audit of every anonymous callback, closure, branch or side effect.
+The original 30-file main source snapshot is listed in `docs/performance/recordstore-vnext-function-inventory.md`. The current PR source tree has 31 Luau files after adding `RSConfig.luau`. That first-pass function inventory has 1,527 line-anchored named-declaration/function-assignment rows on the original baseline and explicitly marks dispositions as preliminary. It uses line-anchored extraction rather than a Luau AST. It is not yet a full audit of every anonymous callback, closure, branch or side effect.
 
 ### Base-main snapshot checks (historical baseline)
 
@@ -439,4 +437,4 @@ The Reserved application-data namespaces `__recordstore_` and `__recordstore_v2_
 
 ## Current redesign-branch source layout
 
-The persisted-format and source-size baseline tables above use the original 30-file main snapshot at `f9d7295095c4ea63d695524c8526fb798ba54f50`. The redesign branch adds one runtime ModuleScript, `src/PlayerDataInitializer/RSConfig.luau` (29 lines, `--!strict`, declarative table only). The current branch therefore contains 31 source Luau files: the original 29 ModuleScripts plus initializer Script, and the new RSConfig ModuleScript. The default Rojo project maps exactly two ModuleScripts; source file count and installed ModuleScript count are different measures.
+The persisted-format and source-size baseline tables above use the original 30-file main snapshot at `f9d7295095c4ea63d695524c8526fb798ba54f50`. The redesign branch adds one runtime ModuleScript, `src/PlayerDataInitializer/RSConfig.luau` (30 newline-terminated lines, `--!strict`, declarative table only). The current branch therefore contains 31 source Luau files: the original 29 ModuleScripts plus initializer Script, and the new RSConfig ModuleScript. The default Rojo project maps exactly two ModuleScripts; source file count and installed ModuleScript count are different measures.
