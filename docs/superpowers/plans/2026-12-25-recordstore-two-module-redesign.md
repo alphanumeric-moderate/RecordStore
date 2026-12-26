@@ -1,7 +1,7 @@
 # Implementation plan: RecordStore two-module core redesign
 
 - Date: 2026-12-25
-- Status: Draft; implementation is gated on review of the companion specification.
+- Status: Task 1 in progress; runtime implementation has not started. Task 1 remains open pending the gaps listed below.
 - Specification: `docs/superpowers/specs/2026-12-25-recordstore-two-module-redesign.md`
 - Base: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
 - Active separate audit: PR #85. Do not modify its branch or silently stack this redesign on it.
@@ -297,3 +297,44 @@
 - `rojo build <new-project-file> -o /tmp/RecordStore-vnext.rbxlx`
 - Full GitHub Actions Luau Regression Tests and Luau Type Check workflows.
 - Studio multi-server session and MessagingService acceptance.
+
+
+## Progress log
+
+### 2026-12-26 - Task 1 inventory pass
+
+Added:
+
+- `docs/performance/recordstore-vnext-function-inventory.md`
+  - Enumerates all 30 current source Luau files and 1,527 named function declarations.
+  - Gives a preliminary disposition for each named declaration.
+  - Adds the current RecordStore public surface, exported type categories, current installed-module count, and sampled dependency edges.
+- `docs/performance/recordstore-vnext-persisted-format-inventory.md`
+  - Maps current profile envelope versions 1, 2 and 3, legacy envelope shapes, metadata names, queue and mailbox key families, RecordStoreV2 store families, Durable Streams keys, CodeNumValue formats, purchase and entitlement schemas, and existing CI baseline evidence.
+
+Snapshot facts verified against the exact branch tree:
+
+- Current source contains 30 Luau files: 29 ModuleScripts and one server Script.
+- The current default Rojo layout maps the `PlayerDataInitializer` folder and `CodeNum`, and does not yet contain the desired `RSConfig.luau`.
+- The inventory contains 1,527 named declaration rows.
+- The source tree contains 22 `tests/*.server.luau` regression scripts and 102 `bench/*.luau` support/benchmark scripts.
+
+Task 1 is **not complete**. Remaining gaps:
+
+- Complete AST/parser-backed function and anonymous-closure inventory.
+- Expand every public `Record`, `Mock`, `MailboxV2`, Durable Streams, publisher/worker and nested type member into the API matrix.
+- Finish the complete direct/transitive require graph, including lazy and conditional imports.
+- Search consuming application repositories for external callers; those call sites are not visible in this repository.
+- Map every regression and benchmark runner to the exact behavior, bound, failure mode and invariant it proves.
+- Complete the remaining persisted-format details for Durable Streams manifest, configured maintenance stores and caller-owned external service stores.
+- Replace the broad provisional per-function dispositions with final evidence for side effects, yielding, error behavior, limits, callers and tests.
+
+Baseline evidence recorded:
+
+- Luau Regression Tests run `51872925875`: success.
+- Luau Type Check run `51872925985`: success.
+- RecordStore Update Latency run `51872925878`: workflow success; its CodSpeed WallTime values are explicitly not accepted as reliable measurements because the run did not use a Macro Runner.
+- Bencher Continuous Benchmarks run `51872925907`: success on offline diagnostics.
+- No Studio multi-server, live DataStoreService, live MessagingService, Script Profiler/MicroProfiler, or shutdown acceptance has been run for this redesign.
+
+No runtime source file has been changed. Task 2 and all implementation tasks remain gated on Task 1 review and the outstanding data/API compatibility checks above.
