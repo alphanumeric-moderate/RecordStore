@@ -1,0 +1,299 @@
+# Implementation plan: RecordStore two-module core redesign
+
+- Date: 2026-12-25
+- Status: Draft; implementation is gated on review of the companion specification.
+- Specification: `docs/superpowers/specs/2026-12-25-recordstore-two-module-redesign.md`
+- Base: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
+- Active separate audit: PR #85. Do not modify its branch or silently stack this redesign on it.
+
+## Global constraints
+
+- The installed package contains exactly two public ModuleScripts: `RecordStore.luau` and `RSConfig.luau`.
+- Every new or substantively changed project-owned Luau source starts with `--!strict`.
+- Do not introduce `any`, `:: any`, broad casts, broad suppressions, or `--!nonstrict`/`--!nocheck`.
+- DataStoreService remains authoritative. Preserve key names, scopes, supported formats, fencing, revisions, and unknown-write reconciliation unless an explicit migration is approved.
+- Every `UpdateAsync` transformer is deterministic, non-yielding, and free of external or process-local side effects.
+- MessagingService is advisory and best-effort. It cannot authorize, commit, or confirm a durable state transition.
+- Do not re-add durable mailbox, inbox, outbox, or general-purpose idempotent business transaction APIs.
+- Core persistence operation IDs and idempotency required for save/lease/release correctness remain.
+- Do not claim Roblox performance or service semantics from Lune, mocks, or CodSpeed simulation.
+- Do not use Robin review. Keep Cubic as the final automated reviewer only if the project still uses it.
+
+## Review Focus
+
+1. An UpdateAsync response is lost after the write commits; retry/reconciliation must not overwrite a newer revision or replay a business effect. Owned by Tasks 4–6.
+2. A stale server receives a delayed or duplicated takeover message after its lease has been replaced; it must not release or mutate the current owner's session. Owned by Tasks 5 and 8.
+3. A priority storm fills the queue while lease renewal/release is due; reserved capacity and fairness must prevent critical work starvation. Owned by Task 7.
+4. A persisted envelope is corrupt, future-version, or contains legacy non-finite sidecar values; it must fail closed or decode through an explicitly supported legacy path, never load defaults silently. Owned by Task 6.
+5. PlayerRemoving/BindToClose races an in-flight save or delayed callback; ownership, pending mutations, task references, and admission counters must settle exactly once. Owned by Tasks 4, 7, and 10.
+
+## Task 1 — complete baseline and function inventory
+
+**Files:**
+- Create: `docs/performance/recordstore-vnext-function-inventory.md`
+- Create: `docs/performance/recordstore-vnext-persisted-format-inventory.md`
+- Inspect: all current `src/PlayerDataInitializer/*.luau`, `src/CodeNum/*`, tests, CI workflows, Rojo projects, README, and design docs.
+
+- [ ] Capture the exact main commit, tree, module graph, public exports, exported types, direct requires, external callers, and every installed ModuleScript.
+- [ ] Enumerate every public and private function in the current RecordStore, PlayerDataCore, scheduler/governor, V2, acceleration, adapters, codecs, and lifecycle modules.
+- [ ] Classify every function as rewrite, simplify, retain with evidence, compatibility wrapper, or delete. Record call sites, side effects, yielding, failure behavior, bounds, and tests.
+- [ ] Inventory DataStore names/scopes/key prefixes, envelope versions, sidecars, metadata, legacy formats, migrations, quarantine/erasure markers, and old-binary compatibility.
+- [ ] Inventory all tests and benchmark scenarios and map them to the behavior they prove.
+
+**Acceptance:** no public function, persisted format, runtime module, direct module dependency, or current behavior is left unclassified.
+
+**Verify:**
+- Compare inventory counts against a fresh source-tree enumeration.
+- Review every function declaration against the inventory.
+- Review every DataStore key/envelope constructor and parser against the format inventory.
+
+## Task 2 — settle the new public API and package contract
+
+**Files:**
+- Update: `docs/superpowers/specs/2026-12-25-recordstore-two-module-redesign.md`
+- Create: `docs/performance/recordstore-vnext-public-api.md`
+- Inspect: README examples and all current public RecordStore callers.
+
+- [ ] Specify exact constructors and lifecycle method signatures, return tuples/status unions, ownership/copy rules, yielding behavior, and error contracts.
+- [ ] Specify a minimal newcomer flow using only RecordStore and RSConfig.
+- [ ] Define the migration boundary for PlayerDataCore, PlayerData, ValueBase wrappers, and optional CodeNum representations.
+- [ ] Classify every existing exported API as keep, replace, or remove; map each breaking change to an explicit migration note.
+- [ ] Keep internal queues, owners, tokens, scheduler state, caches, and mutable profile internals private.
+
+**Acceptance:** a consumer can implement open/update/save/close using only the final documented API; no public method has implicit or ambiguous return/error semantics.
+
+**Verify:**
+- Review API matrix against Task 1 inventory.
+- Add strict positive and negative type fixtures for public option/result unions before implementation.
+- Compile a minimal consumer fixture importing the actual RecordStore and RSConfig paths.
+
+## Task 3 — implement RSConfig and two-module project mapping
+
+**Files:**
+- Create: `src/RecordStore/RSConfig.luau`
+- Create or move: `src/RecordStore/RecordStore.luau` (initial strict shell/API boundary only)
+- Update: Rojo project mappings and install documentation.
+
+- [ ] Define a small declarative config table with sensible defaults and comments only where a field is not self-explanatory.
+- [ ] Keep service acquisition, validation, normalization, mutable state, and all runtime behavior in RecordStore.
+- [ ] Validate unknown fields, types, bounds, finite numbers, enum values, and cross-field constraints in one shared boundary.
+- [ ] Normalize into a private immutable configuration snapshot before starting work.
+- [ ] Map exactly two RecordStore ModuleScripts in the installed hierarchy; leave tests/benchmarks outside the runtime install.
+
+**Acceptance:** a fresh Rojo build contains exactly two public RecordStore ModuleScripts and no required hidden module dependency.
+
+**Verify:**
+- `rojo build <new-project-file> -o /tmp/RecordStore-vnext.rbxlx`
+- Inspect the built DataModel/tree and assert the exact ModuleScript count and names.
+- Run the pinned strict analyzer workflow and dedicated DataModel fixtures.
+
+## Task 4 — rework session ownership and lifecycle state machine
+
+**Files:**
+- Modify: `src/RecordStore/RecordStore.luau`
+- Create/modify: focused session lifecycle/fencing regression fixtures and Lune runners.
+
+- [ ] Define explicit Opening, Active, Saving, Closing, Unknown, Failed, and Closed state transitions.
+- [ ] Rework session lease acquisition, renewal, safety margins, fencing generation increments, takeover detection, and release.
+- [ ] Ensure each async continuation carries a generation/token and revalidates ownership after every yield.
+- [ ] Make PlayerRemoving and shutdown operations idempotent and bounded; avoid unbounded task spawning and callback retention.
+- [ ] Preserve safe behavior when load cannot prove durable ownership: no default profile publication or success status.
+- [ ] Preserve the existing fail-closed behavior on corrupt/future/unknown records.
+
+**Acceptance:** stale owners cannot write or release after takeover; no profile is published as active until the durable ownership result is confirmed.
+
+**Verify:**
+- Focused lease/fencing/lifecycle tests.
+- `lune run bench/run_crash_simulator_regression.luau`
+- `lune run bench/run_production_adapter_safety_regression.luau`
+- Studio multi-server takeover and shutdown acceptance before platform claims.
+
+## Task 5 — rework write orchestration and uncertain-outcome recovery
+
+**Files:**
+- Modify: `src/RecordStore/RecordStore.luau`
+- Modify: unknown-save, session lifecycle, and adapter regressions.
+
+- [ ] Give each durable operation an immutable request description and stable operation identity where reconciliation requires it.
+- [ ] Separate known-not-committed, committed, conflict, permanent failure, and unknown outcomes.
+- [ ] On unknown outcomes, perform authoritative uncached reconciliation against exact operation ID, owner, fencing generation, and revision.
+- [ ] Never blindly replay a write whose result could have committed.
+- [ ] Detach immutable save snapshots without losing newer mutations arriving while the previous write is unresolved.
+- [ ] Keep all external effects outside UpdateAsync transforms.
+
+**Acceptance:** injected commit-then-error, pre-commit failure, concurrent mutation, and takeover traces preserve the newest valid data and never allow a stale write.
+
+**Verify:**
+- `lune run bench/run_regression_tests.luau`
+- `lune run bench/run_unknown_save_recovery_regression.luau` (add/rename runner if needed)
+- `lune run bench/run_production_adapter_safety_regression.luau`
+- Live DataStore fault/latency test where supported.
+
+## Task 6 — unify read, decode, validation, copy, mutation, snapshot, and serialization paths
+
+**Files:**
+- Modify: `src/RecordStore/RecordStore.luau`
+- Modify: RecordStore validation, patch, non-finite, corruption, and legacy-format fixtures.
+
+- [ ] Rework the complete read/decode/validate/prepare/encode pipeline around typed internal representations and explicit ownership.
+- [ ] Fuse compatible traversals only where exact semantics and custom-validator isolation remain intact.
+- [ ] Preserve defensive copying for public Record.Data, Get(), GetLastSaved(), callback inputs, and validator arguments.
+- [ ] Preserve Update/Patch atomicity, mutation detection, snapshots, LastSaved, and save/reopen behavior.
+- [ ] Keep exact JSON encoding as the final payload-size authority.
+- [ ] Preserve all supported legacy and non-finite sidecar formats and reject unsupported future/corrupt data.
+- [ ] Validate runtime values from DataStore/config/callback boundaries; strict types are not runtime validation.
+
+**Acceptance:** old supported records round-trip correctly; malformed and future formats fail closed; no external alias can mutate an internal snapshot; serialization and validation do not skip required work.
+
+**Verify:**
+- `lune run bench/run_regression_tests.luau`
+- Existing Patch, UpdateValidation, NonFiniteNumbers, LegacyPayload, OpenCorrupt, and UnknownSaveRecovery regressions.
+- New differential, property, boundary, and malformed-payload tests.
+- Strict analyzer and Rojo build.
+
+## Task 7 — redesign scheduler and request governor
+
+**Files:**
+- Modify: `src/RecordStore/RecordStore.luau`
+- Create/modify: scheduler state-machine, fairness, budget, and replay tests.
+- Modify: scheduler benchmark definitions.
+
+- [ ] Define work classes separately from priority, deadlines, operation class, and durability criticality.
+- [ ] Add library-only protected critical persistence capacity; generic public jobs cannot request or inherit it.
+- [ ] Implement bounded per-owner fairness, cost-aware DRR or an equivalently proven selector, deterministic FIFO tie-breaking, deadline/age influence, and anti-starvation behavior.
+- [ ] Rework read/write budget admission, cost estimates, retry tokens/backoff, bounded in-flight work, cancellation, expiry, and queue-overflow behavior.
+- [ ] Rework every scheduler/governor function, including observation, queue indexing, candidate selection, DRR accounting, history, shadow/replay, metrics, dispatch, and shutdown.
+- [ ] Remove unused selector features or complexity only after proving that no retained public contract depends on them.
+- [ ] Keep unknown callback outcomes out of automatic retry unless the callback explicitly proves no effect committed.
+
+**Acceptance:** critical lease work is protected; interactive work is responsive; normal/background work remains fair under sustained load; queue and memory are bounded; all counters/reservations settle exactly once.
+
+**Verify:**
+- `lune run bench/run_advanced_scheduler_regression.luau`
+- `lune run bench/run_scheduler_security_regression.luau`
+- `lune run bench/run_scheduler_bugfix_regression.luau`
+- `lune run bench/run_scheduler_critical_vulnerability_regression.luau`
+- `lune run bench/run_scheduler_hot_path_regression.luau`
+- `lune run bench/run_scheduler_metrics_window_regression.luau`
+- Run matched backlog scaling benchmarks at realistic and adversarial queue sizes.
+
+## Task 8 — implement the new cross-server messaging transport
+
+**Files:**
+- Modify: `src/RecordStore/RecordStore.luau`
+- Create/modify: transport protocol, fault simulation, and messaging regression fixtures.
+
+- [ ] Implement a fixed, bounded, namespaced shard topology with no per-player subscriptions.
+- [ ] Define a versioned envelope with opaque identities, target routing, expiry, and bounded payload.
+- [ ] Validate total encoded byte size against current official platform constraints and leave substantial quota headroom.
+- [ ] Add bounded send admission, coalescing only for explicitly coalescible hints, deduplication history, retry/backoff, and callback dispatch.
+- [ ] Expose explicit Start/Stop/Close lifecycle and clean every connection/task on shutdown.
+- [ ] Integrate takeover notifications only as advisory re-check signals; actual ownership remains a fresh DataStore read plus conditional fenced write.
+- [ ] Keep profile load/save/recovery correct with messaging disabled, throttled, lost, duplicated, delayed, or unavailable.
+
+**Acceptance:** malformed or stale messages cannot mutate a profile; duplicate/lost/reordered messages do not break ownership; service failure degrades to local persistence/reconciliation.
+
+**Verify:**
+- Lune tests for malformed/oversized messages, loss, duplication, reordering, unknown publish, rate limiting, overflow, handler failures, and teardown.
+- Deterministic crash simulator tests.
+- Studio multi-server acceptance using the actual MessagingService API; mock results do not satisfy this gate.
+
+## Task 9 — remove unused durable business-messaging features
+
+**Files:**
+- Modify: `src/RecordStore/RecordStore.luau`
+- Remove obsolete source: Mailbox V2/migration, V2 acceleration, outbox/inbox adapters, and any dedicated files identified by the completed inventory.
+- Remove or update tests/docs specific to deleted API only after replacement/absence assertions exist.
+
+- [ ] Remove embedded durable mailbox, legacy mailbox import/migration, transactional inbox, outbox, outbox dispatch/delivery, and general idempotent business transaction APIs.
+- [ ] Remove dead adapters, internal state, scheduler work classes, config knobs, migration paths, and documentation that existed only for these features.
+- [ ] Preserve generic core save/lease/release idempotency and unknown-write reconciliation.
+- [ ] Search every direct require, exported API, README section, spec, fixture, benchmark, and CI step for deleted identifiers.
+- [ ] Ensure no compatibility wrapper silently keeps the removed behavior reachable.
+
+**Acceptance:** no removed public export or required runtime file remains; no unrelated core durability protection is removed.
+
+**Verify:**
+- Repository-wide source/docs search for removed symbol families.
+- A static dependency check asserts there are no references to removed ModuleScripts/APIs.
+- The remaining full regression/type/build suites pass.
+
+## Task 10 — finish two-module consolidation and consumer migration
+
+**Files:**
+- Modify: Rojo project files, `README.md`, installation examples, API docs, migration docs.
+- Modify/remove: current PlayerData and PlayerDataCore modules after their behavior has been classified.
+
+- [ ] Consolidate retained behavior into RecordStore; keep all internal helpers local/private.
+- [ ] Remove PlayerDataCore, PlayerData, IntegerInfinityValue, CodeNumFormatter, CodeNumValue, RecordStoreV2, and other package runtime modules from the installed hierarchy after every retained consumer has an explicit migration or exclusion.
+- [ ] Preserve optional CodeNum as an external application-owned concern only if the compatibility inventory confirms a consumer; do not make it a mandatory RecordStore require.
+- [ ] Provide a compact RSConfig example for defaults, datastore identity, schema, autosave, and lease policy.
+- [ ] Provide a minimal open/update/save/close example and an explicit old-to-new migration guide.
+- [ ] Ensure default installation does not require a dedicated initializer ModuleScript or any hidden ModuleScript.
+
+**Acceptance:** new users install exactly two RecordStore ModuleScripts; migrated users can identify each old API's replacement or know that the feature was intentionally removed.
+
+**Verify:**
+- Rojo build plus parsed DataModel tree count assertion.
+- Static require graph search.
+- Minimal consumer compile/typecheck.
+- Manual migration example review and README links.
+
+## Task 11 — complete every function inventory disposition
+
+**Files:**
+- Update: `docs/performance/recordstore-vnext-function-inventory.md`
+- Modify: all retained runtime functions from Tasks 4–10.
+
+- [ ] Review each function against the specification's ten-point function review.
+- [ ] Link each rewritten function to behavior tests and, where material, benchmarks.
+- [ ] Give a concrete reason for every retained function whose implementation is not changed.
+- [ ] Remove functions whose only callers/features have been removed.
+- [ ] Audit the final function inventory against source after dead-code removal; no stale or unclassified row remains.
+
+**Acceptance:** 100% of function inventory entries have a final disposition and no orphaned function remains.
+
+**Verify:** automated source/function enumeration compared with the final inventory and manual call-graph review for exported entry points.
+
+## Task 12 — performance baselines, profiling, and optimization acceptance
+
+**Files:**
+- Modify: `bench/*`, `benchmarks/*`, `codspeed.yml`, and performance report docs where necessary.
+
+- [ ] Preserve comparable baseline workloads for open/load, Update, Patch, save, close, serialization/validation, scheduler selection, and cross-server protocol encoding/dispatch.
+- [ ] Profile the complete operation path, not isolated syntax fragments.
+- [ ] Compare baseline/candidate under the same runner, input distribution, warmup/repetition policy, and operation mix.
+- [ ] Report median and relevant tail distributions, variance, throughput, and memory/allocation evidence.
+- [ ] Retain an optimization only when the benefit is repeatable and worth added complexity/retained memory.
+- [ ] Run Roblox Script Profiler/MicroProfiler for actual Roblox scheduler, engine, GC, and service-bound workloads.
+
+**Acceptance:** every performance claim has a named workload, baseline/candidate revision, environment, commands, data, correctness results, and platform-evidence classification.
+
+**Verify:**
+- Existing relevant Lune regressions and benchmarks.
+- `codspeed run --mode simulation` for configured simulation workloads.
+- Studio/target-device traces for Roblox-specific claims.
+
+## Task 13 — final compatibility, security, CI, and release review
+
+**Files:**
+- Update: README, migration docs, Rojo projects, CI workflows, tests, and function/format inventories.
+
+- [ ] Run the full repository regression workflow, strict typecheck workflow, all applicable Rojo builds, and relevant CodSpeed scenarios.
+- [ ] Review all new/changed persistence transforms for purity, deterministic replay, and non-yielding behavior.
+- [ ] Review every trust boundary, session transition, async yield, and shutdown path.
+- [ ] Run the actual Roblox multi-server test for cross-server messaging and concurrent session acquisition.
+- [ ] Inspect exact final runtime module tree and require graph.
+- [ ] Map every specification requirement to code/tests/evidence and mark remaining platform acceptance as unverified if not run.
+- [ ] Keep the PR draft until all required evidence and migration notes are present.
+
+**Acceptance:** no outstanding function audit, data-format inventory, security review, type/build failure, or unexplained behavior difference remains. Any unavailable live-platform gate is explicitly listed as a release blocker, not claimed as passed.
+
+**Verify:**
+- `lune run bench/run_regression_tests.luau`
+- `lune run bench/run_advanced_scheduler_regression.luau`
+- `lune run bench/run_crash_simulator_regression.luau`
+- `lune run bench/run_production_adapter_safety_regression.luau`
+- `rojo build <new-project-file> -o /tmp/RecordStore-vnext.rbxlx`
+- Full GitHub Actions Luau Regression Tests and Luau Type Check workflows.
+- Studio multi-server session and MessagingService acceptance.
