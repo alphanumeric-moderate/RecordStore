@@ -56,8 +56,15 @@ def main() -> None:
         )
         fail(f"default install must contain no Script or LocalScript; found {installed}")
 
+    server_script_service = root.find(
+        "./Item[@class='DataModel']/Item[@class='ServerScriptService']"
+    )
+    if server_script_service is None:
+        fail("default install must contain ServerScriptService")
+
     packages = [
-        item for item in items
+        item
+        for item in server_script_service.findall("./Item")
         if item.attrib.get("class") == "Folder" and instance_name(item) == "RecordStore"
     ]
     if len(packages) != 1:
