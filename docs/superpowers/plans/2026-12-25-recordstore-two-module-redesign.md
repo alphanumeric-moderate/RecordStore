@@ -1,7 +1,7 @@
 # Implementation plan: RecordStore two-module core redesign
 
 - Date: 2026-12-25
-- Status: Task 1 source inventories substantially complete; API proposal corrected for compatibility; package wiring is partially implemented. The RecordStore persistence engine, scheduler and transport implementation has not started. Task 1 remains open for parser-backed/body-level and external-deployment evidence.
+- Status: Task 1 repository-local source inventories substantially complete; compatibility-first API proposal recorded; two-module package and additive config-first constructor implemented. Persistence safety paths are unchanged; the Mailbox removal, fixed-shard transport and scheduler redesign remain unimplemented. Task 1 remains open for parser-backed/body-level and external-deployment evidence.
 - Specification: `docs/superpowers/specs/2026-12-25-recordstore-two-module-redesign.md`
 - Base: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
 - Active separate audit: PR #85. Do not modify its branch or silently stack this redesign on it.
@@ -408,3 +408,10 @@ Implemented in `src/PlayerDataInitializer/RecordStore.luau`:
 - Added `RecordStore_RSConfigRegression` covering config default detachment, key composition, schema persistence, metadata/UserIds overrides, explicit Open-default precedence, invalid configurations, and the legacy constructor.
 
 CI has been triggered on the implementation head but remains queued. The change does not alter the UpdateAsync transform, profile envelope serialization, lease/fencing or unknown-write reconciliation.
+
+
+### Task 3/4 safety evidence - version-3 sidecar preservation test
+
+Added `tests/RecordStore_V3SidecarPreservationRegression.server.luau`, mapped in `tests.project.json` and the Lune regression runner. It seeds a valid implementation-version-3 envelope with non-empty inbox receipts, transaction receipts and a pending outbox event. It then opens the profile, mutates profile data, saves, closes, and verifies the envelope remains version 3 and each sidecar's identity, revision, expiry/destination and delivery state remain unchanged.
+
+This regression is required even though inbox/transaction/outbox APIs are removed. Existing server-written sidecar data must survive normal vNext profile activity. The current source already parses, validates and clones those sidecars in the ordinary persistence transforms; the new test pins that behavior before feature deletion. CI for the current head is queued, so this test is not yet reported as passing.
