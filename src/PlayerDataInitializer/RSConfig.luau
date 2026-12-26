@@ -1,3 +1,5 @@
+--!strict
+
 return {
 	store_name = "PlayerData_Test1",
 	scope = "global",
@@ -12,9 +14,7 @@ return {
 	},
 
 	options = {
-		schema_version = 1,
 		autosave_interval = 90,
-		durability_mode = "balanced",
 		max_dirty_age_seconds = 180,
 		lease_recovery_enabled = false,
 		messaging_enabled = true,
