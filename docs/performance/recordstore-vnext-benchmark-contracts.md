@@ -11,7 +11,7 @@
 
 ## Measurement contract: Bencher / Hyperfine
 
-The workflow .github/workflows/bencher.yml runs only when repository variable BENCHER_PROJECT is configured and BENCHER_API_KEY is present.
+The Bencher job in `.github/workflows/bencher.yml` is enabled when repository variable `BENCHER_PROJECT` is configured. The diagnostics, Hyperfine benchmark and publish steps run only when the `BENCHER_API_KEY` secret is also present; with the project variable but no API key, the job starts and explicitly skips those benchmark steps.
 
 - Runner: ubuntu-24.04.
 - Lune: 0.11.0.
