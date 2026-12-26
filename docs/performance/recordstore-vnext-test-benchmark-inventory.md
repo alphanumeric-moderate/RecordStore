@@ -44,7 +44,7 @@ This is a source and CI inventory, not proof that every listed test is executed 
 
 ## Regression runner entry points
 
-The following 24 distinct `bench/*.luau` paths occur in the runner's literal compile/run path list. The current PR branch makes 29 unique `RobloxShim.run_script` calls (the main baseline made 27):
+The following 24 distinct `bench/*.luau` paths occur in the runner's literal compile/run path list. The current PR branch makes 30 unique `RobloxShim.run_script` calls (the main baseline made 27); one additional call now exercises the pre-existing `RecordStore_Reconcile_InPlaceRegression.server.luau` test.
 
 - `bench/run_transient_messaging_regression.luau`
 - `bench/run_durable_streams_regression.luau`
@@ -279,4 +279,4 @@ Neither document completes a parser-backed closure inventory, nor does it prove 
 
 ## Latest branch test-count delta
 
-The main source baseline had 22 checked-in regression scripts on the main baseline. The current branch adds `RecordStore_RSConfigRegression.server.luau` and `RecordStore_V3SidecarPreservationRegression.server.luau`, for 24 total. The main Lune runner contains 67 unique literal `.luau` source/harness paths on main and 69 on this branch; its explicit syntax-compile list contains 60 on main and 62 here, while its unique `RobloxShim.run_script` calls increase from 27 to 29. The two new tests are added to both `tests.project.json` and the Lune runner. Their CI result passed on implementation head `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
+The main source baseline had 22 checked-in regression scripts on the main baseline. The current branch adds `RecordStore_RSConfigRegression.server.luau` and `RecordStore_V3SidecarPreservationRegression.server.luau`, for 24 total. The main Lune runner contains 67 unique literal `.luau` source/harness paths on main and 70 on this branch; its explicit syntax-compile list contains 60 on main and 62 here, while its unique `RobloxShim.run_script` calls increase from 27 to 30 because the existing Reconcile regression is now invoked by the runner. The two new tests are added to both `tests.project.json` and the Lune runner. Their CI result passed on implementation head `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
