@@ -91,8 +91,8 @@ The current branch adds two anonymous function expressions and one named local d
 | Current branch measure | Count |
 |---|---:|
 | Source Luau files | 31 |
-| Source line count | 47,892 |
-| Current `RecordStore.luau` newline-terminated lines | 26,629 |
+| Source line count | 47,890 |
+| Current `RecordStore.luau` newline-terminated lines | 26,623 |
 | Current `RecordStore.luau` executable function keywords | 1,001 |
 | Current `RecordStore.luau` named declarations | 659 |
 | Current `RecordStore.luau` function-valued expressions | 342 |
@@ -100,6 +100,6 @@ The current branch adds two anonymous function expressions and one named local d
 | All-source named declarations | 1,377 |
 | All-source function-valued expressions | 634 |
 
-The branch totals are the main-baseline 30-file totals plus 188 newline-terminated lines, one named declaration and two function-valued expressions in `RecordStore.luau`, plus the 30-line, zero-function `RSConfig.luau` module. They remain lexical counts, not AST or runtime-allocation counts.
+The branch totals are the main-baseline 30-file totals plus 186 newline-terminated lines, one named declaration and two function-valued expressions in `RecordStore.luau`, plus the 30-line, zero-function `RSConfig.luau` module. They remain lexical counts, not AST or runtime-allocation counts.
 
-The cache/factory lives inside the temporary `RecordStore._internals.prepare_config_arguments` closure and is captured by the production and Mock constructor IIFEs before `_internals` is removed from the public module. This placement is deliberate: adding more top-level locals to the consolidated core exceeded Luau's 200-local register limit in the regression compiler. The typecheck workflow passed on the latest completed test head. The latest regression run for this source slice remains in progress; this source-level scan remains non-AST.
+The cache/factory lives inside the temporary `RecordStore._internals.prepare_config_arguments` closure and is captured by the production and Mock constructor IIFEs before `_internals` is removed from the public module. This placement is deliberate: adding more top-level locals to the consolidated core exceeded Luau's 200-local register limit in the regression compiler. The current branch's Reconcile optimization does not add or remove function expressions. Type Check, Regression Tests and Update Latency passed on the implementation head before the latest shim/docs inventory commits; the final head needs a fresh run. This source-level scan remains non-AST.
