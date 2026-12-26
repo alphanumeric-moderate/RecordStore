@@ -1477,3 +1477,292 @@ The tables enumerate named function declarations and named function-valued assig
 | 248 | `runner:GetCheckpoint` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 
 <caption> 255 lines; 10559 UTF-8 characters; 13 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/RecordStoreOutboxConsumerAdapter.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 94 | `valid_text` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 98 | `positive_integer` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 103 | `positive_version` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 108 | `emit` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 123 | `normalize_config` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 168 | `validate_record` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 190 | `validate_envelope` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 249 | `OutboxConsumerAdapter.new` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 254 | `resolve_mailbox` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 270 | `mailbox_guard` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 293 | `process_event` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 345 | `reducer` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 395 | `GetMailbox` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 398 | `ProcessNextAsync` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 424 | `ProcessBatchAsync` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 457 | `PruneInboxReceiptsAsync` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 488 | `Invalidate` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+
+<caption> 498 lines; 21343 UTF-8 characters; 17 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/RecordStoreOutboxMailboxAdapter.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 41 | `normalize_config` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 64 | `emit` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 74 | `positive_integer` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 79 | `validate_destination` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 105 | `validate_event` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 127 | `deeply_equal` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 144 | `OutboxMailboxAdapter.new` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 148 | `resolve_mailbox` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 164 | `mailbox_guard` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 190 | `dispatch` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+| 275 | `GetMailbox` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
+
+<caption> 283 lines; 13058 UTF-8 characters; 11 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/RecordStoreServices.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 27 | `Services.new` | delete | The service aggregator directly requires all optional adapters and contradicts the two-module packaging contract. |
+
+<caption> 116 lines; 5306 UTF-8 characters; 1 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/RecordStoreV2.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 16 | `finite` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 20 | `valid_text` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 24 | `is_reserved_data_key` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 28 | `copy` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 41 | `canonical` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 87 | `digest` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 97 | `pure` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 111 | `io_call` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 119 | `key_count` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 125 | `text_error` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 129 | `normalize_result` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 140 | `adapter_call` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 152 | `record_data` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 159 | `record_stats` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 165 | `request_material` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 172 | `transaction_run` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 183 | `transform` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 207 | `dense_array` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 217 | `normalize_message` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 232 | `new_inbox` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 234 | `service.ApplyBatch` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 292 | `service.ApplyAsync` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 297 | `service.PruneReceipts` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 319 | `new_outbox` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 321 | `service.DispatchBatches` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 337 | `service.PruneBatches` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 350 | `service.PruneTransactionReceiptsBatches` | delete | Inbox, outbox and user-facing idempotent business transaction services; explicit removal target. Core persistence write reconciliation remains in RecordStore. |
+| 368 | `new_governor` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 371 | `now_ms` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 388 | `policy_valid` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 422 | `governor:SetPolicy` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 441 | `governor:Observe` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 462 | `governor:Admit` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 501 | `governor:Release` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 514 | `governor:AcquireRetryToken` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 524 | `governor:ChooseBatchSize` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 531 | `governor:ScheduleDue` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 536 | `governor:PopDue` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 549 | `governor:Enqueue` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 573 | `choose_index` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 619 | `governor:SelectCandidates` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 693 | `governor:MarkSelected` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 705 | `governor:TakeNext` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 720 | `governor:MarkCompleted` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 725 | `governor:ShadowNext` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 730 | `governor:Replay` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 740 | `governor:GetDurabilitySLO` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 765 | `governor:GetContentionDiagnostics` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 769 | `governor:Stats` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 779 | `shared_runtime_governor` | simplify | Second scheduler/governor implementation. Remove duplication; retain only compatibility forwarding to the single RecordStore scheduler if the API audit requires it. |
+| 788 | `path_diff` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 793 | `add` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 804 | `walk` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 830 | `trace_event_identity` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 837 | `trace_event_less` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 844 | `new_tracer` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 852 | `event_id_generator` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 861 | `next_trace_event_id` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 869 | `for_each_event` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 879 | `tracer:Emit` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 920 | `tracer:GetOperationTrace` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 969 | `tracer:FlushAsync` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 1007 | `tracer:GetOperationTraceAsync` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 1031 | `add_event` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 1078 | `tracer:Drain` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 1092 | `tracer:Stats` | retain | Bounded trace/diagnostic services; keep only if the final public API explicitly includes them, otherwise move to optional external tooling. |
+| 1103 | `new_migrations` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1108 | `manifest_key` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1111 | `same_manifest` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1116 | `apply_manifest_patch` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1127 | `manifest_matches_patch` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1144 | `save_manifest` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1181 | `registry:Register` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1206 | `registry:Plan` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1223 | `registry:Preview` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1242 | `registry:MigrateAsync` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1307 | `registry:GetStatus` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1316 | `registry:ResolveQuarantine` | retain | Schema migration registry and preview. This is distinct from legacy mailbox migration; preserve only if its public API/value is confirmed. |
+| 1341 | `new_doctor` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1343 | `doctor.Inspect` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1349 | `visit` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1368 | `doctor.Diff` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1369 | `doctor.DiffVersionsAsync` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1375 | `doctor.PreviewRepair` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1392 | `doctor.Restore` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1467 | `quarantine_manifest_key` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1471 | `resolve_quarantine_identity` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1494 | `is_record_subject` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1501 | `read_quarantine_manifest` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1514 | `durable_quarantine_fence` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1528 | `manifest_from_fence` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1556 | `doctor.QuarantineAsync` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1821 | `doctor.GetQuarantineStatusAsync` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1890 | `doctor.CheckWritableAsync` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 1912 | `doctor.ResolveQuarantineAsync` | compatibility wrapper | Profile diagnosis, repair, and quarantine are operational app services. Keep an app-owned extension only if there is an accepted caller and authorization/fencing contract. |
+| 2139 | `saga_coordinator` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2144 | `valid_saga_leg_outcomes` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2159 | `valid_transition_history` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2184 | `valid_saga_record_shape` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2214 | `read_saga_record` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2218 | `update_saga` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2284 | `api:GetStatus` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2297 | `api:RequireManualResolutionAsync` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2356 | `api:ResolveManualAsync` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2487 | `api:TransferAsync` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2501 | `mark` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2507 | `run_leg` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2563 | `refund_source` | delete | Cross-profile saga/transfer and manual-resolution workflows are application business orchestration, not core profile persistence. |
+| 2718 | `new_receipt_processor` | delete | Developer product receipt processing is an application purchase integration. |
+| 2725 | `api:GetStatusAsync` | delete | Developer product receipt processing is an application purchase integration. |
+| 2733 | `api:CreateHandler` | delete | Developer product receipt processing is an application purchase integration. |
+| 2775 | `api:BindLegacyProcessReceipt` | delete | Developer product receipt processing is an application purchase integration. |
+| 2782 | `render_template` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 2790 | `matches_erasure_template` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 2802 | `new_erasure` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 2875 | `valid_user_id` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 2879 | `manifest_key` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 2880 | `coordinator:RenderTemplates` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 2887 | `validate_plan_manifest` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 2979 | `coordinator:PlanAsync` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 3097 | `coordinator:ExecuteAsync` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 3132 | `family_inventory_items` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 3263 | `coordinator:GetStatus` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 3281 | `coordinator:IsErased` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 3309 | `coordinator:ShouldBlockWrites` | delete | User-data erasure orchestration requires application-owned inventories/writer fences/authorization; not core startup. |
+| 3359 | `new_projections` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3362 | `key_for` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3363 | `service:Register` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3369 | `projection_event_receipt_status` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3380 | `valid_projection_receipts` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3396 | `service:ApplyAsync` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3467 | `service:GetAsync` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3474 | `service:RebuildAsync` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3491 | `same_canonical` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3497 | `rebuild_key` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3500 | `service:GetRebuildStatusAsync` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3516 | `service:RebuildDurableAsync` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3523 | `matches` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3557 | `result` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3572 | `replace_manifest` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3585 | `stop_with_status` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3648 | `service:ReserveUnique` | delete | Projection, rebuild and unique-reservation services are optional application data workflows, not required for the two-module profile API. |
+| 3671 | `new_read_coalescer` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3686 | `make_cache_key` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3690 | `heap_less` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3695 | `heap_swap` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3704 | `heap_sift_up` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3713 | `heap_sift_down` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3728 | `heap_push` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3735 | `heap_remove` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3753 | `remove_cache_entry` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3761 | `service:GetAsync` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3832 | `service:Invalidate` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3845 | `service:Clear` | simplify | Read coalescer: fold into the core only if measurements show a real profile-read bottleneck and semantics can be preserved. |
+| 3854 | `service:Stats` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3866 | `canonical_request` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3871 | `new_maintenance` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3873 | `service.AssessPayload` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3879 | `service.SelectEncoding` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3895 | `service.DecodeEncoding` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3903 | `service.ShouldSave` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3909 | `service.NewCompactor` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3917 | `compactor:RunStep` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 3934 | `checkpoint` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 4042 | `compactor:Resume` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 4043 | `compactor:Pause` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 4044 | `compactor:Stats` | delete | Optional V2 maintenance/compaction services are outside the core API unless a supported caller is identified. |
+| 4050 | `V2.new` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4074 | `Fingerprint` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4079 | `new` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4086 | `merged_options.encode` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4091 | `merged_options.activation_guard` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4095 | `merged_options.activation_guard` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4109 | `get_shared` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4121 | `api.Transactions.Run` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4122 | `api.Transactions.CommitWithOutbox` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4123 | `api.Transactions.RetryAdvice` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4134 | `api.ApplyRuntimePolicy` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4169 | `api.ApplySchedulerPolicy` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4177 | `api.GetRuntimeSnapshot` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4202 | `api.GetDurabilitySLO` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4205 | `api.GetContentionDiagnostics` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4208 | `api.ShouldSave` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4211 | `api.BindMailboxWakeups` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+| 4235 | `V2.fingerprint` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
+
+<caption> 4237 lines; 216761 UTF-8 characters; 185 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/RecordStoreV2Acceleration.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 27 | `finite` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 31 | `valid_text` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 35 | `has_method` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 40 | `canonical` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 88 | `owner_material` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 103 | `owner_hash` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 114 | `shard_for` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 119 | `disconnect` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 124 | `Acceleration.new` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 171 | `schedule` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 227 | `topic_for` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 231 | `remove_pending` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 261 | `seen_heap_less` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 266 | `seen_heap_swap` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 275 | `seen_heap_sift_up` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 284 | `seen_heap_sift_down` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 299 | `seen_heap_push` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 306 | `seen_heap_remove` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 326 | `remove_seen` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 350 | `remember_event` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 391 | `schedule_callback` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 401 | `queue_owner` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 445 | `self:_receive` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 471 | `self:_pump` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 494 | `self:Register` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 510 | `handle:Disconnect` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 524 | `self:Publish` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 565 | `self:PollMemoryHints` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 604 | `self:_schedule_memory_poll` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 615 | `self:Start` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 643 | `self:Stop` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+| 656 | `self:Stats` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
+
+<caption> 670 lines; 24392 UTF-8 characters; 32 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/init.server.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| - | No named function declarations | delete | Remove the installer script from the package and put runtime startup under application control. |
+
+<caption> 12 lines; 257 UTF-8 characters; 0 named declarations; 0 total `function` keyword tokens. </caption>
