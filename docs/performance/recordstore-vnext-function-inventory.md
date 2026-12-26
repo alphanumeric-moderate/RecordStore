@@ -1843,7 +1843,7 @@ Do not mark Task 1 complete until these gaps are resolved or explicitly scoped a
 
 ## Branch addition: RSConfig
 
-The branch adds `src/PlayerDataInitializer/RSConfig.luau` after the original 30-file main snapshot used by the tables above. It is 31 lines, starts with `--!strict`, returns one declarative table, and contains no function declarations or function-valued expressions. It is installed as the second public ModuleScript alongside `RecordStore.luau`. The inventory's historical 30-file function totals remain anchored to the original base commit; current branch inventory is therefore 31 source Luau files, with RSConfig contributing zero functions.
+The branch adds `src/PlayerDataInitializer/RSConfig.luau` after the original 30-file main snapshot used by the tables above. It is 30 newline-terminated lines, starts with `--!strict`, returns one declarative table, and contains no function declarations or function-valued expressions. It is installed as the second public ModuleScript alongside `RecordStore.luau`. The inventory's historical 30-file function totals remain anchored to the original base commit; current branch inventory is therefore 31 source Luau files, with RSConfig contributing zero functions.
 
 
 ## Disposition correction: legacy queue versus Mailbox V2
