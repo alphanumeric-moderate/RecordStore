@@ -3,7 +3,7 @@
 ## Snapshot
 
 - Source snapshot: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`.
-- PR design source snapshot: `bffed934ec250fef23e08a5b85cb88ce56262923`.
+- Latest implementation/test source head reviewed: `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
 - Latest documentation-only head at this inventory: `8dab848bb4357543629c3dc41d586fc0946ae0d3`.
 - Checked-in test scripts: 22 `tests/*.server.luau` files.
 - Benchmark and test-support scripts: 102 `bench/**/*.luau` files.
@@ -240,17 +240,14 @@ On the unchanged source snapshot, these runs completed successfully:
 | RecordStore Update Latency | `51872925878` | Workflow success; the CodSpeed WallTime values were flagged unreliable outside Macro Runner |
 | Bencher Continuous Benchmarks | `51872925907` | Success; offline scheduler/stream diagnostics |
 
-On the latest documentation-only head `8dab848bb4357543629c3dc41d586fc0946ae0d3`, the latest observed status was:
+On implementation head `2bf704332bcb6461429c0febafb658cdcde8c4f1`, the following checks completed:
 
-| Workflow | Run ID | Observed status |
+| Workflow | Run ID | Result |
 |---|---:|---|
-| Luau Type Check | `51876080982` | Success |
-| Luau Regression Tests | `51876081001` | In progress |
-| RecordStore Update Latency | `51876081023` | In progress |
-| Bencher Continuous Benchmarks | `51876080975` | In progress |
-| CodSpeed CPU Simulation | `51876080978` | In progress |
+| Luau Type Check | `51924890980` | Success |
+| Luau Regression Tests | `51924890990` | Success; all 32 workflow steps passed |
 
-Do not treat in-progress runs as passed. Skipped CodSpeed scenarios are not results. No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign.
+The Type Check includes strict source analysis, full-source and two-module Rojo builds, and fixture evaluation. The Regression workflow includes the actual packaged RSConfig test and complete v3 sidecar-preservation test. RecordStore Update Latency, Bencher Continuous Benchmarks and CodSpeed CPU Simulation were still running at the last check; no result is claimed for them here. Skipped CodSpeed scenarios are not results. No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign.
 
 ## Work still required for Task 1
 
@@ -272,4 +269,4 @@ Neither document completes a parser-backed closure inventory, nor does it prove 
 
 ## Latest branch test-count delta
 
-The main source baseline had 22 checked-in regression scripts. The current branch adds `RecordStore_RSConfigRegression.server.luau` and `RecordStore_V3SidecarPreservationRegression.server.luau`, for 24 total. The main Lune runner syntax-compiles 62 unique paths and executes 29 `RobloxShim.run_script` calls. The two new tests are added to both `tests.project.json` and the Lune runner. Their CI result on the current head remains pending until the queued workflow completes.
+The main source baseline had 22 checked-in regression scripts. The current branch adds `RecordStore_RSConfigRegression.server.luau` and `RecordStore_V3SidecarPreservationRegression.server.luau`, for 24 total. The main Lune runner syntax-compiles 62 unique paths and executes 29 `RobloxShim.run_script` calls. The two new tests are added to both `tests.project.json` and the Lune runner. Their CI result passed on implementation head `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
