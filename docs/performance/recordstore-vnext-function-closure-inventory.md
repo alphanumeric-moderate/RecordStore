@@ -3,7 +3,7 @@
 ## Snapshot and counting method
 
 - Repository: `alphanumeric-moderate/RecordStore`
-- Source tree SHA: `cf98b61a1f021aad77da52371ddbd841662be824` (source files are unchanged from main at `f9d7295095c4ea63d695524c8526fb798ba54f50`).
+- Source baseline: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`; token-aware scan covers the 30 original `src/` Luau files on that baseline. The redesign branch adds `RSConfig.luau`, which is separately recorded below.
 - Files scanned: 30 Luau files below `src/`.
 - Scanner: token-aware lexical pass over source blobs. It ignores line comments, long comments, quoted strings, and long-bracket strings, and identifies executable `function` keywords and their source lines. Named declarations are recognized from a function name followed by optional generic parameters and an argument list. Other executable function expressions are classified separately.
 - This is **not an AST or full Luau parser**. The scanner does not resolve scopes or bind a function expression to its assigned variable, and it does not parse code interpolations inside backtick strings. It is more complete than a line-anchored regex, but the final audit must use parser/AST support if function binding, parent/child scope, or body-level control-flow evidence is required.
@@ -18,7 +18,7 @@
 | Named function declarations | 1,376 |
 | Anonymous / function-valued expressions | 632 |
 
-The count of expressions is based on lexical function syntax. The core file's expression locations were re-scanned independently after detecting a two-entry omission in the initial inventory table. It includes callbacks, inline handlers, and functions assigned through function expressions. It should not be interpreted as 630 uniquely capturing closures at runtime: Luau may cache eligible closures, and the source-level expression count is not an allocation count.
+The count of expressions is based on lexical function syntax. The core file's expression locations were re-scanned independently after detecting a two-entry omission in the initial inventory table. It includes callbacks, inline handlers, and functions assigned through function expressions. It should not be interpreted as 632 unique runtime closure allocations: Luau may cache eligible closures, and the source-level expression count is not an allocation count.
 
 ## Per-file inventory
 
@@ -73,3 +73,8 @@ The final column lists the starting source lines of every function expression th
 - Generate call edges where static resolution is possible; annotate dynamic callbacks, event registrations, injected handlers and service adapters manually.
 - Complete body-level disposition and evidence for the named declarations already indexed.
 - Profile only the functions on a demonstrated hot path. Do not treat source count or nested function depth as an optimization target by itself.
+
+
+## Current redesign-branch addition
+
+The branch adds `src/PlayerDataInitializer/RSConfig.luau` (31 lines). It begins with `--!strict`, contains a declarative return table, and has zero `function` keywords or function-valued expressions. Current branch source count is therefore 31 Luau files (30-file base snapshot + RSConfig); the aggregate above remains tied to the base snapshot so comparisons against main are reproducible.
