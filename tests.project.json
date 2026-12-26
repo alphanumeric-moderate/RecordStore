@@ -7,6 +7,9 @@
       "RecordStore": {
         "$path": "src/PlayerDataInitializer/RecordStore.luau"
       },
+      "RSConfig": {
+        "$path": "src/PlayerDataInitializer/RSConfig.luau"
+      },
       "IntegerInfinityValue": {
         "$path": "src/PlayerDataInitializer/IntegerInfinityValue.luau"
       },
@@ -30,6 +33,12 @@
       },
       "RecordStoreLegacyPayloadRegression": {
         "$path": "tests/RecordStore_LegacyPayloadRegression.server.luau"
+      },
+      "RecordStoreRSConfigRegression": {
+        "$path": "tests/RecordStore_RSConfigRegression.server.luau"
+      },
+      "RecordStoreV3SidecarPreservationRegression": {
+        "$path": "tests/RecordStore_V3SidecarPreservationRegression.server.luau"
       },
       "CodeNumFormattingRegression": {
         "$path": "tests/CodeNumFormattingRegression.server.luau"

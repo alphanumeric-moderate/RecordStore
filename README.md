@@ -6,31 +6,103 @@ RecordStore is a server-side Roblox Luau persistence module.
 
 ## Install in Roblox Studio
 
-The Rojo projects map `src/PlayerDataInitializer` to a Script named `ServerScriptService.PlayerDataInitializer`. Its child ModuleScripts include `PlayerData`, `PlayerDataCore`, `RecordStore`, `IntegerInfinityValue`, `CodeNumFormatter` and `CodeNumValue`. The scheduler and Mailbox V2 implementations are embedded in `RecordStore.luau`. CodeNum 0.6.0 is included at `src/CodeNum` and mapped to `ReplicatedStorage.CodeNum`.
-
-**`CodeNum` must be a ModuleScript at `ReplicatedStorage.CodeNum`.** The CodeNum module is outside `PlayerDataInitializer`; `CodeNumFormatter` resolves it from `ReplicatedStorage`, while `CodeNumValue` is a child of `PlayerDataInitializer`.
-
-Use `default.project.json` for the standard setup. The initializer starts the shared controller and registers `BindToClose` shutdown handling. Use exactly one initializer.
-
-For manual Studio installation, preserve the hierarchy below. Create each `.luau` source as a `ModuleScript`, except `init.server.luau`, which is the source of the normal server `Script` named `PlayerDataInitializer`.
+The default Rojo project installs exactly two ModuleScripts under `ServerScriptService.RecordStore`:
 
 ```text
 ServerScriptService
-└── PlayerDataInitializer (Script; source: init.server.luau)
-    ├── PlayerData (ModuleScript; PlayerData.luau)
-    ├── PlayerDataCore (ModuleScript; PlayerDataCore.luau)
-    ├── RecordStore (ModuleScript; RecordStore.luau)
-    ├── IntegerInfinityValue (ModuleScript; IntegerInfinityValue.luau)
-    ├── CodeNumFormatter (ModuleScript; CodeNumFormatter.luau)
-    └── CodeNumValue (ModuleScript; CodeNumValue.luau)
-
-ReplicatedStorage
-└── CodeNum (ModuleScript; source: src/CodeNum/init.luau)
+└── RecordStore (Folder)
+    ├── RecordStore (ModuleScript; src/PlayerDataInitializer/RecordStore.luau)
+    └── RSConfig (ModuleScript; src/PlayerDataInitializer/RSConfig.luau)
 ```
 
-Do not put `CodeNum` inside `PlayerDataInitializer`. Its module must be named exactly `ReplicatedStorage.CodeNum`. Keep `CodeNumFormatter` and `CodeNumValue` as children of the single `PlayerDataInitializer` Script. Use a separate test place or Studio session for compatibility testing.
+There is no initializer Script, PlayerData controller, ValueBase adapter, CodeNum runtime, or required third ModuleScript in the default package. The application owns its PlayerAdded/PlayerRemoving and leaderstats integration. RecordStore registers its bounded `BindToClose` handling when its ModuleScript is required.
 
-**Recommended setup with Rojo:** from the repository root, run `rojo serve default.project.json`, open the place in Studio, connect using the Rojo Studio plugin, and sync. The existing project file maps `src/PlayerDataInitializer` and `src/CodeNum` into the hierarchy shown above. To produce a place/model file instead, run `rojo build default.project.json -o RecordStore.rbxlx`.
+`RSConfig.luau` is the single declarative configuration surface. It contains the DataStore name, scope, profile-key prefix, default profile data and schema version, and the supported core options. The checked-in settings preserve the current PlayerDataCore store identity (`PlayerData_Test1`, scope `global`, key prefix `Player_`) so the example does not silently point at a new DataStore. Change these values only as an intentional storage migration.
+
+A minimal server bootstrap using the current constructor is:
+
+```luau
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local package = ServerScriptService:WaitForChild("RecordStore")
+local RecordStore = require(package:WaitForChild("RecordStore"))
+local RSConfig = require(package:WaitForChild("RSConfig"))
+
+local records = {}
+local opening = {}
+
+local function open_player(player: Player)
+    if records[player] ~= nil or opening[player] then
+        return
+    end
+
+    opening[player] = true
+
+    local record = RecordStore.new(RSConfig, tostring(player.UserId), {
+        user_ids = { player.UserId },
+    })
+    local status, message = record:Open()
+
+    opening[player] = nil
+
+    if status ~= "created" and status ~= "loaded" and status ~= "already_open" then
+        if player.Parent == Players then
+            player:Kick("Your data could not be loaded safely.")
+        end
+        warn("RecordStore Open failed:", player.UserId, status, message)
+        return
+    end
+
+    if player.Parent ~= Players then
+        close_record(player, record)
+        return
+    end
+
+    records[player] = record
+end
+
+local function close_record(player: Player, record: RecordStore.Record)
+    local deadline = os.clock() + 10
+    local status, message
+    repeat
+        status, message = record:Close()
+        if status ~= "busy" then
+            break
+        end
+        task.wait(0.1)
+    until os.clock() >= deadline
+
+    if status ~= "closed" then
+        warn("RecordStore Close was not confirmed:", player.UserId, status, message)
+    end
+end
+
+local function close_player(player: Player)
+    local record = records[player]
+    records[player] = nil
+
+    if record ~= nil then
+        task.spawn(close_record, player, record)
+    end
+end
+
+Players.PlayerAdded:Connect(function(player)
+    task.spawn(open_player, player)
+end)
+
+Players.PlayerRemoving:Connect(close_player)
+
+for _, player in Players:GetPlayers() do
+    task.spawn(open_player, player)
+end
+```
+
+This bootstrap uses the additive config-first constructor. The existing four-argument constructor remains supported for compatibility. Player lifecycle wiring is application code; the RecordStore module handles its own server shutdown binding.
+
+If `Close()` returns `busy`, the helper retries the same in-memory handle a bounded number of times. If it returns `unknown`, do not issue a new logical close/write: the core retains the original release operation ID and automatically reconciles its uncertain outcome. Any non-`closed` result is surfaced through a warning rather than reported as a confirmed release.
+
+**Recommended setup with Rojo:** from the repository root, run `rojo serve default.project.json`, open the place in Studio, connect using the Rojo Studio plugin, and sync. To produce a place/model file instead, run `rojo build default.project.json -o RecordStore.rbxlx`.
 
 ## Non-finite numeric values
 
@@ -99,8 +171,8 @@ Durable event streams are exposed by the main `RecordStore` ModuleScript. They a
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
 local ServerScriptService = game:GetService("ServerScriptService")
-local initializer = ServerScriptService:WaitForChild("PlayerDataInitializer")
-local RecordStore = require(initializer:WaitForChild("RecordStore"))
+local package = ServerScriptService:WaitForChild("RecordStore")
+local RecordStore = require(package:WaitForChild("RecordStore"))
 local DurableStreams = RecordStore.DurableStreams
 
 local store = DataStoreService:GetDataStore("ApplicationEventStreams", "global")
@@ -225,7 +297,9 @@ transport:Close()
 
 The transport hashes stream/partition identities before calling MessagingService, validates the complete encoded envelope against a 1,024-byte default limit, and returns `unknown` when a publish call throws because the hint may already have been delivered. Hints may be lost, duplicated, delayed, or reordered. They are never a durability or ordering mechanism. The stream is the source of truth; MemoryStore is not used.
 
-## PlayerData modules
+## Optional application and compatibility modules
+
+These files remain in the repository for existing application integrations and regression coverage, but they are not included in the default two-ModuleScript package. They are not automatic dependencies of RecordStore. A consuming game must deliberately install and own any required application integration. These modules are candidates for externalization or retirement during the remainder of the redesign.
 
 The repository also includes:
 
@@ -243,12 +317,11 @@ The repository also includes:
 - `src/CodeNum/init.luau`: the project's CodeNum 0.6.0 module, with native-number fast paths, scientific `Wide` values, bounded multiprecision decimal `Precise` values, exact decimal exponents, and reusable arithmetic registers.
 - `src/PlayerDataInitializer/init.server.luau`: a standard Script that starts the controller and shuts it down from `BindToClose`.
 
-### PlayerData.Set API
+### Legacy PlayerData.Set API
 
-The Rojo project maps `src/PlayerDataInitializer/PlayerData.luau` to a shared `ServerScriptService.PlayerDataInitializer.PlayerData` ModuleScript.
-Use the included `src/PlayerDataInitializer/init.server.luau` Script (mapped as `PlayerDataInitializer` in
-`examples.project.json`) to start the controller and shut it down safely. Gameplay Scripts require the
-same ModuleScript, so they share one controller and persistence queue.
+This section documents the existing application integration only. It is not part of the default install and will be migrated or removed as the two-module API is completed.
+
+The current `examples.project.json` mirrors the default two-ModuleScript package and does not install these legacy PlayerData modules. The PlayerData snippets below are historical migration references only. A game that still uses this integration must own and map the required application modules and initializer outside the default RecordStore package.
 
 The `PlayerDataInitializer` Script initializes the shared controller from its child `PlayerData` ModuleScript:
 
@@ -261,8 +334,7 @@ game:BindToClose(function()
 end)
 ```
 
-Use exactly one initializer. The example project already includes this Script as PlayerDataInitializer;
-do not add a second initializer when using that project.
+Use exactly one initializer. This legacy integration is not included in the default package project. Install and wire it only in a separate application-owned compatibility project.
 
 ```lua
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -388,7 +460,7 @@ The wake-up adapter is not a profile-save accelerator: it only signals Mailbox V
 
 ## Rojo
 
-Build the standard production place, including `PlayerDataInitializer`:
+Build the default two-ModuleScript package:
 
 ```sh
 rojo build default.project.json -o RecordStore.rbxlx
@@ -410,7 +482,9 @@ This project intentionally omits `ServerScriptService.CodeNumValue` while keepin
 
 Regression scripts use `RecordStore.Mock`; they do not read or write live DataStore records.
 
-## Advanced server-local scheduler
+## Legacy advanced server-local scheduler
+
+This section documents the current embedded scheduler API. The vNext redesign proposes removing its public policy/rollout controls and keeping scheduling private to RecordStore. The current source implementation has not been changed yet.
 
 RecordStore includes an advanced **opt-in** server-local scheduler. It is disabled by
 default so an existing experience can explicitly review policy and enable the new
@@ -798,7 +872,7 @@ These operations can read and update the source outbox while the source `Record`
 
 ### Unified service entry point
 
-The optional service modules are exposed through `RecordStoreServices.new(record_store, options?)`. Keep the core and registry as separate ModuleScripts: this avoids require cycles because several adapters depend on core RecordStore types. Constructing the bundle explicitly loads the optional modules and creates a V2 facade bound to the supplied core and its embedded Mailbox V2.
+The legacy optional service modules are exposed through `RecordStoreServices.new(record_store, options?)`. They are not included in the default two-ModuleScript package and are not supported by the default project mapping. This section documents their current source API for compatibility review only; the redesign plans to externalize or remove these services. Constructing the bundle explicitly loads the optional modules and creates a V2 facade bound to the supplied core and its embedded Mailbox V2.
 
 ```lua
 local initializer = game:GetService("ServerScriptService"):WaitForChild("PlayerDataInitializer")

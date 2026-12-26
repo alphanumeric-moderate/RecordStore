@@ -97,6 +97,7 @@ local Instance = table.freeze({
 })
 
 local loaded_module: any = nil
+local loaded_rs_config: any = nil
 local loaded_scheduler_module: any = nil
 local loaded_mailbox_module: any = nil
 local loaded_receipt_processor: any = nil
@@ -123,6 +124,7 @@ local loaded_maintenance_runner: any = nil
 local loaded_maintenance_datastore_adapter: any = nil
 
 local RecordStoreInstance = table.freeze({ Name = "RecordStore", ClassName = "ModuleScript" })
+local RSConfigInstance = table.freeze({ Name = "RSConfig", ClassName = "ModuleScript" })
 local RecordStoreServicesInstance = table.freeze({ Name = "RecordStoreServices", ClassName = "ModuleScript" })
 local RecordStoreV2Instance = table.freeze({ Name = "RecordStoreV2", ClassName = "ModuleScript" })
 local RecordStoreV2AccelerationInstance = table.freeze({ Name = "RecordStoreV2Acceleration", ClassName = "ModuleScript" })
@@ -214,6 +216,18 @@ local function load_record_store(source_path: string?): any
 	})
 	loaded_module = chunk()
 	return loaded_module
+end
+
+local function load_rs_config(): any
+	if loaded_rs_config ~= nil then
+		return loaded_rs_config
+	end
+	local chunk = luau.load(fs.readFile("src/PlayerDataInitializer/RSConfig.luau"), {
+		debugName = "RSConfig",
+		environment = Shim.environment,
+	})
+	loaded_rs_config = chunk()
+	return loaded_rs_config
 end
 
 local function load_recordstore_v2(): any
@@ -459,6 +473,7 @@ end
 
 local ServerScriptService = {
 	RecordStore = RecordStoreInstance,
+	RSConfig = RSConfigInstance,
 	PlayerDataInitializer = PlayerDataInitializer,
 	WaitForChild = function(self, name: string)
 		local child = self[name]
@@ -501,6 +516,7 @@ local game = {
 
 local function shim_require(target: any)
 	if target == RecordStoreInstance then return load_record_store() end
+	if target == RSConfigInstance then return load_rs_config() end
 	if target == RecordStoreServicesInstance then return load_recordstore_services() end
 	if target == RecordStoreV2AccelerationInstance then return load_recordstore_v2_acceleration() end
 	if target == RecordStoreMaintenanceRunnerInstance then return load_maintenance_runner() end
