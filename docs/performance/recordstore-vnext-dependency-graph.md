@@ -3,10 +3,10 @@
 ## Snapshot and method
 
 - Repository: `alphanumeric-moderate/RecordStore`
-- Reviewed tree: PR source snapshot `bffed934ec250fef23e08a5b85cb88ce56262923` (the documentation-only branch retains this source unchanged).
-- Scope: all 30 `.luau` files under `src/`.
+- Reviewed tree: current PR branch at `5ac1392deab41b44a0002c1ab505a6897ecf4b20` (source inventory includes the additive `RSConfig.luau`).
+- Scope: all 31 `.luau` files under `src/` (the original 30-file baseline plus `RSConfig.luau`).
 - Method: each source blob was inspected for literal `require(...)` expressions, including `script.Parent.Module` and `script.Parent:WaitForChild("Module")` forms. The scanner records file/line/argument, then resolves the direct parent-child module name against the source tree. Dependency injection and plain child Script references are recorded separately.
-- Result: 36 static require edges across 12 requiring source modules; 18 source files have no direct ModuleScript require edge.
+- Result: 38 statically resolved ModuleScript require edges across 13 requiring source modules; 18 source files have no direct ModuleScript require edge. This includes lazy `require` calls inside `CodeNumValue` and `PlayerDataCore`.
 
 This is the repository-local dependency graph. It does not include dependencies loaded through external game scripts, string-based dynamic asset loading, packages installed only in consuming games, or modules outside this repository.
 
@@ -18,6 +18,8 @@ This is the repository-local dependency graph. It does not include dependencies 
 | `PlayerDataCore.luau` | 6 | `RecordStore` | Eager direct require |
 | `PlayerDataCore.luau` | 7 | `IntegerInfinityValue` | Eager direct require |
 | `PlayerDataCore.luau` | 63 | `CodeNumValue` | Lazy require in the CodeNumValue factory loader |
+| `PlayerDataCore.luau` | 113 | `CodeNumFormatter` | Lazy require in the formatter loader |
+| `CodeNumValue.luau` | 104 | `CodeNumFormatter` | Lazy require in `resolve_formatter` |
 | `PlayerDataErasure.luau` | 8 | `RecordStore` | Eager direct require |
 | `PlayerDataErasure.luau` | 9 | `RecordStoreV2` | Eager direct require |
 | `PlayerDataErasureManifestBinding.luau` | 3 | `RecordStore` | `WaitForChild` followed by require |
@@ -59,6 +61,7 @@ PlayerData
       -> RecordStore
       -> IntegerInfinityValue
       -> CodeNumValue (lazy)
+      -> CodeNumFormatter (lazy)
 
 PlayerDataErasure
   -> RecordStore
@@ -88,6 +91,9 @@ RecordStoreOutboxConsumerAdapter
 
 RecordStoreOutboxMailboxAdapter
   -> RecordStore
+
+CodeNumValue
+  -> CodeNumFormatter (lazy)
 
 RecordStoreServices
   -> RecordStoreV2
@@ -119,10 +125,10 @@ RecordStoreServices
 |---|---|
 | `src/CodeNum/init.luau` | None |
 | `src/PlayerDataInitializer/CodeNumFormatter.luau` | None |
-| `src/PlayerDataInitializer/CodeNumValue.luau` | None |
+| `src/PlayerDataInitializer/CodeNumValue.luau` | CodeNumFormatter (lazy) |
 | `src/PlayerDataInitializer/IntegerInfinityValue.luau` | None |
 | `src/PlayerDataInitializer/PlayerData.luau` | PlayerDataCore |
-| `src/PlayerDataInitializer/PlayerDataCore.luau` | RecordStore, IntegerInfinityValue, CodeNumValue (lazy) |
+| `src/PlayerDataInitializer/PlayerDataCore.luau` | RecordStore, IntegerInfinityValue, CodeNumValue (lazy), CodeNumFormatter (lazy) |
 | `src/PlayerDataInitializer/PlayerDataErasure.luau` | RecordStore, RecordStoreV2 |
 | `src/PlayerDataInitializer/PlayerDataErasureManifestBinding.luau` | RecordStore |
 | `src/PlayerDataInitializer/PurchaseAuthorityMigrationRunner.luau` | RecordStore |
@@ -133,6 +139,7 @@ RecordStoreServices
 | `src/PlayerDataInitializer/PurchaseInventoryManifest.luau` | None |
 | `src/PlayerDataInitializer/PurchaseReceiptProcessor.luau` | RecordStore |
 | `src/PlayerDataInitializer/RecordStore.luau` | None |
+| `src/PlayerDataInitializer/RSConfig.luau` | None |
 | `src/PlayerDataInitializer/RecordStoreApplicationInventory.luau` | None |
 | `src/PlayerDataInitializer/RecordStoreMailboxV2Migration.luau` | None |
 | `src/PlayerDataInitializer/RecordStoreMailboxV2MigrationAdapter.luau` | None |
@@ -155,7 +162,7 @@ RecordStoreServices
 - `RecordStoreV2Acceleration` receives service/storage adapters by configuration; no ModuleScript require edge was found in its source.
 - Maintenance, purchase and entitlement components often accept store/service adapters through constructor parameters and therefore have no import edge even though they depend on Roblox APIs or injected interfaces.
 - `init.server.luau` references the child Script `PlayerData`; it does not call ModuleScript `require`.
-- `PlayerDataCore` lazily requires CodeNumValue at line 63, so the numeric Value adapter is deferred until requested.
+- `PlayerDataCore` lazily requires CodeNumValue at line 63 and CodeNumFormatter at line 113. `CodeNumValue` also lazily requires CodeNumFormatter at line 104. The `CodeNumValue` factory separately resolves `ReplicatedStorage.CodeNum` by name before dynamically requiring it; this runtime lookup is not a statically resolvable local `script.Parent` edge.
 
 ## Architectural implications
 
