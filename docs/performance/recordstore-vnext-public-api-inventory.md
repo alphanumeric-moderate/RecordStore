@@ -10,7 +10,7 @@
 - Main implementation: `src/PlayerDataInitializer/RecordStore.luau`
 - This is an exact source-surface inventory, not a final API design and not an external-consumer report.
 
-The original main snapshot exports 48 Luau types. The current branch adds `Config` and `ProfileOverrides`, bringing the current type count to 50. It retains the 58-member `Record` instance type (9 state/data fields and 49 methods), a `RecordStore` module table, a `Mock` table, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging utility objects. The public module is frozen before return; its `_internals` and `_scheduler_runtime` fields are removed with `rawset`. The root currently exposes 23 names, including two diagnostic accessors assigned inside Mock initialization. The nested services are module exports, not separate required ModuleScripts.
+The original main snapshot exports 48 Luau types. The current branch adds `Config` and `ProfileOverrides`, bringing the current type count to 50. It retains the 58-member `Record` instance type (9 state/data fields and 49 methods), a `RecordStore` module table, a `Mock` table, and embedded Mailbox/Streams/Publisher/Worker/TransientMessaging utility objects. The public module is frozen before return; its temporary `_internals` and `_scheduler_runtime` fields are removed before return. The current source has 41 root module exports: 21 direct property assignments and 20 public function declarations, including history, quarantine/erasure, scheduler administration, and lifecycle/diagnostic entry points. Nested service tables are exports on this same module, not separate required ModuleScripts.
 
 All dispositions below are **preliminary**. A function or type being targeted for removal does not prove no external consumer exists. Task 2 must map every external caller and specify replacement/migration before changing the API.
 
@@ -39,10 +39,29 @@ All dispositions below are **preliminary**. A function or type being targeted fo
 | `MailboxV2` | Embedded durable mailbox factory and related APIs | Remove as explicit redesign target |
 | `is_retryable_result` | Result-code classification helper | Keep if useful to callers; otherwise internalize |
 | `get_diagnostic_code` | Diagnostic code lookup | Keep if part of the supported diagnostics contract |
+| `read_async` | Read a profile snapshot without opening a session | Keep as a bounded, read-only core operation; preserve validation and backend budget rules |
+| `list_versions_async` | List DataStore version history | Keep only if version-history access remains a supported core capability; otherwise externalize without changing persisted profile formats |
+| `get_version_async` | Read a specific historical version | Same decision as `list_versions_async`; no write authority |
+| `get_version_at_time_async` | Read the version at a timestamp | Same decision as `list_versions_async`; retain bounded pagination/version limits |
+| `get_quarantine_fence_status_async` | Inspect quarantine write-fence status | Externalize operational workflow only after replacement ownership is defined; preserve existing fence reads |
+| `quarantine_profile_writes_async` | Install a profile write quarantine fence | Externalize only with an explicit migration path; do not remove write-fencing semantics |
+| `mark_quarantine_release_pending_async` | Mark a fence for staged release | Externalize with quarantine operations; preserve fail-closed transition checks |
+| `release_quarantine_fence_async` | Release a quarantine write fence | Externalize with quarantine operations; preserve generation/revision ownership checks |
+| `get_erasure_status_async` | Inspect durable erasure progress | Externalize if erasure orchestration leaves the core; preserve active erasure write barriers and markers |
+| `erase_user_data_async` | Execute the core erasure writer path | Externalize only with a proven replacement for write fencing, coverage verification and replay recovery |
+| `purge_erased_versions_async` | Purge historical versions after erasure | Externalize as an operations adapter; retain its coverage/eligibility checks in the replacement |
+| `configure_scheduler_policy` | Change scheduler policy | Keep as a compatibility entry point during the internal scheduler redesign; do not expose queue internals in RSConfig |
+| `configure_scheduler_rollout` | Change scheduler rollout/shadow policy | Keep as a compatibility entry point until all callers have migrated |
+| `set_scheduler_enabled` | Enable or disable scheduler administration | Keep as a compatibility entry point; define its shutdown/admission interaction |
+| `schedule_work` | Submit a work item to the current public scheduler | Keep only as a compatibility facade while its callers are identified; new application APIs should not depend on scheduler internals |
+| `get_scheduler_snapshot` | Read scheduler counters and state | Keep or simplify as read-only diagnostics; bound output size |
+| `compare_scheduler_shadow` | Read scheduler shadow comparison | Keep only as diagnostic compatibility while shadow scheduling is retired |
+| `replay_scheduler_trace` | Replay a scheduler trace for diagnosis | Externalize or retire after proving no supported consumer uses it; it must not affect production persistence state |
+
 | `get_server_id` | Return the current server JobId | Keep only as a diagnostic identity accessor; it grants no authority |
 | `is_shutting_down` | Report process shutdown state | Keep as lifecycle diagnostics; it grants no authority |
 
-The 21 direct public assignments are at source lines 14,210; 18,577; 20,481; 20,888; 20,901; 21,339; 21,346; 21,695; 21,703–21,705; 21,843; 21,885; and 26,607–26,614. Two additional public function declarations inside the Mock initialization block assign `RecordStore.get_server_id` and `RecordStore.is_shutting_down` at lines 22,262 and 22,266. This gives 23 root exports. `_internals` is temporarily assigned at line 18,633 but removed before module return; `_scheduler_runtime` is likewise removed. No public raw scheduler controls are exported.
+The 21 direct public property assignments are at source lines 14,210; 18,572; 20,476; 20,883; 20,896; 21,334; 21,341; 21,690; 21,698–21,700; 21,841; 21,883; and 26,605–26,612. The 20 public function declarations are at lines 12,350; 12,489; 12,577; 12,650; 13,664; 13,673; 13,690; 13,707; 13,720; 13,730; 13,744; 18,123; 18,128; 18,154; 18,161; 18,199; 18,218; 18,222; 22,265; and 22,269. Together these are 41 root exports. `_internals` is temporarily assigned at line 18,628 but removed before module return; `_scheduler_runtime` is also removed. The scheduler policy/rollout functions are public compatibility entry points today; the internal queue representation and request governor are not exported.
 
 ## 2. Record instance contract
 
@@ -106,7 +125,7 @@ The current exported `Record` type has 58 members. The first nine are data/state
 | `Delete` | Tombstone/delete a profile | Keep only with explicit non-resurrection/fencing semantics |
 | `Stats` | Return record counters/state summary | Simplify or retain as read-only diagnostics |
 
-The authoritative signatures are in the `export type Record` block at lines 7,924–8,014 of the current source. The table records every name; Task 2 must create the full signature matrix including parameter optionality, callback contracts, yielding, return unions and copy guarantees. The proposed config-first constructor is additive; the existing four-argument constructor and `Open(default_data, recreate?)` remain supported.
+The authoritative signatures are in the `export type Record` block at lines 7,938–7,997 of the current source. The table records every name; Task 2 must create the full signature matrix including parameter optionality, callback contracts, yielding, return unions and copy guarantees. The proposed config-first constructor is additive; the existing four-argument constructor and `Open(default_data, recreate?)` remain supported.
 
 ## 3. Current constructor options
 
@@ -138,7 +157,7 @@ The current `Options` type contains the following fields:
 | `on_message` | Message callback | Replace or align with fixed-shard transport |
 | `on_queue_message`, `on_queue_message_async` | Durable queue callbacks | Keep with the separate legacy queue API |
 
-The current options type is defined at source lines 7,621–7,651. This is not an endorsement of the existing constructor shape. The target `RSConfig.luau` should be a small declarative table, with runtime validation and normalization entirely inside the core ModuleScript.
+The current options type is defined at source lines 7,621–7,655. This is not an endorsement of the existing constructor shape. The target `RSConfig.luau` should be a small declarative table, with runtime validation and normalization entirely inside the core ModuleScript.
 
 ## 4. Mock API
 
