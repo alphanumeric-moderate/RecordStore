@@ -34,6 +34,9 @@
       "RecordStoreRSConfigRegression": {
         "$path": "tests/RecordStore_RSConfigRegression.server.luau"
       },
+      "RecordStoreV3SidecarPreservationRegression": {
+        "$path": "tests/RecordStore_V3SidecarPreservationRegression.server.luau"
+      },
       "CodeNumFormattingRegression": {
         "$path": "tests/CodeNumFormattingRegression.server.luau"
       },
