@@ -7654,6 +7654,19 @@ export type Options = {
 	on_queue_message_async: ((string, JsonValue?, number, string, string, number, unknown) -> (boolean, string?))?,
 }
 
+export type Config = {
+	store_name: string,
+	scope: string,
+	key_prefix: string,
+	default_data: JsonValue,
+	options: Options,
+}
+
+export type ProfileOverrides = {
+	user_ids: { number }?,
+	metadata: Metadata?,
+}
+
 
 type Tombstone = {
 	deleted_at: number,
@@ -7859,6 +7872,7 @@ type InternalState = {
 	pending_open_token: string?,
 	pending_open_write_id: string?,
 	pending_open_default_data: JsonValue?,
+	configured_default_data: JsonValue?,
 	name: string,
 	scope: string,
 	key: string,
@@ -17702,12 +17716,16 @@ local function open(self: Record, default_data: JsonValue?, recreate: boolean?):
 	if state == nil then
 		return "invalid", "record does not exist"
 	end
-	local result, message = open_internal(state, default_data, recreate)
+	local effective_default_data = default_data
+	if effective_default_data == nil then
+		effective_default_data = state.configured_default_data
+	end
+	local result, message = open_internal(state, effective_default_data, recreate)
 	sync_public(self)
 	return normalize_result_code(result) or "unknown", message
 end
 
-local function make_record(name: string, scope: string, key: string, options: Options, mock: boolean, transact_engine: (Record, string, string, TransactionReducer, TransactionOptions?, string?, JsonValue?, { OutboxEventSpec }?) -> (JsonValue?, TransactionStatus, string?), transaction_status_engine: (Record, string, JsonValue) -> TransactionReceiptStatus, instance_id: string?, patch_method: (self: Record, operations: { PatchOperation }) -> (ResultCode, string?)): Record
+local function make_record(name: string, scope: string, key: string, options: Options, mock: boolean, transact_engine: (Record, string, string, TransactionReducer, TransactionOptions?, string?, JsonValue?, { OutboxEventSpec }?) -> (JsonValue?, TransactionStatus, string?), transaction_status_engine: (Record, string, JsonValue) -> TransactionReceiptStatus, instance_id: string?, patch_method: (self: Record, operations: { PatchOperation }) -> (ResultCode, string?), configured_default_data: JsonValue?): Record
 	local mode = if mock then "mock" else "live"
 	local id = if instance_id == nil
 		then HttpService:JSONEncode({ mode, name, scope, key })
@@ -17715,8 +17733,13 @@ local function make_record(name: string, scope: string, key: string, options: Op
 	local existing = records[id]
 	if existing ~= nil then
 		local existing_state = private[existing]
-		if existing_state ~= nil and existing_state.options.schema_version ~= options.schema_version then
-			error("record already exists locally with a different schema version", 2)
+		if existing_state ~= nil then
+			if existing_state.options.schema_version ~= options.schema_version then
+				error("record already exists locally with a different schema version", 2)
+			end
+			if existing_state.configured_default_data == nil and configured_default_data ~= nil then
+				existing_state.configured_default_data = configured_default_data
+			end
 		end
 		return existing
 	end
@@ -17768,6 +17791,7 @@ local function make_record(name: string, scope: string, key: string, options: Op
 		pending_open_token = nil,
 		pending_open_write_id = nil,
 		pending_open_default_data = nil,
+		configured_default_data = configured_default_data,
 		last_error_info = nil,
 		state = "closed",
 		data = nil,
@@ -21681,31 +21705,157 @@ end)();
 	RecordStore.get_mailbox_v2_migration_source_page_async = mailbox_v2_migration_production.get_mailbox_v2_migration_source_page_async
 end)(mailbox_v2_migration_api(false))
 
+local function prepare_config_arguments(
+	config: Config,
+	profile_id: string,
+	overrides: ProfileOverrides?
+): (string, string, string, Options, JsonValue)
+	if type(config) ~= "table" then
+		error("config must be a table", 3)
+	end
+	local allowed_config_fields: { [string]: boolean } = {
+		store_name = true,
+		scope = true,
+		key_prefix = true,
+		default_data = true,
+		options = true,
+	}
+	for field in config do
+		if type(field) ~= "string" or allowed_config_fields[field] ~= true then
+			error("config contains an unknown field: " .. tostring(field), 3)
+		end
+	end
+	if type(config.store_name) ~= "string" or config.store_name == "" or #config.store_name > 50 then
+		error("config.store_name must be 1 to 50 bytes", 3)
+	end
+	if type(config.scope) ~= "string" or #config.scope > 50 then
+		error("config.scope must be at most 50 bytes", 3)
+	end
+	if type(config.key_prefix) ~= "string" then
+		error("config.key_prefix must be a string", 3)
+	end
+	if type(profile_id) ~= "string" or profile_id == "" then
+		error("profile_id must be a non-empty string", 3)
+	end
+	if type(config.options) ~= "table" then
+		error("config.options must be a table", 3)
+	end
+	local physical_key = config.key_prefix .. profile_id
+	local valid_identity, identity_message = validate_store_identity(config.store_name, config.scope, physical_key)
+	if not valid_identity then
+		error(identity_message, 3)
+	end
+	local allowed_option_fields: { [string]: boolean } = {
+		schema_version = true,
+		migrations = true,
+		validator = true,
+		legacy_decoder = true,
+		user_ids = true,
+		metadata = true,
+		autosave_interval = true,
+		max_dirty_age_seconds = true,
+		durability_mode = true,
+		lease_recovery_enabled = true,
+		lease_duration = true,
+		lease_renewal = true,
+		retry_attempts = true,
+		operation_deadline = true,
+		shutdown_deadline = true,
+		shutdown_attempts = true,
+		budget_wait = true,
+		messaging_enabled = true,
+		takeover_enabled = true,
+		takeover_wait = true,
+		message_topic_prefix = true,
+		durable_queue_enabled = true,
+		transactional_operations_enabled = true,
+		queue_store_name = true,
+		queue_poll_interval = true,
+		queue_lease_duration = true,
+		queue_max_messages = true,
+		queue_max_bytes = true,
+		queue_max_attempts = true,
+		on_event = true,
+		on_message = true,
+		on_queue_message = true,
+		on_queue_message_async = true,
+	}
+	for field in config.options do
+		if type(field) ~= "string" or allowed_option_fields[field] ~= true then
+			error("config.options contains an unknown field: " .. tostring(field), 3)
+		end
+	end
+	local options = table.clone(config.options)
+	if overrides ~= nil then
+		if type(overrides) ~= "table" then
+			error("profile overrides must be a table", 3)
+		end
+		local allowed_override_fields: { [string]: boolean } = {
+			user_ids = true,
+			metadata = true,
+		}
+		for field in overrides do
+			if type(field) ~= "string" or allowed_override_fields[field] ~= true then
+				error("profile overrides contain an unknown field: " .. tostring(field), 3)
+			end
+		end
+		if overrides.user_ids ~= nil then
+			options.user_ids = overrides.user_ids
+		end
+		if overrides.metadata ~= nil then
+			options.metadata = overrides.metadata
+		end
+	end
+	local normalize_options = RecordStore._internals.normalize_options
+	local normalized_options, options_message = normalize_options(options)
+	if normalized_options == nil then
+		error(options_message or "config.options are invalid", 3)
+	end
+	local configured_default_data = copy_value(config.default_data)
+	if configured_default_data == nil then
+		error("config.default_data must be a valid JSON value", 3)
+	end
+	return config.store_name, config.scope, physical_key, normalized_options, configured_default_data
+end
+
 RecordStore.new = (function()
 	local patch_method = (RecordStore._internals :: any).patch :: (self: Record, operations: { PatchOperation }) -> (ResultCode, string?)
 	local normalize_options = RecordStore._internals.normalize_options
 	local transact_engine = RecordStore._internals.transact :: (Record, string, string, TransactionReducer, TransactionOptions?, string?, JsonValue?, { OutboxEventSpec }?) -> (JsonValue?, TransactionStatus, string?)
 	local transaction_status_engine = (RecordStore._internals :: { [string]: any }).get_transaction_status :: (Record, string, JsonValue) -> TransactionReceiptStatus
 	local start_scheduler: () -> () = ((RecordStore :: any)._scheduler_runtime).start
-	return function(name: string, scope: string, key: string, options: Options): Record
-	if closing then
-		error("RecordStore is shutting down", 2)
-	end
-	local valid_identity, identity_message = validate_store_identity(name, scope, key)
-	if not valid_identity then
-		error(identity_message, 2)
-	end
-	local normalized, options_message = normalize_options(options)
-	if normalized == nil then
-		error(options_message, 2)
-	end
-	local valid_options = normalized
-	if valid_options == nil then
-		error("normalized options are missing", 2)
-	end
-	local record = make_record(name, scope, key, valid_options, false, transact_engine, transaction_status_engine, nil, patch_method)
-	start_scheduler()
-	return record
+	return function(first: string | Config, second: string, third: string | ProfileOverrides | nil, fourth: Options?): Record
+		if closing then
+			error("RecordStore is shutting down", 2)
+		end
+		if type(first) == "string" then
+			if type(third) ~= "string" or fourth == nil then
+				error("legacy RecordStore.new requires name, scope, key, and options", 2)
+			end
+			local valid_identity, identity_message = validate_store_identity(first, second, third)
+			if not valid_identity then
+				error(identity_message, 2)
+			end
+			local normalized, options_message = normalize_options(fourth)
+			if normalized == nil then
+				error(options_message, 2)
+			end
+			local valid_options = normalized
+			if valid_options == nil then
+				error("normalized options are missing", 2)
+			end
+			local record = make_record(first, second, third, valid_options, false, transact_engine, transaction_status_engine, nil, patch_method)
+			start_scheduler()
+			return record
+		end
+		if type(third) == "string" or fourth ~= nil then
+			error("config RecordStore.new accepts config, profile_id, and optional profile overrides", 2)
+		end
+		local record_overrides: ProfileOverrides? = third
+		local name, scope, key, valid_options, configured_default_data = prepare_config_arguments(first, second, record_overrides)
+		local record = make_record(name, scope, key, valid_options, false, transact_engine, transaction_status_engine, nil, patch_method, configured_default_data)
+		start_scheduler()
+		return record
 	end
 end)()
 
@@ -21717,26 +21867,40 @@ RecordStore.Mock = (function()
 	local enqueue_mock = RecordStore._internals.enqueue_static.mock
 	local start_scheduler: () -> () = ((RecordStore :: any)._scheduler_runtime).start
 	local mock_client_sequence = 0
-	local function mock_new(name: string, scope: string, key: string, options: Options): Record
+	local function mock_new(first: string | Config, second: string, third: string | ProfileOverrides | nil, fourth: Options?): Record
 		if closing then
 			error("RecordStore is shutting down", 2)
 		end
-		local valid_identity, identity_message = validate_store_identity(name, scope, key)
-		if not valid_identity then
-			error(identity_message, 2)
+		if type(first) == "string" then
+			if type(third) ~= "string" or fourth == nil then
+				error("legacy RecordStore.Mock.new requires name, scope, key, and options", 2)
+			end
+			local valid_identity, identity_message = validate_store_identity(first, second, third)
+			if not valid_identity then
+				error(identity_message, 2)
+			end
+			local normalized, options_message = normalize_options(fourth)
+			if normalized == nil then
+				error(options_message, 2)
+			end
+			local valid_options = normalized
+			if valid_options == nil then
+				error("normalized options are missing", 2)
+			end
+			valid_options.messaging_enabled = false
+			valid_options.takeover_enabled = false
+			start_scheduler()
+			return make_record(first, second, third, valid_options, true, transact_engine, transaction_status_engine, nil, patch_method)
 		end
-		local normalized, options_message = normalize_options(options)
-		if normalized == nil then
-			error(options_message, 2)
+		if type(third) == "string" or fourth ~= nil then
+			error("config RecordStore.Mock.new accepts config, profile_id, and optional profile overrides", 2)
 		end
-		local valid_options = normalized
-		if valid_options == nil then
-			error("normalized options are missing", 2)
-		end
+		local record_overrides: ProfileOverrides? = third
+		local name, scope, key, valid_options, configured_default_data = prepare_config_arguments(first, second, record_overrides)
 		valid_options.messaging_enabled = false
 		valid_options.takeover_enabled = false
 		start_scheduler()
-		return make_record(name, scope, key, valid_options, true, transact_engine, transaction_status_engine, nil, patch_method)
+		return make_record(name, scope, key, valid_options, true, transact_engine, transaction_status_engine, nil, patch_method, configured_default_data)
 	end
 
 	local function mock_new_client(name: string, scope: string, key: string, options: Options): Record
