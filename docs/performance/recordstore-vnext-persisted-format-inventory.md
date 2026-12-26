@@ -136,7 +136,7 @@ The current RecordStore implementation includes an older queue service separate 
 
 Queue records include the owner tuple (store name, scope and profile key), messages, retry and replay metadata, timestamps and lock tokens. Version 3 also includes dead letters. The version-4 markers prevent legacy queue writes during migration or retirement. They are not a general profile-envelope version.
 
-The queue and migration APIs are explicit removal targets. The queue keys are still durable records. Do not delete `RecordStoreQueue`, remove markers, or reuse queue prefixes without an application-level decision. A safe first cut is to remove queue execution and writes from the new runtime while keeping a read-only inventory/retirement tool outside the core if the application still needs to inspect old keys.
+The legacy per-profile `RecordStoreQueue` APIs and formats are retained separately from Mailbox V2. Preserve queue reads, writes, processing, retry/dead-letter handling, callbacks, and the version-4 freeze/retirement-marker checks. Only the Mailbox V2 migration/import APIs and their adapters are explicit queue-adjacent removal targets. Do not delete `RecordStoreQueue` keys, remove markers, disable queue processing, or reuse queue prefixes in this redesign.
 
 ## 3. Embedded Mailbox V2
 
@@ -329,7 +329,7 @@ This baseline is for the source commit identified at the top of this document. I
 | Checked-in `tests/*.server.luau` regression scripts | 22 |
 | `bench/*.luau` benchmark/support scripts | 102 |
 | Main `RecordStore.luau` size | 1,066,471 bytes |
-| Main `RecordStore.luau` line count | 26,438 |
+| Main `RecordStore.luau` line count | 26,437 |
 | `RecordStoreV2.luau` size | 216,761 bytes |
 | `RecordStoreV2.luau` line count | 4,237 |
 | Line-anchored named-declaration/function-assignment rows across the 30 source files | 1,527 |
@@ -426,4 +426,4 @@ The Reserved application-data namespaces `__recordstore_` and `__recordstore_v2_
 
 ## Current redesign-branch source layout
 
-The persisted-format and source-size baseline tables above use the original 30-file main snapshot at `f9d7295095c4ea63d695524c8526fb798ba54f50`. The redesign branch adds one runtime ModuleScript, `src/PlayerDataInitializer/RSConfig.luau` (31 lines, `--!strict`, declarative table only). The current branch therefore contains 31 source Luau files: the original 29 ModuleScripts plus initializer Script, and the new RSConfig ModuleScript. The default Rojo project maps exactly two ModuleScripts; source file count and installed ModuleScript count are different measures.
+The persisted-format and source-size baseline tables above use the original 30-file main snapshot at `f9d7295095c4ea63d695524c8526fb798ba54f50`. The redesign branch adds one runtime ModuleScript, `src/PlayerDataInitializer/RSConfig.luau` (29 lines, `--!strict`, declarative table only). The current branch therefore contains 31 source Luau files: the original 29 ModuleScripts plus initializer Script, and the new RSConfig ModuleScript. The default Rojo project maps exactly two ModuleScripts; source file count and installed ModuleScript count are different measures.
