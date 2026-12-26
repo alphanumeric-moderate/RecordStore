@@ -173,7 +173,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 3780 | `CodeNum.isFinite` | retain | Keep CodeNum as an optional independently installed numeric codec; RecordStore must not require it at startup or by default. |
 | 3796 | `CodeNum.sign` | retain | Keep CodeNum as an optional independently installed numeric codec; RecordStore must not require it at startup or by default. |
 
-<caption> 3828 lines; 112671 UTF-8 characters; 140 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 3828 lines; 112671 UTF-8 characters; 140 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/CodeNumFormatter.luau`
 
@@ -189,7 +189,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 150 | `Formatter.format` | compatibility wrapper | Display formatting belongs to the optional CodeNum application adapter. |
 | 215 | `Formatter.getSuffixes` | compatibility wrapper | Display formatting belongs to the optional CodeNum application adapter. |
 
-<caption> 220 lines; 6747 UTF-8 characters; 9 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 220 lines; 6747 UTF-8 characters; 9 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/CodeNumValue.luau`
 
@@ -230,7 +230,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 841 | `CodeNumValue.set` | compatibility wrapper | Optional StringValue persistence codec; keep compatibility external to the core's two-module package. |
 | 846 | `CodeNumValue.toString` | compatibility wrapper | Optional StringValue persistence codec; keep compatibility external to the core's two-module package. |
 
-<caption> 851 lines; 26254 UTF-8 characters; 34 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 851 lines; 26254 UTF-8 characters; 34 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/IntegerInfinityValue.luau`
 
@@ -241,7 +241,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 51 | `IntegerInfinityValue.normalize` | compatibility wrapper | Optional app-facing NumberValue normalization; not required by core persistence. |
 | 59 | `IntegerInfinityValue.new` | compatibility wrapper | Optional app-facing NumberValue normalization; not required by core persistence. |
 
-<caption> 126 lines; 2706 UTF-8 characters; 4 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 126 lines; 2706 UTF-8 characters; 4 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PlayerData.luau`
 
@@ -249,7 +249,7 @@ The tables enumerate named function declarations and named function-valued assig
 |---:|---|---|---|
 | - | No named function declarations | compatibility wrapper | Convenience entry point delegates to PlayerDataCore; keep only as an app-owned example if needed. |
 
-<caption> 7 lines; 115 UTF-8 characters; 0 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 7 lines; 115 UTF-8 characters; 0 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PlayerDataCore.luau`
 
@@ -336,7 +336,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 2586 | `Transact` | compatibility wrapper | Player/leaderstats lifecycle is application integration, not a core dependency; preserve app behavior in an example or external adapter. |
 | 2595 | `GetTransactionStatus` | compatibility wrapper | Player/leaderstats lifecycle is application integration, not a core dependency; preserve app behavior in an example or external adapter. |
 
-<caption> 2610 lines; 86812 UTF-8 characters; 80 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 2610 lines; 86812 UTF-8 characters; 80 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PlayerDataErasure.luau`
 
@@ -353,7 +353,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 195 | `fence_user` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
 | 226 | `redact_or_delete_if_generation` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
 
-<caption> 300 lines; 12743 UTF-8 characters; 10 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 300 lines; 12743 UTF-8 characters; 10 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PlayerDataErasureManifestBinding.luau`
 
@@ -367,7 +367,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 110 | `normalize_runtime` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
 | 146 | `ErasureBinding.bind` | delete | Application-specific user-data inventory, writer fencing, and erasure orchestration are not part of the two-module storage core; preserve an app-owned integration outside the package if deployed. |
 
-<caption> 298 lines; 12324 UTF-8 characters; 7 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 298 lines; 12324 UTF-8 characters; 7 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PurchaseAuthorityMigrationRunner.luau`
 
@@ -392,7 +392,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 457 | `runner:GetStatusAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 | 481 | `runner:RunBatchAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 
-<caption> 754 lines; 31620 UTF-8 characters; 18 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 754 lines; 31620 UTF-8 characters; 18 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PurchaseDataStoreAuthority.luau`
 
@@ -426,7 +426,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 488 | `EraseRetainFenceAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 | 600 | `BackfillAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 
-<caption> 625 lines; 25026 UTF-8 characters; 27 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 625 lines; 25026 UTF-8 characters; 27 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PurchaseEntitlementDataStoreAuthority.luau`
 
@@ -466,7 +466,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 602 | `self:EraseRetainFenceAsync` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 | 628 | `make_tombstone` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 
-<caption> 706 lines; 28032 UTF-8 characters; 33 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 706 lines; 28032 UTF-8 characters; 33 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PurchaseEntitlementReceiptCoordinator.luau`
 
@@ -491,7 +491,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 405 | `instance:HandlesProduct` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 | 410 | `instance:Process` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 
-<caption> 417 lines; 17793 UTF-8 characters; 18 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 417 lines; 17793 UTF-8 characters; 18 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PurchaseEntitlementReceiptHandler.luau`
 
@@ -500,7 +500,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 18 | `not_processed_yet` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
 | 22 | `Handler.new` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
 
-<caption> 67 lines; 2271 UTF-8 characters; 2 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 67 lines; 2271 UTF-8 characters; 2 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PurchaseInventoryManifest.luau`
 
@@ -519,7 +519,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 316 | `verify_complete_inventory` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
 | 350 | `PurchaseManifest.verify_completion` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
 
-<caption> 435 lines; 17975 UTF-8 characters; 12 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 435 lines; 17975 UTF-8 characters; 12 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/PurchaseReceiptProcessor.luau`
 
@@ -550,7 +550,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 1025 | `BackfillPermanentLedgerAsync` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
 | 1028 | `BackfillExternalAuthorityAsync` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
 
-<caption> 1036 lines; 42279 UTF-8 characters; 24 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 1036 lines; 42279 UTF-8 characters; 24 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStore.luau`
 
@@ -1287,7 +1287,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 26398 | `handle:Disconnect` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
 | 26409 | `Client.Close` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
 
-<caption> 26438 lines; 1066471 UTF-8 characters; 730 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 26438 lines; 1066471 UTF-8 characters; 730 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreApplicationInventory.luau`
 
@@ -1304,7 +1304,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 206 | `Manifest.validate` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
 | 320 | `Manifest.verify_for_activation` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
 
-<caption> 341 lines; 13073 UTF-8 characters; 10 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 341 lines; 13073 UTF-8 characters; 10 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreMailboxV2Migration.luau`
 
@@ -1332,7 +1332,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 410 | `self:Activate` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
 | 451 | `self:GetStatus` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
 
-<caption> 461 lines; 20990 UTF-8 characters; 21 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 461 lines; 20990 UTF-8 characters; 21 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreMailboxV2MigrationAdapter.luau`
 
@@ -1348,7 +1348,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 111 | `read_active_page` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 | 114 | `read_dead_letter_page` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 
-<caption> 125 lines; 5891 UTF-8 characters; 9 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 125 lines; 5891 UTF-8 characters; 9 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreMaintenanceAtomicTombstone.luau`
 
@@ -1372,7 +1372,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 343 | `self:FenceAndDeleteIfGeneration` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 | 408 | `self:DeleteIfGeneration` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 
-<caption> 499 lines; 21531 UTF-8 characters; 17 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 499 lines; 21531 UTF-8 characters; 17 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreMaintenanceDataStoreAdapter.luau`
 
@@ -1406,7 +1406,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 580 | `load_checkpoint` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 | 583 | `persist_checkpoint` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 
-<caption> 597 lines; 22603 UTF-8 characters; 27 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 597 lines; 22603 UTF-8 characters; 27 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreMaintenanceManifestBinding.luau`
 
@@ -1436,7 +1436,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 549 | `delete_if_generation` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 | 562 | `get_generation` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 
-<caption> 595 lines; 22944 UTF-8 characters; 23 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 595 lines; 22944 UTF-8 characters; 23 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreMaintenanceRobloxAdapter.luau`
 
@@ -1456,7 +1456,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 215 | `inspect` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 | 258 | `delete_if_generation` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 
-<caption> 297 lines; 12988 UTF-8 characters; 13 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 297 lines; 12988 UTF-8 characters; 13 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreMaintenanceRunner.luau`
 
@@ -1476,7 +1476,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 239 | `runner:Stats` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 | 248 | `runner:GetCheckpoint` | delete | Maintenance and migration adapters are application-owned operational workflows, not required by the two-module persistence core. Move to an app-specific package only where the consuming application has accepted inventories, authorization, and live-service tests. |
 
-<caption> 255 lines; 10559 UTF-8 characters; 13 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 255 lines; 10559 UTF-8 characters; 13 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreOutboxConsumerAdapter.luau`
 
@@ -1500,7 +1500,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 457 | `PruneInboxReceiptsAsync` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
 | 488 | `Invalidate` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
 
-<caption> 498 lines; 21343 UTF-8 characters; 17 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 498 lines; 21343 UTF-8 characters; 17 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreOutboxMailboxAdapter.luau`
 
@@ -1518,7 +1518,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 190 | `dispatch` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
 | 275 | `GetMailbox` | delete | Transactional outbox-to-mailbox delivery adapter; explicit removal target. |
 
-<caption> 283 lines; 13058 UTF-8 characters; 11 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 283 lines; 13058 UTF-8 characters; 11 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreServices.luau`
 
@@ -1526,7 +1526,7 @@ The tables enumerate named function declarations and named function-valued assig
 |---:|---|---|---|
 | 27 | `Services.new` | delete | The service aggregator directly requires all optional adapters and contradicts the two-module packaging contract. |
 
-<caption> 116 lines; 5306 UTF-8 characters; 1 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 116 lines; 5306 UTF-8 characters; 1 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreV2.luau`
 
@@ -1718,7 +1718,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 4211 | `api.BindMailboxWakeups` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
 | 4235 | `V2.fingerprint` | delete | The separate V2 service façade and its exported service bundle are incompatible with the exact two-ModuleScript contract; any surviving capability must be internalized deliberately or externalized. |
 
-<caption> 4237 lines; 216761 UTF-8 characters; 185 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 4237 lines; 216761 UTF-8 characters; 185 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/RecordStoreV2Acceleration.luau`
 
@@ -1757,7 +1757,7 @@ The tables enumerate named function declarations and named function-valued assig
 | 643 | `self:Stop` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
 | 656 | `self:Stats` | delete | Mailbox wake-up acceleration adapter and MemoryStore hints are explicit removal targets; the new session transport is designed separately. |
 
-<caption> 670 lines; 24392 UTF-8 characters; 32 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 670 lines; 24392 UTF-8 characters; 32 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 ### `src/PlayerDataInitializer/init.server.luau`
 
@@ -1765,7 +1765,7 @@ The tables enumerate named function declarations and named function-valued assig
 |---:|---|---|---|
 | - | No named function declarations | delete | Remove the installer script from the package and put runtime startup under application control. |
 
-<caption> 12 lines; 257 UTF-8 characters; 0 named declarations; 0 total `function` keyword tokens. </caption>
+<caption> 12 lines; 257 UTF-8 characters; 0 line-anchored named declaration/function-assignment candidates; token-aware keyword and function-expression counts are recorded in the companion closure inventory. </caption>
 
 
 ## Supplement: current public surface and installed module graph
@@ -1839,3 +1839,8 @@ The current inventory is substantial but still a first-pass audit, not the Task 
 - The persisted-format map records all key families identified so far, but leaves explicit follow-up work for the Durable Streams manifest, configured maintenance stores, and application-specific external stores.
 
 Do not mark Task 1 complete until these gaps are resolved or explicitly scoped as external deployment evidence that the consuming game owner must provide. This avoids treating a useful first inventory as proof that no compatibility dependency remains.
+
+
+## Branch addition: RSConfig
+
+The branch adds `src/PlayerDataInitializer/RSConfig.luau` after the original 30-file main snapshot used by the tables above. It is 31 lines, starts with `--!strict`, returns one declarative table, and contains no function declarations or function-valued expressions. It is installed as the second public ModuleScript alongside `RecordStore.luau`. The inventory's historical 30-file function totals remain anchored to the original base commit; current branch inventory is therefore 31 source Luau files, with RSConfig contributing zero functions.
