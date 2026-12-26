@@ -492,3 +492,844 @@ The tables enumerate named function declarations and named function-valued assig
 | 410 | `instance:Process` | delete | PurchaseId authorities, entitlement ledgers, purchase migration, and receipt coordination are domain/business workflows; move to an app-owned purchase package if used, not into RecordStore. |
 
 <caption> 417 lines; 17793 UTF-8 characters; 18 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PurchaseEntitlementReceiptHandler.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 18 | `not_processed_yet` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 22 | `Handler.new` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+
+<caption> 67 lines; 2271 UTF-8 characters; 2 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PurchaseInventoryManifest.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 96 | `valid_text` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 101 | `nonnegative_integer` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 106 | `positive_timestamp` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 110 | `valid_checkpoint_last_tuple` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 126 | `valid_digest` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 135 | `exact_fields` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 142 | `dense_string_array` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 170 | `PurchaseManifest.validate` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 246 | `PurchaseManifest.verify_import_source` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 259 | `PurchaseManifest.bind_runner_config` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 316 | `verify_complete_inventory` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 350 | `PurchaseManifest.verify_completion` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+
+<caption> 435 lines; 17975 UTF-8 characters; 12 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/PurchaseReceiptProcessor.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 113 | `ledger_rejection_status` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 121 | `normalize_config` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 218 | `emit_diagnostic` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 245 | `is_positive_integer` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 253 | `copy_product_reducers` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 276 | `invoke_purchase_authority` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 303 | `validate_authority_record` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 321 | `authority_commit_is_confirmed` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 328 | `create_handler` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 441 | `transaction_reducer` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 446 | `ledger_result` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 522 | `defer_for_permanent_ledger` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 553 | `acknowledge_committed_receipt` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 638 | `backfill_permanent_ledger` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 762 | `get_marker` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 770 | `apply_one` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 781 | `transaction_reducer` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 782 | `marker` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 895 | `backfill_external_authority` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 971 | `apply_one` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 1018 | `PurchaseReceiptProcessor.new` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 1021 | `CreateHandler` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 1025 | `BackfillPermanentLedgerAsync` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+| 1028 | `BackfillExternalAuthorityAsync` | delete | Purchase/receipt/entitlement domain workflow; externalize to app-owned purchase integration rather than embedding in RecordStore. |
+
+<caption> 1036 lines; 42279 UTF-8 characters; 24 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/RecordStore.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 100 | `finite` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 104 | `valid_text` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 108 | `bounded_integer` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 115 | `new_sample_window` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 119 | `append_sample` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 131 | `sample_window_values` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 140 | `sample_window_p95` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 154 | `key_count` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 160 | `copy` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 177 | `new_scheduler_selection_scratch` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 204 | `copy_bounded` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 207 | `visit` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 240 | `estimate_dimensions` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 266 | `uses_critical_reserve` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 270 | `noncritical_queue_capacity` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 276 | `new_governor` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 279 | `now_ms` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 282 | `operation_metric_key` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 332 | `policy_valid` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 419 | `governor:SetPolicy` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 463 | `governor:Observe` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 499 | `admission_response` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 520 | `admission_decision` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 716 | `governor:CanAdmit` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 720 | `governor:Admit` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 757 | `governor:Release` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 782 | `governor:AcquireRetryToken` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 814 | `governor:ObserveRequestBudgets` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 821 | `governor:RefreshRequestBudgets` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 827 | `calculate_batch_size` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 843 | `governor:ChooseBatchSize` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 846 | `selected_batch_size` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 898 | `heap_less` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 903 | `heap_push` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 913 | `heap_pop` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 931 | `push_wake_event` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 943 | `rebuild_queue_wake_heap` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 961 | `index_item_wake_events` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 973 | `rebuild_due_heap` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 978 | `governor:ScheduleDue` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 992 | `governor:PopDue` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1010 | `governor:NextDueAt` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1018 | `index_dependency_waiters` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1039 | `unregister_dependency_waiters` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1051 | `notify_dependency_waiters` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1068 | `dependencies_ready` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1071 | `retain_dependencies` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1076 | `release_dependencies` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1098 | `scheduled_lane` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1104 | `item_priority` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1108 | `record_wait_sample` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1140 | `inherit_ready_prerequisites` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1169 | `item_precedes` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1181 | `estimated_service_time_ms` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1194 | `effective_cost` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1214 | `lane_key` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1221 | `component` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1230 | `decrement_drr_lane_count` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1240 | `remove_drr_lane_membership` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1246 | `refresh_drr_lane_membership` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1264 | `rebuild_drr_inheritance_heap` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1281 | `index_drr_inheritance_expiry` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1298 | `expire_drr_inheritance` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1321 | `choose_index` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1649 | `compact_queue_storage` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1669 | `maybe_compact_queue_storage` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1680 | `scheduler_index_compaction_limit` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1683 | `terminal_preflight_compaction_limit` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1686 | `operation_metric_preflight_compaction_limit` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1689 | `compact_terminal_preflight_order` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1710 | `add_terminal_preflight_tracking` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1721 | `remove_terminal_preflight_tracking` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1733 | `rebuild_terminal_preflight_order` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1756 | `refresh_terminal_preflight_requirement` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1772 | `compact_operation_metric_preflight_order` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1793 | `add_operation_metric_preflight` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1806 | `remove_operation_metric_preflight` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1815 | `drain_operation_metric_preflight` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1837 | `append_queued_item` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1849 | `remove_queued_item` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 1866 | `governor:Enqueue` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2003 | `retry_heap_precedes` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2007 | `retry_heap_swap` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2014 | `retry_heap_sift_up` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2023 | `retry_heap_sift_down` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2036 | `index_retry_item` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2063 | `unindex_retry_item` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2092 | `clear_admission_preflight` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2097 | `governor:CancelQueued` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2118 | `governor:TakeNext` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2270 | `governor:NextQueuedDueAt` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2283 | `governor:NextWakeAt` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2303 | `governor:Reschedule` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2350 | `terminal_dependency_referenced` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2353 | `prune_history_order` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2393 | `prune_terminal_history` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2404 | `remember_terminal` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2412 | `make_shadow_state` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2459 | `governor:MarkCompleted` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2524 | `governor:ShadowNext` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2530 | `governor:ShadowDecision` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2555 | `governor:Replay` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2556 | `invalid_trace` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2649 | `read_record_stats` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2654 | `governor:GetDurabilitySLO` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2680 | `governor:GetContentionDiagnostics` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2684 | `governor:OldestEligibleAgeMs` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2699 | `governor:LeaseRenewalAdvice` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2700 | `p95_for` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2715 | `governor:Stats` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2731 | `percentile` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2783 | `get_task_api` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2795 | `spawn_scheduled` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2800 | `delay_scheduled` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2806 | `cancel_scheduled` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2814 | `new_dispatcher` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2839 | `now_ms` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2844 | `schedule_wake_at` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2861 | `schedule_next_wake` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2872 | `safe_result_copy` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2880 | `invoke_completion` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2889 | `classify_outcome` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2918 | `record_outcome` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2924 | `retry_due` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2966 | `terminal_result` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 2973 | `finish_scheduled_item` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3045 | `dispatcher:CancelQueued` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3071 | `dispatch_one` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3165 | `kick_dispatcher` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3197 | `dispatcher:Schedule` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3334 | `dispatcher:Kick` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3338 | `dispatcher:SetPolicy` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3343 | `dispatcher:Stats` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3348 | `percentile` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3366 | `dispatcher:Close` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3380 | `create_governor` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3384 | `create_dispatcher` | rewrite | Scheduler/governor/dispatcher implementation; Task 7. Preserve critical lease/save/release capacity, bounded admission and shutdown invariants. |
+| 3498 | `task_api` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3516 | `spawn_scheduled` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3520 | `wait_scheduled` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3532 | `is_finite` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3536 | `valid_text` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3540 | `as_dict` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3547 | `clone_json` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3566 | `canonical` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3631 | `digest` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3643 | `now_default` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3653 | `ok` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3662 | `storage_error_code` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3669 | `clone_owner` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3678 | `valid_owner` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3703 | `same_owner` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3712 | `result_route_key` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3721 | `route_shard` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3726 | `prefix_for_kind` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3733 | `locate_slot` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3741 | `clone_dict` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3745 | `has_row` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3759 | `MailboxV2.new` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3857 | `MailboxV2._check_activation` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3873 | `MailboxV2._now` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3881 | `MailboxV2._guid` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3904 | `MailboxV2._encode_size` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3917 | `MailboxV2._get` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3927 | `MailboxV2._get_fresh` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3941 | `MailboxV2._update` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3957 | `MailboxV2._route_key` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3971 | `MailboxV2._legacy_route_key` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3975 | `MailboxV2._route_from_public_id` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3983 | `MailboxV2._manifest_key` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3988 | `MailboxV2._segment_key` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3993 | `MailboxV2._registry_key` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 3997 | `MailboxV2._fresh_manifest` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4011 | `MailboxV2._get_manifest` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4067 | `MailboxV2._set_slot_state` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4097 | `MailboxV2._finish_allocation` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4155 | `MailboxV2._reclaim_slot` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4162 | `release_draining_slot` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4187 | `rows_are_safe` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4323 | `MailboxV2._open_segment` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4442 | `MailboxV2._set_registry_entry` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4494 | `MailboxV2._get_registry_entry` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4513 | `MailboxV2._reserve` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4604 | `MailboxV2._update_message` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4649 | `MailboxV2._record_snapshot` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4676 | `valid_scheduling_record` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4736 | `MailboxV2._ordering_route` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4740 | `valid_ordering_routes` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4766 | `MailboxV2._ensure_ordering_slot` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4840 | `MailboxV2._release_ordering_slot` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4897 | `MailboxV2._reserve_replay_ordering_slot` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 4985 | `MailboxV2._ensure_replay_ordering_sequence` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5025 | `MailboxV2._ordering_blocked` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5089 | `MailboxV2._reservation_row` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5097 | `MailboxV2._append_at_locator` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5179 | `MailboxV2._append_index` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5196 | `MailboxV2._contains_index_row` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5203 | `MailboxV2._locator_from_entry` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5215 | `MailboxV2._resume_reservation` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5419 | `publish_after_enqueue` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5436 | `MailboxV2.BindWakeups` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5444 | `MailboxV2.SetLeaseRenewalScheduler` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5455 | `MailboxV2.GetOwner` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5459 | `MailboxV2.GetActiveRecord` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5463 | `verify_active_record` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5511 | `MailboxV2.EnqueueAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5608 | `make_legacy_import_request` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5745 | `legacy_import_status` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5767 | `MailboxV2.ImportLegacyAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5805 | `MailboxV2.ImportLegacyDeadLetterAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5887 | `MailboxV2.GetDeliveryAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5924 | `MailboxV2._rows` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 5964 | `MailboxV2.GetQueueAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6042 | `MailboxV2._finish_acknowledgement` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6071 | `MailboxV2._finish_dead_letter` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6131 | `MailboxV2._claim` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6252 | `MailboxV2.RenewClaimAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6326 | `MailboxV2._complete_claim` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6352 | `MailboxV2._retry_claim` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6410 | `process_next_internal` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6471 | `renew_for_handler` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6532 | `is_cancelled` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6533 | `cancellation_reason` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6566 | `MailboxV2.ProcessNextAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6578 | `MailboxV2.RecoverAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6735 | `MailboxV2.GetDeadLettersAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6784 | `MailboxV2.ReplayDeadLetterAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6857 | `MailboxV2.DiscardDeadLetterAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6881 | `MailboxV2.GetStatsAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6958 | `MailboxV2.ReclaimAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6966 | `MailboxV2.MaintenanceAsync` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 6976 | `finish` | delete | Embedded Mailbox V2 durable queue implementation; explicit removal target in Task 9. Remove associated public APIs and storage writers, not persisted evidence blindly. |
+| 7040 | `MockStore.new` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7059 | `MockStore.GetAsync` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7064 | `MockStore.GetAsyncFresh` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7069 | `MockStore.UpdateAsync` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7108 | `MockStore.RemoveAsync` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7113 | `MockStore.FailNextUpdate` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7118 | `MockStore.ReplayNextUpdate` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7122 | `MockStore.FailUpdateAt` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7130 | `MockStore:DelayNextUpdateBy` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7137 | `MockStore:DelayUpdateForKey` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7145 | `MailboxV2.MockStore` | retain | MockStore/test support; keep only where needed for deterministic tests, with production exposure reviewed. |
+| 7226 | `normalize_result_code` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 7290 | `normalize_handoff_status` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 8068 | `now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8072 | `session_now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8079 | `queue_now_unix` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8083 | `now_local` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8087 | `resolve_operation_deadline` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8098 | `run_validator` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8131 | `run_migration` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8169 | `run_legacy_decoder` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8213 | `clone_metadata` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8224 | `clone_user_ids` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8235 | `normalize_user_ids` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8264 | `validate_metadata` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8303 | `validate_value_shape` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8310 | `visit` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8387 | `make_backend_metadata` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8402 | `backend_metadata_matches` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8430 | `copy_value` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8441 | `clone` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8563 | `prepared_envelope_cache._copy_value_with_depth` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8577 | `encode_non_finite_numbers` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8583 | `encode` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8663 | `restore_non_finite_numbers` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8813 | `empty` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8822 | `clone` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8829 | `validate` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8938 | `canonicalize` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8941 | `visit` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 8995 | `stable_event_id` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9021 | `encode_envelope_for_storage` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9053 | `encode_backend_update_value` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9076 | `prepared_envelope_cache._validate_serialized_size` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9095 | `validate_value` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9141 | `prepared_envelope_cache._copy_with_shape` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9174 | `validate_store_identity` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9190 | `hash_topic` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9203 | `make_message_topic` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9207 | `make_queue_key_legacy` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9211 | `hash_sdbm` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9226 | `make_queue_key_v2` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9231 | `make_queue_owner` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9239 | `retry_delay` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9244 | `is_retryable_result` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9263 | `get_diagnostic_code` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9268 | `observe` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9310 | `scheduler_rollout_bucket` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9320 | `scheduler_activation.refresh_durability_risk` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9375 | `append_change_event` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9395 | `diff_change_events` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9449 | `change_event_path_before` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9463 | `enqueue_change_observation` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9557 | `budget_available` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9567 | `acquire_slot` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9578 | `release_slot` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9582 | `acquire_request` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9614 | `backend_info_from_key_info` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9645 | `make_mock_store_id` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9649 | `get_mock_store` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9659 | `make_backend` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9669 | `backend_get` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9708 | `mock_write_version` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9744 | `backend_update` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9855 | `get_string_field` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 9861 | `parse_envelope` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10242 | `matches_session` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10246 | `apply_migrations` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10271 | `update_local_from_envelope` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10296 | `make_durable_snapshot` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10314 | `clone_durable_snapshot` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10335 | `snapshot_from_envelope` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10360 | `validate_envelope` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10382 | `decode_legacy_read` | rewrite | Core envelope codec, key/identity helpers, and storage validation; Tasks 4–6. Keep legacy parsers/fail-closed future-version checks. |
+| 10406 | `make_queue_envelope` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10419 | `parse_queue_messages` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10520 | `parse_queue_envelope` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10642 | `parse_legacy_queue_envelope` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10646 | `read_queue_after_update` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10673 | `queue_item_to_public` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10686 | `dead_letter_to_public` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10703 | `legacy_queue_retirement_status` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10739 | `ensure_legacy_queue_clear` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10807 | `queue_backend_for_state` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10827 | `queue_size_error` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10860 | `mailbox_v2_migration_context` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10896 | `has_reserved_mailbox_v2_ids` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10908 | `inspect_mailbox_v2_freeze_marker` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 10977 | `build_mailbox_v2_freeze_candidate` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11039 | `begin_mailbox_v2_migration_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11083 | `get_mailbox_v2_migration_status_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11105 | `get_mailbox_v2_migration_source_page_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11174 | `mailbox_v2_migration_api` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11176 | `begin_mailbox_v2_migration_async` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11184 | `get_mailbox_v2_migration_status_async` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11192 | `get_mailbox_v2_migration_source_page_async` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11205 | `normalize_queue_error` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11210 | `claim_queue_message` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11328 | `acknowledge_queue_message` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11393 | `enqueue_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11501 | `dead_letter_queue_message` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11611 | `process_queue_internal` | delete | Legacy durable per-profile queue, queue envelopes, V3 import/retirement and queue processing; remove as part of removing durable mailbox/wakeup paths, with safe storage retirement documented. |
+| 11748 | `disconnect_message_subscription` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11764 | `messaging_enabled` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11768 | `takeover_enabled` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11772 | `encode_message_payload` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11785 | `publish_record_message` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11816 | `decode_message` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11835 | `cache_takeover_status` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11856 | `publish_handoff_ack` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11864 | `handle_message` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 11988 | `subscribe_record` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 12006 | `request_takeover` | rewrite | Per-profile MessagingService topic/subscription/takeover and handler code; replace with bounded fixed-shard advisory transport in Task 8. |
+| 12075 | `update_state_metadata_from_info` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12083 | `save_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12336 | `RecordStore.read_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12373 | `list_versions_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12475 | `RecordStore.list_versions_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12479 | `get_version_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12563 | `RecordStore.get_version_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12570 | `get_version_at_time_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12636 | `RecordStore.get_version_at_time_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12704 | `finite_erasure_number` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12708 | `valid_erasure_user_id` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12714 | `valid_quarantine_text` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12718 | `result_code_or_unknown` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12722 | `user_ids_include` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12730 | `parse_erasure_fence` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12793 | `parse_quarantine_fence` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12890 | `quarantine_status_from_marker` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12921 | `get_quarantine_fence_status_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12990 | `preserve_update_metadata` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 12995 | `quarantine_profile_writes_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13105 | `mark_quarantine_release_pending_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13176 | `release_quarantine_fence_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13238 | `get_erasure_status_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13326 | `erase_user_data_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13497 | `purge_erased_versions_internal` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13650 | `RecordStore.get_quarantine_fence_status_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13659 | `RecordStore.quarantine_profile_writes_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13676 | `RecordStore.mark_quarantine_release_pending_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13693 | `RecordStore.release_quarantine_fence_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13706 | `RecordStore.get_erasure_status_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13716 | `RecordStore.erase_user_data_async` | rewrite | Persistence writes, save, version history, quarantine and erasure fence paths; preserve the safety properties that remain in scope, isolate app-specific features. |
+| 13730 | `RecordStore.purge_erased_versions_async` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 13753 | `data_values_equal` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 13798 | `mark_dirty` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 13804 | `track_external_data_mutation` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 13884 | `sync_public` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 13943 | `subscribe_changes` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 13956 | `Disconnect` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 13967 | `get_last_error_info` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 13988 | `get_handoff` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14005 | `get_key` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14010 | `get_state` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14015 | `get_revision` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14020 | `get_generation` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14025 | `is_open` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14030 | `get_backend_info` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14051 | `get_data` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14063 | `get_last_saved` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14071 | `is_dirty` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14083 | `scheduler_activation.mutation_backpressure_reason` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14103 | `can_mutate` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14124 | `get_durability_status` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14196 | `RecordStore.get_health_snapshot` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14239 | `get_user_ids` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14247 | `set_user_ids` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14286 | `add_user_id` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14300 | `remove_user_id` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14318 | `get_metadata` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14326 | `set_metadata` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14366 | `update_metadata` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14428 | `touch` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14448 | `update` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14535 | `reconcile` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14561 | `inspect_template` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14567 | `visit` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14712 | `reconcile_value` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14780 | `message` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14812 | `mailbox_bound_for_state` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14844 | `map_mailbox_v2_result` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14867 | `mailbox_store_adapter` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14884 | `check_key` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14892 | `adapter:GetAsync` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14908 | `adapter:GetAsyncFresh` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14926 | `adapter:UpdateAsync` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14949 | `GetUserIds` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 14952 | `GetMetadata` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15009 | `get_identity` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15020 | `get_mailbox_owner` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15032 | `enqueue` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15055 | `process_queue` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15063 | `get_queue` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15137 | `process_queue_v2` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15207 | `bind_mailbox_v2_async` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15274 | `get_dead_letters` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15318 | `claim_dead_letter` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15422 | `replay_dead_letter` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15526 | `discard_dead_letter` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15604 | `close_record` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15614 | `delete_record` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15795 | `verify_snapshot_write` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15811 | `verify_release_write` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15830 | `verify_open_write` | rewrite | Record read/mutation/metadata/session-facing methods; audit cloning, validation, error handling and aliases in Task 6. |
+| 15843 | `open_internal` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 15844 | `recover_corrupt_history` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16423 | `renew_internal` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16627 | `required_recovery_lease_margin` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16634 | `reconcile_unknown_release_internal` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16649 | `retry` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16657 | `stop` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16666 | `is_confirmed_release` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16673 | `confirm_release` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16856 | `reconcile_unknown_internal` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16873 | `retry` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16881 | `stop` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16890 | `confirm` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16942 | `matches_recovered_lease` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 16960 | `finish_lease_recovery` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 17010 | `reacquire_expired_lease` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 17380 | `detach_public_data_for_release` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 17412 | `close_internal` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 17629 | `complete_deferred_takeover_work` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 17647 | `complete_deferred_takeover` | rewrite | Open, lease renewal, unknown-write reconciliation, takeover and close lifecycle; Task 4–5, high-risk path. |
+| 17656 | `save` | rewrite | Save/close entry points and record construction; Task 4–6. |
+| 17666 | `stats` | rewrite | Save/close entry points and record construction; Task 4–6. |
+| 17700 | `open` | rewrite | Save/close entry points and record construction; Task 4–6. |
+| 17710 | `make_record` | rewrite | Save/close entry points and record construction; Task 4–6. |
+| 17854 | `TransactAsync` | delete | Public generic business transaction/inbox/outbox API; explicit removal target. Core persistence operation IDs/reconciliation remain. |
+| 17859 | `GetTransactionStatusAsync` | delete | Public generic business transaction/inbox/outbox API; explicit removal target. Core persistence operation IDs/reconciliation remain. |
+| 17862 | `ApplyInboxAsync` | delete | Public generic business transaction/inbox/outbox API; explicit removal target. Core persistence operation IDs/reconciliation remain. |
+| 17867 | `CommitWithOutboxAsync` | delete | Public generic business transaction/inbox/outbox API; explicit removal target. Core persistence operation IDs/reconciliation remain. |
+| 17872 | `GetOutboxAsync` | delete | Public generic business transaction/inbox/outbox API; explicit removal target. Core persistence operation IDs/reconciliation remain. |
+| 17877 | `DispatchOutboxAsync` | delete | Public generic business transaction/inbox/outbox API; explicit removal target. Core persistence operation IDs/reconciliation remain. |
+| 17882 | `PruneOutboxAsync` | delete | Public generic business transaction/inbox/outbox API; explicit removal target. Core persistence operation IDs/reconciliation remain. |
+| 17911 | `now_ms` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17913 | `get_record_stats` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17918 | `get_request_budgets` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17932 | `now_ms` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17936 | `apply_scheduler_activation` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17950 | `scheduler_owner_id` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17951 | `component` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17957 | `scheduled_state_slot` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17966 | `enqueue_state_work` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 17985 | `options.on_complete` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18037 | `install_mailbox_renewal_scheduler` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18104 | `RecordStore.configure_scheduler_policy` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18109 | `RecordStore.configure_scheduler_rollout` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18135 | `RecordStore.set_scheduler_enabled` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18142 | `RecordStore.schedule_work` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18180 | `RecordStore.get_scheduler_snapshot` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18199 | `RecordStore.compare_scheduler_shadow` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18203 | `RecordStore.replay_scheduler_trace` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18220 | `now_ms` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18221 | `advance_ms` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18237 | `scheduler_activation.scheduled_autosave_priority` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18252 | `run_scheduled_record_work` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18368 | `run_scheduled_recovery` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18404 | `scheduler_activation.run_unscheduled_takeover` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18413 | `scheduler_activation.run_unscheduled_renewal` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18427 | `scheduler_activation.run_unscheduled_autosave` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18441 | `scheduler_activation.run_unscheduled_messaging` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18452 | `scheduler_activation.run_unscheduled_queue_poll` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18469 | `scheduler_activation.run_unscheduled_record_work` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18479 | `scheduler_activation.prepare_durability_first_deadline` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18494 | `scheduler_activation.process_active_record` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18508 | `scheduler_activation.process_recovery_record` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18527 | `start_scheduler` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18553 | `RecordStore.shutdown` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18592 | `schedule` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18600 | `is_enabled` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18603 | `is_shutting_down` | rewrite | Scheduler activation, runtime scheduling, shadow selection and shutdown integration; Task 7. |
+| 18618 | `pack_subtree_summary` | simplify | Patch application/copy/validation pipeline; retain only if public patch API remains in Task 2, and benchmark its hot paths. |
+| 18628 | `subtree_shape_summary` | simplify | Patch application/copy/validation pipeline; retain only if public patch API remains in Task 2, and benchmark its hot paths. |
+| 18632 | `subtree_minimum_encoded_bytes` | simplify | Patch application/copy/validation pipeline; retain only if public patch API remains in Task 2, and benchmark its hot paths. |
+| 18637 | `datastore_size_limit_message` | simplify | Patch application/copy/validation pipeline; retain only if public patch API remains in Task 2, and benchmark its hot paths. |
+| 18641 | `minimum_encoded_string_bytes` | simplify | Patch application/copy/validation pipeline; retain only if public patch API remains in Task 2, and benchmark its hot paths. |
+| 18654 | `summarize_patch_value` | simplify | Patch application/copy/validation pipeline; retain only if public patch API remains in Task 2, and benchmark its hot paths. |
+| 18766 | `clone_trusted_patch_value` | simplify | Patch application/copy/validation pipeline; retain only if public patch API remains in Task 2, and benchmark its hot paths. |
+| 18785 | `apply_patch_operations` | simplify | Patch application/copy/validation pipeline; retain only if public patch API remains in Task 2, and benchmark its hot paths. |
+| 19054 | `read_receipt` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19061 | `canonical_request` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19078 | `run_reducer` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19107 | `prepare_outbox_events` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19200 | `is_dense_transaction_array` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19214 | `merge_transaction_local_changes` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19645 | `verify_committed` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19939 | `normalize_limit` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19949 | `parse_error_code` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19960 | `sanitize_error` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19965 | `to_public_event` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 19988 | `get_entries` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 20034 | `get` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 20041 | `read_current_event` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 20064 | `classify_update_result` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 20100 | `update_event` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 20182 | `dispatch` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 20245 | `count_missing_events` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 20263 | `prune` | delete | Generic transaction receipts, inbox reducer, outbox event ledger and delivery engine; explicit removal target. Retain base envelope compatibility parsing/preservation separately. |
+| 20375 | `RecordStore._internals.get_session_status_internal` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20482 | `normalize_options` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20534 | `classify_read` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20551 | `summarize_data` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20559 | `visit` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20603 | `inspect` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20670 | `diff` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20716 | `child_path` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20732 | `append_change` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20753 | `visit` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20898 | `valid_version` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20906 | `normalize_registration` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20974 | `same_registration` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 20985 | `build_graph` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21009 | `unique_paths` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21013 | `count_paths` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21039 | `register` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21066 | `normalize_preview_options` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21112 | `find_path` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21123 | `walk` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21142 | `summarize` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21150 | `path_diff` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21160 | `make_child_path` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21166 | `append` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21178 | `visit` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21227 | `preview` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21336 | `RecordStore._internals.normalize_options` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21455 | `valid_positive_number` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21458 | `valid_nonnegative_number` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21553 | `enqueue_static` | retain | Read-only diagnostics, diff/inspect and schema migration support; confirm public API value and convert remaining code to internal methods as needed. |
+| 21662 | `production` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21665 | `mock` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21720 | `mock_new` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21742 | `mock_new_client` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21768 | `read_async_mock` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21805 | `list_versions_mock` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21809 | `get_version_mock` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21813 | `get_version_at_time_mock` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21817 | `mock_seed_queue_value` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21851 | `mock_get_queue_raw` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21867 | `mock_seed_record_raw` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21892 | `mock_get_record_raw` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21899 | `mock_get_erasure_status_async` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21905 | `mock_erase_user_data_async` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21914 | `mock_purge_erased_versions_async` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21923 | `mock_get_quarantine_fence_status_async` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21929 | `mock_quarantine_profile_writes_async` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21940 | `mock_mark_quarantine_release_pending_async` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21950 | `mock_release_quarantine_fence_async` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21959 | `mock_get_record_version_raw` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21969 | `mock_set_test_clock` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21977 | `mock_set_before_next_update` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 21985 | `mock_set_update_replay` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22005 | `mock_set_update_commit_then_failures` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22016 | `mock_set_get_failures` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22027 | `mock_set_update_failures` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22052 | `mock_claim_queue_message` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22071 | `mock_dead_letter_queue_message` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22079 | `RecordStore.get_server_id` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22083 | `RecordStore.is_shutting_down` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22091 | `reconcile` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22100 | `renew` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22159 | `enqueue_async` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22165 | `seed_queue_raw` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22168 | `seed_legacy_queue` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22181 | `reset` | retain | Mock/runtime test support and deterministic failure injection; keep private to tests where possible. |
+| 22261 | `add32` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22269 | `word_at` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22274 | `append_u64` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22289 | `SHA256.digest` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22356 | `enqueue` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22378 | `deliver_rejection` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22429 | `defer_background` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22432 | `defer_lease_renewal` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22646 | `finite` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22650 | `integer_at_least` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22654 | `safe_integer` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22658 | `valid_text` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22662 | `base36` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22673 | `clone_payload` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22750 | `normalize_payload` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22765 | `initial_integrity` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22769 | `next_integrity` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22788 | `producer_state_digest` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22808 | `validate_producer_states` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22836 | `segment_integrity` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22841 | `new_segment` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22868 | `validate_head` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 22895 | `validate_segment` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23013 | `validate_cursor` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23031 | `copy_head` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23047 | `copy_cursor` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23061 | `datastore_get` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23071 | `datastore_update` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23081 | `datastore_remove` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23091 | `manifest_key` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23095 | `head_key` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23099 | `group_registry_key` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23103 | `segment_key` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23114 | `cursor_key` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23119 | `validate_group_registry` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23190 | `copy_group_registry` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23202 | `find_consumer_group` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23211 | `DurableStreams.new` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23274 | `client:OpenStreamAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23344 | `Stream.GetPartition` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23353 | `Stream._ReadHead` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23401 | `Stream._RefreshHead` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23405 | `Stream._ReadSegment` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23421 | `Stream._AdvanceHead` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23479 | `Stream._ReadGroupRegistry` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23494 | `Stream._AcquireMaintenanceLease` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23571 | `Stream._ReleaseMaintenanceLease` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23596 | `Stream._FenceRetentionGeneration` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23638 | `find_event` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23647 | `is_capacity_error` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23651 | `prepare_events` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23722 | `find_producer_event` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23731 | `build_segment_indexes` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23757 | `find_segment_event` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23779 | `resolve_batch` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23840 | `resolve_head_producer_retry` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 23868 | `Stream.PublishBatchAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24189 | `Stream.GetProducerSequenceAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24214 | `Stream.PublishAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24246 | `validate_lease_seconds` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24250 | `claim_result` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24269 | `same_group_configuration` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24282 | `Stream.RegisterConsumerGroupAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24312 | `finish` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24438 | `update_cursor_for_group_removal` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24480 | `Stream.RemoveConsumerGroupAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24491 | `finish` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24585 | `Stream._DeleteBelowRetentionFloor` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24641 | `sync_retention_head` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24682 | `advance_sealed_active_segment` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24697 | `Stream.PruneAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24713 | `finish` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24915 | `Stream.GetRetentionStateAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 24941 | `Stream.ClaimConsumerAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 25009 | `release_expired_claim` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 25106 | `Stream.RenewConsumerAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 25157 | `checkpoint` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 25229 | `Stream.ConsumeBatchAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 25245 | `finish` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 25377 | `Stream.ReleaseConsumerAsync` | retain | Durable Streams subsystem; not one of the explicitly removed mailbox/outbox features. Keep only if Task 2 public API inventory confirms the library should own it. |
+| 25471 | `finite` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25475 | `integer_at_least` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25479 | `valid_text` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25483 | `clone_payload` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25541 | `snapshot_payload` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25551 | `notify_result` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25560 | `cancel_schedule` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25565 | `schedule_flush` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25600 | `Publisher.OpenAsync` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25689 | `Client.GetPendingCount` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25693 | `Client.Enqueue` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25733 | `Client.FlushAsync` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25787 | `Client.CloseAsync` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25849 | `finite` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25853 | `valid_text` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25857 | `integer_at_least` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25861 | `notify_result` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25870 | `cancel_poll` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25875 | `cancel_heartbeat` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25879 | `schedule_poll` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25914 | `next_backoff` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25929 | `schedule_heartbeat` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 25973 | `Worker.Open` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26096 | `Client.GetStatus` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26106 | `Client.Start` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26119 | `Client.Wake` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26134 | `Client._Poll` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26199 | `Client.StopAsync` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26249 | `finite` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26252 | `integer_at_least` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26255 | `valid_text` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26258 | `clone_payload` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26303 | `normalize_payload` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26308 | `physical_topic` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26311 | `safe_message_id` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26317 | `encode_envelope` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26332 | `TransientMessaging.new` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26353 | `Client.PublishStreamWakeup` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26368 | `Client.SubscribeStreamWakeups` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26374 | `callback` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26398 | `handle:Disconnect` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+| 26409 | `Client.Close` | rewrite | TransientMessaging stream wakeups; replace/align with bounded fixed-shard best-effort transport and explicit lifecycle in Task 8. |
+
+<caption> 26438 lines; 1066471 UTF-8 characters; 730 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/RecordStoreApplicationInventory.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 55 | `valid_text` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 60 | `positive_timestamp` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 64 | `valid_commit` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 78 | `exact_fields` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 85 | `dense_array` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 102 | `valid_id_list` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 117 | `normalize_family` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 174 | `normalize_writer` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 206 | `Manifest.validate` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+| 320 | `Manifest.verify_for_activation` | compatibility wrapper | Application inventory manifest is not a core DataStore session primitive; move to application-owned RTBF tooling if deployed. |
+
+<caption> 341 lines; 13073 UTF-8 characters; 10 named declarations; 0 total `function` keyword tokens. </caption>
+
+### `src/PlayerDataInitializer/RecordStoreMailboxV2Migration.luau`
+
+| Line | Function | Preliminary disposition | Work / rationale |
+|---:|---|---|---|
+| 42 | `finite` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 46 | `valid_text` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 50 | `now_default` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 54 | `copy_checkpoint` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 69 | `validate_checkpoint` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 99 | `same_checkpoint` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 113 | `dense_page` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 124 | `deep_equal` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 138 | `legacy_fields` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 158 | `adapter_call` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 164 | `Runner.new` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 205 | `load` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 217 | `verify_frozen` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 229 | `persist` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 239 | `advance` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 257 | `ensure_checkpoint` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 286 | `verify_import` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 315 | `step_page` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 375 | `self:Step` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 410 | `self:Activate` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+| 451 | `self:GetStatus` | delete | Legacy mailbox V3-to-V2 migration coordinator; explicit associated migration removal target. |
+
+<caption> 461 lines; 20990 UTF-8 characters; 21 named declarations; 0 total `function` keyword tokens. </caption>
