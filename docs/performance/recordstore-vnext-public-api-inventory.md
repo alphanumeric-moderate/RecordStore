@@ -25,12 +25,12 @@ All dispositions below are **preliminary**. A function or type being targeted fo
 | `diff_profile_versions_async` | Read-only history comparison | Externalize if not required by core callers |
 | `register_migration` | Register a schema migration | Keep only if schema migrations remain a core public responsibility |
 | `preview_migration_async` | Read-only schema migration preview | Keep only if schema migrations remain in core |
-| `enqueue_async` | Legacy durable queue append | Remove with durable queue API |
+| `enqueue_async` | Legacy durable queue append | Keep; separate from Mailbox V2 |
 | `SHA256` | Exposes internal SHA-256 module | Remove as public API or replace with an intentional hashing utility contract |
 | `DurableStreams` | Durable stream factory | Provisional keep; separate feature review required |
 | `DurableStreamPublisher` | Buffered publisher client factory | Provisional keep; review against durable stream API |
 | `DurableStreamWorker` | Consumer worker client factory | Provisional keep; review against durable stream API |
-| `TransientMessaging` | Existing per-stream/partition wake-up client factory | Replace with the new single fixed-shard advisory transport |
+| `TransientMessaging` | Existing per-stream/partition wake-up client factory | Remove as a public adapter; replace its private wake-up path with the shared fixed-shard transport |
 | `MailboxV2` | Embedded durable mailbox factory and related APIs | Remove as explicit redesign target |
 | `is_retryable_result` | Result-code classification helper | Keep if useful to callers; otherwise internalize |
 | `get_diagnostic_code` | Diagnostic code lookup | Keep if part of the supported diagnostics contract |
@@ -88,18 +88,18 @@ The current exported `Record` type has 58 members. The first nine are data/state
 | `GetMailboxOwner` | Construct durable mailbox owner identity | Remove with Mailbox V2 |
 | `CreateMailboxStoreAdapter` | Build a mailbox DataStore adapter | Remove with Mailbox V2 |
 | `BindMailboxV2Async` | Bind an external Mailbox V2 instance | Remove with Mailbox V2 |
-| `EnqueueAsync` | Append a durable queue message | Remove as explicit durable queue target |
-| `ProcessQueueAsync` | Process the durable queue | Remove as explicit durable queue target |
-| `GetQueueAsync` | Read pending queue messages | Remove as explicit durable queue target |
-| `GetDeadLettersAsync` | Read queue dead letters | Remove as explicit durable queue target |
-| `ClaimDeadLetterAsync` | Claim a dead letter | Remove as explicit durable queue target |
-| `ReplayDeadLetterAsync` | Replay a claimed dead letter | Remove as explicit durable queue target |
-| `DiscardDeadLetterAsync` | Discard a claimed dead letter | Remove as explicit durable queue target |
+| `EnqueueAsync` | Append to the separate legacy durable queue | Keep; not the Mailbox V2 API |
+| `ProcessQueueAsync` | Process the separate legacy durable queue | Keep its existing bounded processing semantics |
+| `GetQueueAsync` | Read pending legacy queue messages | Keep |
+| `GetDeadLettersAsync` | Read legacy queue dead letters | Keep |
+| `ClaimDeadLetterAsync` | Claim a legacy queue dead letter | Keep |
+| `ReplayDeadLetterAsync` | Replay a claimed legacy queue dead letter | Keep |
+| `DiscardDeadLetterAsync` | Discard a claimed legacy queue dead letter | Keep |
 | `Close` | Release session and stop record lifecycle | Keep; core lifecycle |
 | `Delete` | Tombstone/delete a profile | Keep only with explicit non-resurrection/fencing semantics |
 | `Stats` | Return record counters/state summary | Simplify or retain as read-only diagnostics |
 
-The authoritative signatures are in the `export type Record` block at lines 7,924–8,014 of the current source. The table records every name; Task 2 must create the full replacement signature matrix including parameter optionality, callback contracts, yielding, return unions and copy guarantees.
+The authoritative signatures are in the `export type Record` block at lines 7,924–8,014 of the current source. The table records every name; Task 2 must create the full signature matrix including parameter optionality, callback contracts, yielding, return unions and copy guarantees. The proposed config-first constructor is additive; the existing four-argument constructor and `Open(default_data, recreate?)` remain supported.
 
 ## 3. Current constructor options
 
@@ -125,11 +125,11 @@ The current `Options` type contains the following fields:
 | `messaging_enabled` | Messaging toggle | Keep optional |
 | `takeover_enabled`, `takeover_wait` | Legacy takeover-message/handoff configuration | Replace with new advisory transport semantics |
 | `message_topic_prefix` | Current dynamic topic prefix | Replace with validated namespace/shard configuration |
-| `durable_queue_enabled`, `queue_store_name`, `queue_poll_interval`, `queue_lease_duration`, `queue_max_messages`, `queue_max_bytes`, `queue_max_attempts` | Legacy durable queue configuration | Remove with durable queue |
+| `durable_queue_enabled`, `queue_store_name`, `queue_poll_interval`, `queue_lease_duration`, `queue_max_messages`, `queue_max_bytes`, `queue_max_attempts` | Legacy durable queue configuration | Keep while the separate queue API is supported; not part of the newcomer RSConfig sample unless needed |
 | `transactional_operations_enabled` | General-purpose transaction API toggle | Remove with generic business transaction API |
 | `on_event` | General event observer | Review |
 | `on_message` | Message callback | Replace or align with fixed-shard transport |
-| `on_queue_message`, `on_queue_message_async` | Durable queue callbacks | Remove with durable queue |
+| `on_queue_message`, `on_queue_message_async` | Durable queue callbacks | Keep with the separate legacy queue API |
 
 The current options type is defined at source lines 7,621–7,651. This is not an endorsement of the existing constructor shape. The target `RSConfig.luau` should be a small declarative table, with runtime validation and normalization entirely inside the core ModuleScript.
 
@@ -139,7 +139,7 @@ The current exported `RecordStore.Mock` object has 37 fields:
 
 `new`, `new_client`, `reconcile`, `renew`, `get_session_status_async`, `inspect_profile_async`, `diff_profile_versions_async`, `preview_migration_async`, `read_async`, `get_erasure_status_async`, `erase_user_data_async`, `purge_erased_versions_async`, `get_quarantine_fence_status_async`, `quarantine_profile_writes_async`, `mark_quarantine_release_pending_async`, `release_quarantine_fence_async`, `claim_queue_message`, `dead_letter_queue_message`, `list_versions_async`, `get_version_async`, `get_version_at_time_async`, `enqueue_async`, `begin_mailbox_v2_migration_async`, `get_mailbox_v2_migration_status_async`, `get_mailbox_v2_migration_source_page_async`, `seed_queue_raw`, `seed_legacy_queue`, `get_queue_raw`, `seed_record_raw`, `get_record_raw`, `get_record_version_raw`, `set_test_clock`, `set_update_replay`, `set_update_failures`, `set_before_next_update`, `set_update_commit_then_failures`, `set_get_failures`, `reset`.
 
-The exact count from the source object is 37 fields. Some fields expose test/failure injection, while others mirror optional production features. The target design should separate supported public test fixtures from implementation-specific fault hooks; do not make production APIs depend on Mock-only knobs.
+The exact count from the source object is 37 fields. Some fields expose test/failure injection, while others mirror optional production features. Keep queue-specific mock helpers with the separate durable queue. Remove only Mailbox V2 migration-specific mock endpoints when the migration API is retired. Keep production APIs independent of Mock-only knobs.
 
 ## 5. Embedded Mailbox V2 API surface
 
@@ -147,7 +147,7 @@ The `RecordStore.MailboxV2` export exposes a factory and mailbox instances. Non-
 
 `new`, `BindWakeups`, `SetLeaseRenewalScheduler`, `GetOwner`, `GetActiveRecord`, `EnqueueAsync`, `ImportLegacyAsync`, `ImportLegacyDeadLetterAsync`, `GetDeliveryAsync`, `GetQueueAsync`, `RenewClaimAsync`, `ProcessNextAsync`, `RecoverAsync`, `GetDeadLettersAsync`, `ReplayDeadLetterAsync`, `DiscardDeadLetterAsync`, `GetStatsAsync`, `ReclaimAsync`, `MaintenanceAsync`, `MockStore`.
 
-The implementation also has underscore-prefixed helpers reachable on the instance metatable. Treat these as implementation details, but inventory them during the function review. All mailbox instance APIs and its migration/import adapters are explicit removal targets. Its existing durable keys and profile sidecars are compatibility evidence, not disposable data.
+The implementation also has underscore-prefixed helpers reachable on the instance metatable. Treat these as implementation details, but inventory them during the function review. All Mailbox V2 instance APIs and its migration/import adapters are explicit removal targets. This is distinct from the legacy per-profile RecordStoreQueue API, which remains supported. Mailbox V2's existing durable keys and profile sidecars are compatibility evidence, not disposable data.
 
 ## 6. Durable Streams API surface
 
@@ -167,7 +167,7 @@ The stream/partition wake-up adapter is part of the old transient messaging surf
 
 ## 7. Existing TransientMessaging API surface
 
-The currently exported `RecordStore.TransientMessaging` object has:
+The currently exported `RecordStore.TransientMessaging` object has the following old wake-up surface, which will be removed in favor of a private fixed-shard transport. The public `Record:MessageAsync` signature remains supported:
 
 - `new(messaging_service, http_service, options?)`
 - Client `PublishStreamWakeup(stream, partition, sequence?)`
@@ -188,7 +188,7 @@ The 48 names below are exported by the current `RecordStore` module. This list i
 
 **Migrations/history:** `MigrationRegistration`, `MigrationPreviewOptions`, `MigrationPreviewStep`, `MigrationPreview`, `HistoryEntry`.
 
-**Durable queue / dead letters:** `QueueMessage`, `DeadLetterMessage`, `MockQueueClaim`.
+**Legacy durable queue / dead letters (retained):** `QueueMessage`, `DeadLetterMessage`, `MockQueueClaim`.
 
 **Transactions and outbox:** `TransactionStatus`, `TransactionReceiptStatusCode`, `TransactionReceiptStatus`, `TransactionOptions`, `OutboxEventSpec`, `OutboxEvent`, `OutboxDispatcher`, `TransactionReducer`.
 
@@ -213,3 +213,11 @@ The 48 names below are exported by the current `RecordStore` module. This list i
 - RecordStore module exports: 18 enumerated, plus the late-assigned `get_server_id` and `is_shutting_down` accessors.
 - Mailbox/Streams/Publisher/Worker/TransientMessaging method names: enumerated above.
 - Final disposition and external-call-site compatibility review: not complete; owned by Task 2 after the external caller inventory is resolved.
+
+
+## Compatibility scope correction
+
+The legacy durable per-profile queue stored under the `RecordStoreQueue` key family is distinct from embedded Mailbox V2. Keep its constructor options, public queue methods, static `enqueue_async`, queue mock helpers, and format readers/writers during this redesign. Remove Mailbox V2 migration/import APIs and adapters only. Preserve and enforce any historical queue freeze/retirement markers already written by a prior Mailbox V2 migration; remove their writer, not the read-side guard that prevents reactivation of a frozen queue.
+
+The public messaging API remains `Record:MessageAsync` with the current configured `on_message` callback. The fixed-shard transport is an internal implementation replacement. The standalone public `TransientMessaging` wake-up adapter is removed, while Durable Streams remains supported provisionally.
+
