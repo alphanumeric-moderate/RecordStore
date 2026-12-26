@@ -394,3 +394,31 @@ No implementation should delete a format merely because its writer or public API
 - [Roblox DataStore caching and versioning](https://create.roblox.com/docs/cloud-services/data-stores/versioning-listing-and-caching)
 - [Roblox DataStore best practices](https://create.roblox.com/docs/cloud-services/data-stores/best-practices)
 - [Roblox DataStore error codes and limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits)
+
+
+### RecordStoreV2 row shapes and operation namespaces
+
+The following shapes were verified in the current `RecordStoreV2.luau` source. They are opt-in stores that use an application-supplied adapter; the repository does not establish one universal DataStore name or scope for them.
+
+| Key family | Persisted version / identity | Important fields and bounds |
+|---|---|---|
+| `rv2t-` trace | `version = 1`; exact `operation_id` must match the unhashed key input | `events` array, `truncated`, `updated_at`; event identities deduplicated and sorted; maximum 128 retained events. Local ring events are process-local and are not the same as durable trace records. |
+| `rv2m-` migration manifest | `version = 1`; store name, migration ID, revision, consecutive from/to schema versions | Stable `store_name`, `id`, `revision`, `from_version`, `to_version`; durable status and operation/checkpoint metadata are added as migration progresses. Existing manifest identity conflicts must fail rather than overwrite another migration. |
+| `rv2q-` quarantine audit | `version = 1`; canonical exact profile identity text | Store name, scope, profile key, quarantine ID, phase/status, observed source revision/generation, operator, reason, timestamps, optional resolution ID and resolution operator/reason/time. Legal statuses are `quarantined`, `release_pending`, `resolved`. |
+| `rv2s-` transfer saga | `version = 1`; exact transfer ID and canonical request material | Phase/status, created/updated time, attempts, bounded transition history (maximum 32), per-leg outcomes (reserve/credit/refund/settle, at most four), optional last error and manual-resolution details. The allowed phase/status combinations are validated. |
+| `rv2erase-u` erasure manifest | `version = 1`; UserId and erasure ID | Status, cursor, completed count, dense bounded entries with exact DataStore name/scope/key/generation, coverage per family, template snapshot, coverage-verification and optional writer-inventory attestation, creation/update/completion times and last error. Cursor must equal completed count; manifest entries and family coverage are validated before execution. |
+| `rv2p-` projection entity | `version` equals the caller-registered projection version; identity is projection name + entity ID | Projection name, entity ID, projected value, source revision, updated time and recent event receipts. The recent-event list is capped at 64 and distinguishes duplicate event ID with same fingerprint from conflicting reuse. |
+| `rv2rb-` projection rebuild checkpoint | `version` equals the registered projection version; rebuild ID, projection name and source snapshot ID must match | Status (`in_progress`, `unknown`, `blocked`, `completed`), pages, processed count, cursor, timestamps and last error. Durable rebuild progress is checkpointed after page application; an uncertain checkpoint is reconciled by exact manifest comparison. |
+| `rv2u-` unique reservation | No explicit row version field in the current source; namespace, unique value and entity ID bind the key | Namespace, unique value, entity ID, operation ID and creation time. Exact same identity is duplicate; a different entity or request is conflict. Do not add a guessed version number to legacy rows. |
+
+The current V2 module also generates operation identity strings such as:
+
+- `rv2:inbox:` + a digest of batch identity;
+- `rv2:inbox-prune:` + a digest of the prune request;
+- `rv2:migrate:` + a digest of store/migration/revision;
+- `rv2:restore:` + a digest of restore ID;
+- `rv2:transfer:` + a digest of transfer identity.
+
+These strings are **operation IDs passed into the Record profile transaction path**, not separate DataStore key prefixes. Their receipts are stored inside the profile envelope's implementation-version-3 `sidecars.transaction_receipts` (and related inbox/outbox sidecars), not under an `rv2:...` top-level DataStore key family. This distinction matters when removing general transaction APIs: stop generating new business transaction receipts only after feature retirement is approved, but continue reading and preserving existing v3 sidecars. Core RecordStore persistence write IDs remain a separate mechanism and are not removed.
+
+The Reserved application-data namespaces `__recordstore_` and `__recordstore_v2_` are also embedded profile-data keys, not standalone DataStore key prefixes. Their collision protection must remain intact until every V2 consumer has been externalized and the reserved-field compatibility plan is explicit.
