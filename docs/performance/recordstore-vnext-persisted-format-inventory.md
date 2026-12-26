@@ -328,7 +328,7 @@ This baseline is for the source commit identified at the top of this document. I
 | Checked-in `tests/*.server.luau` regression scripts | 22 |
 | `bench/*.luau` benchmark/support scripts | 102 |
 | Main `RecordStore.luau` size | 1,066,471 bytes |
-| Main `RecordStore.luau` newline-terminated line count | 26,437 |
+| Main baseline `RecordStore.luau` newline-terminated line count | 26,437 |
 | `RecordStoreV2.luau` size | 216,761 bytes |
 | `RecordStoreV2.luau` line count | 4,237 |
 | Line-anchored named-declaration/function-assignment rows across the original 30-file source baseline | 1,527 |
@@ -437,4 +437,4 @@ The Reserved application-data namespaces `__recordstore_` and `__recordstore_v2_
 
 ## Current redesign-branch source layout
 
-The persisted-format and source-size baseline tables above use the original 30-file main snapshot at `f9d7295095c4ea63d695524c8526fb798ba54f50`. The redesign branch adds one runtime ModuleScript, `src/PlayerDataInitializer/RSConfig.luau` (30 newline-terminated lines, `--!strict`, declarative table only). The current branch therefore contains 31 source Luau files: the original 29 ModuleScripts plus initializer Script, and the new RSConfig ModuleScript. The default Rojo project maps exactly two ModuleScripts; source file count and installed ModuleScript count are different measures.
+The persisted-format and source-size baseline tables above use the original 30-file main snapshot at `f9d7295095c4ea63d695524c8526fb798ba54f50`. The redesign branch adds one runtime ModuleScript, `src/PlayerDataInitializer/RSConfig.luau` (30 newline-terminated lines, `--!strict`, declarative table frozen at the root and nested table levels). The current branch therefore contains 31 source Luau files: the original 29 ModuleScripts plus initializer Script, and the new RSConfig ModuleScript. The default Rojo project maps exactly two ModuleScripts; source file count and installed ModuleScript count are different measures.
