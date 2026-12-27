@@ -146,9 +146,9 @@ Use Roblox MessagingService as the transport, with exactly 8 fixed topic shards 
 - Disconnecting one record removes only its handler. The shared connection remains until its last local handler leaves.
 - Keep the shard count fixed inside the implementation; do not expose a newcomer configuration knob that can multiply topic/subscription use.
 - Avoid dynamically creating unbounded topic names or one connection per profile.
-- Do not require MemoryStoreService for the normal path. Any future MemoryStore use must be separately justified, optional, bounded, and strictly advisory.
+- Do not require MemoryStoreService for profile persistence, open/save/lease/close, or the local scheduler. A narrowly scoped shared MemoryStore quota governor is allowed for best-effort messaging only; it is optional to the persistence path, bounded, non-durable, and strictly advisory. If that coordinator is unavailable, messaging is deferred/dropped while profile persistence continues.
 
-With one namespace, the transport uses at most 8 local subscriptions per server. The topic namespace length is validated so the shard suffix stays within the current Roblox 1–80 character topic-name limit. Per-server publish rate and callback admission are governed separately from DataStore request budgets.
+With one namespace, the transport uses at most 8 local subscriptions per server. The topic namespace length is validated so the shard suffix stays within the current Roblox 1–80 character topic-name limit. Subscription attempts are separately bounded and backed off; with only eight fixed shards, one server remains well below the documented subscription allowance. Publish admission is governed separately from DataStore request budgets and from callback concurrency.
 
 ### 5.3 Envelope and validation
 
@@ -171,7 +171,13 @@ A message is only an advisory wake-up hint. It may cause a local handler to read
 
 Validate the entire received envelope at runtime: primitive types, exact allowed fields, schema/version, identifier lengths, finite timestamps, expiry, target identity, message kind, nested payload size, and total encoded byte size. Reject malformed, oversized, stale, unknown-version, or unauthorized messages before dispatch. Type annotations alone are not runtime validation.
 
-The implementation must enforce the currently documented MessagingService message-size ceiling and topic-name bounds. The v2 profile message envelope must also have an explicit maximum TTL, an 8-shard fixed namespace topology, an 8-message-per-second per-server outbound token bucket, and a bounded deduplication ring per subscribed shard. These are implementation ceilings, not promises of service throughput. The current Creator documentation lists a 1 KB message maximum and topic names of 1–80 characters; these and all request/receive/subscription quotas must be rechecked against current official documentation at implementation time because platform limits can change.
+The implementation must enforce the currently documented MessagingService message-size ceiling and topic-name bounds. The v2 profile message envelope must also have an explicit maximum TTL, the fixed 8-shard namespace topology, and a bounded deduplication ring per subscribed shard.
+
+**Use a shared experience-wide publish governor, not only per-server buckets.** The documented limits are not just per-server sends: they also include per-topic receives and an experience-wide receive ceiling. Engine MessagingService and the Open Cloud Messaging API share those quotas. A local per-server bucket cannot bound aggregate inbound messages when many servers publish to the same shards, and it cannot account for Open Cloud publishers.
+
+The first implementation should use one private, experience-wide MemoryStoreHashMap budget key shared by every RecordStore server and namespace, with a conservative ceiling of 20 publish reservations per 60-second window across all eight shards combined. It must not be twenty per shard, per namespace, or per server. This cap is deliberately far below the published limits and leaves room for unrelated publishers. A short TTL cleans up the counter. Reserve capacity with MemoryStoreHashMap:UpdateAsync; its transform captures the window identity before the call, performs only a bounded deterministic counter transition, returns nil when the budget is exhausted, and has no side effects. Do not publish unless the reservation is confirmed. A denial, ambiguous result, timeout, MemoryStore failure or throttle means the hint is deferred/dropped; it must never block or downgrade DataStore persistence.
+
+The shared counter is only an advisory governor for this library's own publishes. It cannot observe or reserve capacity for external Open Cloud publishers or other systems in the experience, and the platform quotas remain authoritative. Handle MessagingService throttling and publish errors as normal best-effort outcomes with bounded backoff/coalescing; do not claim the governor guarantees delivery or guarantees that other publishers cannot consume the remaining quota. Keep local callback admission separately bounded. Recheck all values against current official documentation before implementation because platform limits can change.
 
 ### 5.4 Delivery semantics
 
@@ -393,9 +399,11 @@ At minimum, maintain focused tests for:
 ## 12. Implementation phases and exit gates
 
 ### Phase A — inventory and baselines
-Complete the module/API/function inventory, consumers, persisted-format inventory, security map, baseline regressions, and baseline performance measurements. No runtime implementation changes before this inventory is reviewed.
+Complete the module/API/function inventory, consumers, persisted-format inventory, security map, baseline regressions, and baseline performance measurements. The approved early vertical slice is limited to the additive RSConfig module, the additive config-first constructor that preserves the legacy constructor, two-module project mapping, newcomer bootstrap documentation, and focused compatibility tests. That slice must not change DataStore identity, persisted formats, leases, fencing, write transforms, or existing constructor behavior.
 
-Exit: no unknown public API, persisted format, or relevant function remains unclassified.
+No destructive API removal, persistence/lifecycle rewrite, scheduler redesign, or MessagingService implementation may begin until the full Task 1 function-body and external-caller evidence is reviewed, or the application owner explicitly accepts the unresolved evidence as a breaking migration risk. The early vertical slice does not mark Phase A or Task 1 complete.
+
+Exit: no in-repository public API or persisted format is left unclassified, and every unavailable external consumer fact is recorded as an explicit application-owner decision rather than assumed unused.
 
 ### Phase B — public contracts and configuration
 Define the new public types and API, exact two-module Rojo/package layout, strict `RSConfig` shape, validation behavior, and migration policy.
