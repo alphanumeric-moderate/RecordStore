@@ -3,8 +3,8 @@
 ## Snapshot
 
 - Source snapshot: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`.
-- Latest implementation/test source head reviewed: `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
-- Latest documentation-only head at this inventory: `8dab848bb4357543629c3dc41d586fc0946ae0d3`.
+- Latest implementation/test source head reviewed: `1be6677845019a7f0c37db2cc0ac4fc70cdabc2d`.
+- Latest PR documentation head at this inventory: `62fb11072a67c75d7a89391a27b7ad3bfd1204f4`.
 - Checked-in test scripts: 24 `tests/*.server.luau` files.
 - Benchmark and test-support scripts: 102 `bench/**/*.luau` files.
 - Main baseline (`main` at the source snapshot above): `bench/run_regression_tests.luau` contains 67 unique literal source/harness `.luau` paths across its syntax-compile list and additional runtime-loaded test/harness paths, and makes 27 unique `RobloxShim.run_script` calls. The current PR branch adds the two new regression scripts to the 62-path syntax-compile list and now makes 30 unique `RobloxShim.run_script` calls; it has 70 unique literal `.luau` paths overall. One additional call now invokes the pre-existing `RecordStore_Reconcile_InPlaceRegression.server.luau` test. The syntax-compile list itself contains 60 paths on main and 62 on this branch. The literal references contain 24 unique `bench/*.luau` paths; that count is not the runtime invocation count.
@@ -258,7 +258,9 @@ On implementation/test head `30d01de74cff0fd21faae75140fcbd1245eca2a5`:
 | CodSpeed CPU Simulation | `51979752025` | In progress at last poll | No final result claimed. |
 | Bencher Continuous Benchmarks | `51979752070` | Cancelled | Not a pass or a failure result. |
 
-The latest source head adds strict analysis for the Lune regression runner and the two changed strict RecordStore regression scripts. The last attempted run exposed test-only strict typing errors; those are being corrected before another final-head run. Skipped CodSpeed scenarios are not results. No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign.
+On implementation/test head `1be6677845019a7f0c37db2cc0ac4fc70cdabc2d`, the Luau Regression Tests workflow completed successfully (run `52090122831`). The log explicitly records the strict Reconcile in-place regression, shipped RSConfig constructor/freeze/key-bound regression, and complete v3 sidecar preservation regression as passing. The Luau Type Check workflow for that head remained queued at the last poll (run `52090122699`), so strict-analysis acceptance is not claimed yet. RecordStore Update Latency (run `52090122776`) and CodSpeed CPU Simulation (run `52090122797`) were also still queued; Bencher results were not available. A new workflow set is queued for the documentation-updated PR head `62fb11072a67c75d7a89391a27b7ad3bfd1204f4`; no result is claimed until those jobs complete. CodSpeed Reconcile In-Place Merge is skipped by its workflow condition, and skipped scenarios are not results.
+
+No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign. The Reconcile Lune benchmark has not produced a valid before/after performance comparison; no speedup is claimed.
 
 ## Work still required for Task 1
 
@@ -280,4 +282,4 @@ Neither document completes a parser-backed closure inventory, nor does it prove 
 
 ## Latest branch test-count delta
 
-The main source baseline had 22 checked-in regression scripts on the main baseline. The current branch adds `RecordStore_RSConfigRegression.server.luau` and `RecordStore_V3SidecarPreservationRegression.server.luau`, for 24 total. The main Lune runner contains 67 unique literal `.luau` source/harness paths on main and 70 on this branch; its explicit syntax-compile list contains 60 on main and 62 here, while its unique `RobloxShim.run_script` calls increase from 27 to 30 because the pre-existing Reconcile regression is now invoked by the runner. The two new tests are added to both `tests.project.json` and the Lune runner. Their CI result passed on implementation head `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
+The main source baseline had 22 checked-in regression scripts on the main baseline. The current branch adds `RecordStore_RSConfigRegression.server.luau` and `RecordStore_V3SidecarPreservationRegression.server.luau`, for 24 total. The main Lune runner contains 67 unique literal `.luau` source/harness paths on main and 70 on this branch; its explicit syntax-compile list contains 60 on main and 62 here, while its unique `RobloxShim.run_script` calls increase from 27 to 30 because the pre-existing Reconcile regression is now invoked by the runner. The two new tests are added to both `tests.project.json` and the Lune runner. The existing Reconcile in-place regression is also now wired into the Lune runner and a separate workflow stage. The complete runner passed on implementation/test head `1be6677845019a7f0c37db2cc0ac4fc70cdabc2d` (run `52090122831`).
