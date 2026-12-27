@@ -62,7 +62,7 @@ The main `bench/run_regression_tests.luau` compiles 60 unique paths and executes
 | **bench/run_scheduler_bugfix_regression.luau** | Scheduler behavior and bug regressions | Core retain, rewrite assertions for the new scheduler |
 | **bench/run_erasure_regression.luau** | User-data erasure orchestration | Externalize unless erasure is deliberately kept inside the core contract |
 | **bench/run_crash_simulator_regression.luau** | Deterministic crash/restart/fault injection | Core retain; update models for new ownership/write states |
-| **bench/run_acceleration_regression.luau** | Old MemoryStore/wake-up acceleration queues | Replace with transport queue/callback bounds; do not keep MemoryStore dependency |
+| **bench/run_acceleration_regression.luau** | Old MemoryStore sorted-map hints and wake-up acceleration queues | Retire the hint cache/queue; replace with fixed-shard transport lifecycle and bounds. Keep only the distinct shared MemoryStore publish-budget reservation for messaging; no profile persistence or lease path may depend on MemoryStore. |
 | **bench/run_offline_maintenance_runner_regression.luau** | Offline maintenance and manifest runner | Externalize to an operations package |
 | Other direct tests/*.server.luau calls | See the checked-in test table above | Apply per-file dispositions above |
 
