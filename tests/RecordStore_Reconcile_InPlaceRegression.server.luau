@@ -49,8 +49,10 @@ do
 	local repeated_incompatible_result, repeated_incompatible_message = record:Reconcile({ Inventory = { Label = "still ignored" } })
 	assert(repeated_incompatible_result == "success", repeated_incompatible_message)
 	local after_incompatible = record:Get() :: { [string]: RecordStore.JsonValue }
-	local unchanged_inventory = after_incompatible["Inventory"] :: { RecordStore.JsonValue }
-	local unchanged_item_value = unchanged_inventory[1]
+	local unchanged_inventory_value: unknown = after_incompatible["Inventory"]
+	assert(type(unchanged_inventory_value) == "table", "no-op Reconcile removed the inventory table")
+	local unchanged_inventory = unchanged_inventory_value :: { [string | number]: RecordStore.JsonValue }
+	local unchanged_item_value: unknown = unchanged_inventory[1]
 	assert(type(unchanged_item_value) == "table", "no-op Reconcile removed the existing inventory item")
 	local unchanged_item = unchanged_item_value :: { [string]: RecordStore.JsonValue }
 	assert(unchanged_item["Count"] == 2, "no-op Reconcile retained an alias to an earlier public Data table")
