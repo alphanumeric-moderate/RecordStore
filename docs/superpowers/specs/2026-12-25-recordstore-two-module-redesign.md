@@ -94,7 +94,7 @@ Remove the following features and their implementation, public exports, adapters
 2. Transactional inbox and inbox receipt APIs.
 3. General-purpose idempotent profile transaction APIs and their durable transaction receipt ledger.
 4. Transactional outbox APIs, dispatch workers, outbox-to-mailbox delivery, and associated consumer adapters.
-5. Mailbox-only cross-server wake-up and MemoryStore acceleration paths.
+5. Mailbox-only cross-server wake-up and MemoryStore acceleration queues. The only permitted MemoryStore messaging use after this removal is the single shared, non-durable publish-budget reservation described in Section 5.3; it is not a wake-up queue, routing cache, ownership store or persistence dependency.
 
 ### Persisted v3 sidecar preservation carveout
 
