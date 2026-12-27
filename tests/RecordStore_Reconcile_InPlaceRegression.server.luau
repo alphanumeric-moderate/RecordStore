@@ -39,8 +39,12 @@ do
 	local stale_data_reference = record.Data :: { [string]: RecordStore.JsonValue }
 	local incompatible_result, incompatible_message = record:Reconcile({ Inventory = { Label = "ignored" } })
 	assert(incompatible_result == "success", incompatible_message)
-	local stale_inventory = stale_data_reference["Inventory"] :: { RecordStore.JsonValue }
-	local stale_item = stale_inventory[1] :: { [string]: RecordStore.JsonValue }
+	local stale_inventory_value = stale_data_reference["Inventory"]
+	assert(type(stale_inventory_value) == "table", "stale public reference lost its inventory before replacement")
+	local stale_inventory = stale_inventory_value :: { RecordStore.JsonValue }
+	local stale_item_value = stale_inventory[1]
+	assert(type(stale_item_value) == "table", "stale public reference lost its inventory item before replacement")
+	local stale_item = stale_item_value :: { [string]: RecordStore.JsonValue }
 	stale_item["Count"] = -999
 	local repeated_incompatible_result, repeated_incompatible_message = record:Reconcile({ Inventory = { Label = "still ignored" } })
 	assert(repeated_incompatible_result == "success", repeated_incompatible_message)
