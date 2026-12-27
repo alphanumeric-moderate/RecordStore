@@ -5,8 +5,8 @@
 - Repository: `alphanumeric-moderate/RecordStore`
 - Branch: `redesign/two-module-core-and-messaging-2026-12-25`
 - Source snapshot audited: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
-- PR source head reviewed: `2bf704332bcb6461429c0febafb658cdcde8c4f1`.
-- Current `RecordStore.luau` blob: `c909c96c2d670b7ac334b9f75bf19df5c0eebef7`.
+- Implementation/test source head reviewed: `1be6677845019a7f0c37db2cc0ac4fc70cdabc2d` (later PR commits after this point are documentation/workflow-only).
+- Current `RecordStore.luau` blob: `62db29d8868e2e2258286b34f4f0ba66902bfb50`.
 - The PR adds a config constructor and immutable default-template cache; no persisted envelope, sidecar, durable queue or Durable Streams transform/schema/key builder was changed by that constructor slice.
 - Source reviewed: `src/PlayerDataInitializer/RecordStore.luau`, `RecordStoreV2.luau`, the mailbox, maintenance, purchase and player-data adapters, and `src/CodeNum/init.luau`.
 
@@ -124,7 +124,7 @@ The current RecordStore implementation includes an older queue service separate 
 | Property | Current source behavior |
 |---|---|
 | Default DataStore name | `RecordStoreQueue` |
-| Scope | Same scope passed for the profile unless a queue store name/scope is overridden |
+| Scope | Same scope passed for the profile; only the queue DataStore name is configurable |
 | Legacy key family | `q:` plus a hash of profile identity |
 | Current key family | `q2:` plus a profile identity hash pair |
 | Legacy queue format | Version 1 |
