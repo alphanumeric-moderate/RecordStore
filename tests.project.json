@@ -37,6 +37,9 @@
       "RecordStoreRSConfigRegression": {
         "$path": "tests/RecordStore_RSConfigRegression.server.luau"
       },
+      "RecordStoreReconcileInPlaceRegression": {
+        "$path": "tests/RecordStore_Reconcile_InPlaceRegression.server.luau"
+      },
       "RecordStoreV3SidecarPreservationRegression": {
         "$path": "tests/RecordStore_V3SidecarPreservationRegression.server.luau"
       },
