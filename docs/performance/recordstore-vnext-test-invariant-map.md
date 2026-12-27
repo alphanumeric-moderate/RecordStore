@@ -49,7 +49,7 @@
 
 ## 2. Runner-level suites not represented as one checked-in test file
 
-The main `bench/run_regression_tests.luau` compiles 60 unique paths and executes 27 unique `RobloxShim.run_script` entries. The current branch compiles 62 paths and executes 30 entries; the added call invokes the existing Reconcile in-place regression. The main runner has 67 unique literal `.luau` references overall versus 70 on the current branch. The direct invocation list includes:
+The main `bench/run_regression_tests.luau` compiles 60 unique paths and executes 27 unique `RobloxShim.run_script` entries. The current main runner compiles 62 paths and executes 29 entries. The existing Reconcile in-place regression is invoked by the separate `bench/run_reconcile_regression_tests.luau` entry point and its own workflow step. The main runner has 67 unique literal `.luau` references overall versus 69 on the current branch. The direct invocation list includes:
 
 | Runner / script | Observed purpose | vNext disposition |
 |---|---|---|
