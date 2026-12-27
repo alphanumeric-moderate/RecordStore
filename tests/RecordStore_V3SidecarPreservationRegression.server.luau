@@ -1,5 +1,6 @@
 --!strict
 
+local HttpService = game:GetService("HttpService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local RecordStore = require(ServerScriptService.RecordStore)
 
@@ -7,7 +8,7 @@ type JsonObject = { [string]: RecordStore.JsonValue }
 
 local store_name = "RecordStore_SidecarPreservationRegression"
 local scope = "global"
-local profile_key = "profile-1"
+local profile_key = "profile-" .. string.gsub(HttpService:GenerateGUID(false), "-", "")
 
 local original_sidecars = {
 	version = 1,
@@ -140,7 +141,6 @@ local function assert_sidecar_contents(raw_sidecars: RecordStore.JsonValue?)
 	assert(outbox_event.state == "pending", "outbox delivery state changed")
 end
 
-RecordStore.Mock.reset()
 
 local seeded, seed_message = RecordStore.Mock.seed_record_raw(store_name, scope, profile_key, seed)
 assert(seeded == "success", tostring(seed_message))
@@ -188,5 +188,4 @@ assert(after_close.session == nil, "close did not release the profile session")
 assert(type(after_close.data) == "table", "close lost profile data")
 assert((after_close.data :: JsonObject).coins == 21, "close changed the saved profile data")
 
-RecordStore.Mock.reset()
 print("[RecordStore] version-3 sidecar preservation regression passed")
