@@ -246,13 +246,13 @@ local function load_rs_config(): RSConfigModule
 	assert(type(key_prefix) == "string", "RSConfig key_prefix must be a string")
 	assert(default_data ~= nil, "RSConfig default_data is required")
 	assert(type(options) == "table", "RSConfig options must be a table")
-	loaded_rs_config = {
+	loaded_rs_config = table.freeze({
 		store_name = store_name,
 		scope = scope,
 		key_prefix = key_prefix,
 		default_data = default_data,
 		options = options,
-	}
+	})
 	return loaded_rs_config
 end
 
