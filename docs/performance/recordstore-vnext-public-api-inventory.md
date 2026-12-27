@@ -184,9 +184,9 @@ Durable Streams is separate from the Mailbox V2 feature removal and remains prov
 | `RecordStore.DurableStreams` | `new`, returns a client |
 | Stream client | `OpenStreamAsync` |
 | Stream instance | `GetPartition`, `PublishAsync`, `PublishBatchAsync`, `GetProducerSequenceAsync`, `RegisterConsumerGroupAsync`, `RemoveConsumerGroupAsync`, `PruneAsync`, `GetRetentionStateAsync`, `ClaimConsumerAsync`, `RenewConsumerAsync`, `ConsumeBatchAsync`, `ReleaseConsumerAsync` |
-| `RecordStore.DurableStreamPublisher` | `new`, returns publisher client |
+| `RecordStore.DurableStreamPublisher` | `OpenAsync`, returns publisher client |
 | Publisher client | `Enqueue`, `FlushAsync`, `CloseAsync`, `GetPendingCount` |
-| `RecordStore.DurableStreamWorker` | `new`, returns worker client |
+| `RecordStore.DurableStreamWorker` | `Open`, returns worker client |
 | Worker client | `GetStatus`, `Start`, `Wake`, `StopAsync` |
 
 The stream/partition wake-up adapter is part of the old transient messaging surface, not the durable stream records. The new fixed-shard transport should replace wakeups only; it must not change stream sequence, retention, segment, consumer-cursor or lease formats without a separate migration plan.
