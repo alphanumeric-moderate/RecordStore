@@ -16,7 +16,7 @@ This is the repository-local dependency graph. It does not include dependencies 
 
 | Consumer | Line | Direct target | Dependency kind |
 |---|---:|---|---|
-| `init.server.luau` | 3 | `PlayerData` | Eager direct require of child ModuleScript |
+| `init.server.luau` | 4 | `PlayerData` | Eager direct require of child ModuleScript |
 | `PlayerData.luau` | 4 | `PlayerDataCore` | Eager direct require |
 | `PlayerDataCore.luau` | 6 | `RecordStore` | Eager direct require |
 | `PlayerDataCore.luau` | 7 | `IntegerInfinityValue` | Eager direct require |
@@ -168,16 +168,16 @@ RecordStoreServices
 - `RecordStoreV2` receives its core and mailbox dependencies through constructor arguments; no ModuleScript require edge was found in its source.
 - `RecordStoreV2Acceleration` receives service/storage adapters by configuration; no ModuleScript require edge was found in its source.
 - Maintenance, purchase and entitlement components often accept store/service adapters through constructor parameters and therefore have no import edge even though they depend on Roblox APIs or injected interfaces.
-- `init.server.luau` eagerly requires the child ModuleScript `PlayerData` at line 3; it is not a plain child-Script reference.
+- `init.server.luau` eagerly requires the child ModuleScript `PlayerData` at line 4; it is not a plain child-Script reference.
 - `PlayerDataCore` lazily requires CodeNumValue at line 63 and CodeNumFormatter at line 113. `CodeNumValue` also lazily requires CodeNumFormatter at line 104. The `CodeNumValue` factory separately resolves `ReplicatedStorage.CodeNum` by name before dynamically requiring it; this runtime lookup is not a statically resolvable local `script.Parent` edge.
 
 ## Architectural implications
 
-1. The current core `RecordStore.luau` is already a single-file, no-require persistence engine. The redesign is primarily removal/consolidation of optional in-file subsystems, a new RSConfig entry point, and clearer public boundaries, not a multi-module dependency collapse inside the core.
+1. The current core `RecordStore.luau` is a single-file persistence engine with no repository-local ModuleScript require edges; it optionally resolves the external `@lune/task` package for Lune/test scheduling paths. The redesign is primarily removal/consolidation of optional in-file subsystems, a new RSConfig entry point, and clearer public boundaries, not a multi-module dependency collapse inside the core.
 2. The current PlayerData layer has a four-module dependency path: `init.server.luau` requires `PlayerData`, which requires `PlayerDataCore`, which requires RecordStore/IntegerInfinityValue and lazily requires CodeNumValue. This layer is not needed for the requested two-module core installation.
 3. `RecordStoreServices` is the largest import hub and should not be part of the two-module package. Optional services need app-owned boundaries or deletion according to confirmed consumers.
 4. Removing an adapter file may break other modules in `RecordStoreServices` or the outbox/erasure/maintenance adapters even when no core require is involved. Remove the dependency cluster atomically or move an app-specific cluster intact.
-5. The 38 static edges are acyclic within this source snapshot. This does not prove the full game-level require graph is acyclic or that no external script references these children.
+5. The 39 static edges are acyclic within this source snapshot. This does not prove the full game-level require graph is acyclic or that no external script references these children.
 
 ## Task 1 status
 
