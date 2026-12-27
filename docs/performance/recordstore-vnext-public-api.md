@@ -19,7 +19,7 @@ ServerScriptService
 
 Exactly two RecordStore-owned ModuleScripts are installed. No initializer Script is included. A game-owned Script handles PlayerAdded/PlayerRemoving and application-specific ValueBase/leaderstats integration. Tests, benchmarks, and application adapters remain in the repository but are not runtime children of the installed package.
 
-RecordStore acquires Roblox services internally. The consumer does not construct DataStore, MessagingService, HttpService or MemoryStore adapters for ordinary profiles.
+RecordStore acquires Roblox services internally. The consumer does not construct DataStore, MessagingService, HttpService or MemoryStore adapters for ordinary profiles. The persistence path does not require MemoryStore; the only planned MemoryStore use is the private shared publish-budget reservation for optional best-effort MessageAsync hints.
 
 ## 2. Beginner configuration
 
