@@ -124,7 +124,7 @@ The current RecordStore implementation includes an older queue service separate 
 | Property | Current source behavior |
 |---|---|
 | Default DataStore name | `RecordStoreQueue` |
-| Scope | Same scope passed for the profile; only the queue DataStore name is configurable |
+| Scope | Always the same scope passed for the profile; there is no independent queue-scope option |
 | Legacy key family | `q:` plus a hash of profile identity |
 | Current key family | `q2:` plus a profile identity hash pair |
 | Legacy queue format | Version 1 |
