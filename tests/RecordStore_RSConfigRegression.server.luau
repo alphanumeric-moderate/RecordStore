@@ -1,7 +1,14 @@
 --!strict
 
+local HttpService = game:GetService("HttpService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local RecordStore = require(ServerScriptService.RecordStore)
+local run_id = string.gsub(HttpService:GenerateGUID(false), "-", "")
+local shipped_profile_id = run_id
+local configured_profile_id = run_id .. "A"
+local second_profile_id = run_id .. "B"
+local explicit_profile_id = run_id .. "C"
+local legacy_profile_key = "legacy_" .. run_id
 local function is_record_store_config(value: unknown): boolean
 	if type(value) ~= "table" then
 		return false
@@ -55,8 +62,6 @@ local function make_config(): RecordStore.Config
 	}
 end
 
-RecordStore.Mock.reset()
-
 do
 	assert(type(shipped_config) == "table", "packaged RSConfig did not return a table")
 	assert(shipped_config.store_name == "PlayerData_Test1", "packaged RSConfig store name changed")
@@ -84,8 +89,9 @@ do
 	assert(not defaults_mutable, "packaged RSConfig default_data must be frozen")
 	assert(not options_mutable, "packaged RSConfig options must be frozen")
 
-	local record = RecordStore.Mock.new(shipped_config, "RSConfigRegression")
-	assert(record:GetKey() == "Player_RSConfigRegression", "packaged RSConfig key prefix was not applied")
+	local record = RecordStore.Mock.new(shipped_config, shipped_profile_id)
+	local shipped_key = "Player_" .. shipped_profile_id
+	assert(record:GetKey() == shipped_key, "packaged RSConfig key prefix was not applied")
 	local opened, open_message = record:Open()
 	assert(opened == "created", tostring(open_message))
 	local data = record:Get()
@@ -96,7 +102,7 @@ do
 	assert(actual.kills == 0 and actual.equipped == "Default" and actual.admin == false,
 		"packaged RSConfig defaults were not applied to the profile")
 	assert(record:Close() == "closed", "packaged RSConfig record did not close")
-	local raw = RecordStore.Mock.get_record_raw("PlayerData_Test1", "global", "Player_RSConfigRegression")
+	local raw = RecordStore.Mock.get_record_raw("PlayerData_Test1", "global", shipped_key)
 	assert(type(raw) == "table", "packaged RSConfig did not write to its configured store/key")
 end
 
@@ -109,9 +115,10 @@ do
 		user_ids = { 42 },
 		metadata = override_metadata,
 	}
-	local record = RecordStore.Mock.new(config, "42", overrides)
+	local record = RecordStore.Mock.new(config, configured_profile_id, overrides)
+	local configured_key = "Player_" .. configured_profile_id
 
-	assert(record:GetKey() == "Player_42", "config constructor did not apply the key prefix exactly once")
+	assert(record:GetKey() == configured_key, "config constructor did not apply the key prefix exactly once")
 	local config_default_data_value: unknown = config.default_data
 	assert(type(config_default_data_value) == "table", "config default data must be an object")
 	local config_default_data = config_default_data_value :: JsonObject
@@ -139,8 +146,8 @@ do
 	assert(record:Save() == "saved", "config-created record did not save")
 	assert(record:Close() == "closed", "config-created record did not close")
 
-	local second_record = RecordStore.Mock.new(config, "42b")
-	assert(second_record:GetKey() == "Player_42b", "shared config snapshot changed the second profile key")
+	local second_record = RecordStore.Mock.new(config, second_profile_id)
+	assert(second_record:GetKey() == "Player_" .. second_profile_id, "shared config snapshot changed the second profile key")
 	local second_opened, second_open_message = second_record:Open()
 	assert(second_opened == "created", tostring(second_open_message))
 	local second_data = second_record:Get()
@@ -155,7 +162,7 @@ do
 	assert(second_settings.music == true, "shared nested default data was mutated by another profile")
 	assert(second_record:Close() == "closed", "second config-backed record did not close")
 
-	local raw = RecordStore.Mock.get_record_raw("RecordStore_RSConfigRegression", "global", "Player_42")
+	local raw = RecordStore.Mock.get_record_raw("RecordStore_RSConfigRegression", "global", configured_key)
 	assert(type(raw) == "table", "config-created record was not stored under the prefixed key")
 	local envelope = raw :: { [string]: unknown }
 	assert(envelope.schema_version == 2, "Options schema_version was not persisted")
@@ -167,7 +174,7 @@ end
 
 do
 	local config = make_config()
-	local record = RecordStore.Mock.new(config, "43")
+	local record = RecordStore.Mock.new(config, explicit_profile_id)
 	local explicit_default = {
 		coins = 99,
 	}
@@ -185,7 +192,7 @@ do
 	local legacy = RecordStore.Mock.new(
 		"RecordStore_RSConfigRegression_Legacy",
 		"global",
-		"legacy",
+		legacy_profile_key,
 		{
 			schema_version = 1,
 			autosave_interval = 1000,
@@ -197,7 +204,7 @@ do
 	)
 	local opened, open_message = legacy:Open({ coins = 3 }, false)
 	assert(opened == "created", open_message)
-	assert(legacy:GetKey() == "legacy", "legacy constructor changed the physical key")
+	assert(legacy:GetKey() == legacy_profile_key, "legacy constructor changed the physical key")
 	local data_value: unknown = legacy:Get()
 	assert(type(data_value) == "table", "legacy constructor returned a non-object profile")
 	local data = data_value :: JsonObject
@@ -210,7 +217,7 @@ do
 	local invalid_config = table.clone(config)
 	invalid_config.key_prefix = string.rep("x", 49)
 	local accepted, error_message = pcall(function()
-		RecordStore.Mock.new(invalid_config, "42")
+		RecordStore.Mock.new(invalid_config, configured_profile_id)
 	end)
 	assert(not accepted, "config constructor accepted a prefixed key over the DataStore key limit")
 	assert(
@@ -226,7 +233,7 @@ do
 	invalid_options.schema_version = 1.5
 	invalid_config.options = invalid_options
 	local accepted = pcall(function()
-		RecordStore.Mock.new(invalid_config, "44")
+		RecordStore.Mock.new(invalid_config, run_id .. "D")
 	end)
 	assert(not accepted, "config constructor accepted a fractional schema version")
 end
@@ -238,7 +245,7 @@ do
 	invalid_options.lease_duration = 70
 	invalid_config.options = invalid_options
 	local accepted = pcall(function()
-		RecordStore.Mock.new(invalid_config, "45")
+		RecordStore.Mock.new(invalid_config, run_id .. "E")
 	end)
 	assert(not accepted, "config constructor accepted an unsafe lease timing combination")
 end
@@ -251,5 +258,4 @@ do
 	assert(not accepted, "config constructor accepted an empty profile identifier")
 end
 
-RecordStore.Mock.reset()
 print("[RecordStore] RSConfig constructor regression passed")
