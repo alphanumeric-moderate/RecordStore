@@ -3,7 +3,7 @@
 ## Snapshot and method
 
 - Repository: `alphanumeric-moderate/RecordStore`
-- Reviewed PR source head: current branch source snapshot after the strict-runner and RSConfig changes; core and RSConfig blob identities are unchanged from `58d809cd2b7371e000df1680ea5e375a461078d6`.
+- Reviewed implementation source snapshot: `58d809cd2b7371e000df1680ea5e375a461078d6`; the current core and RSConfig blob identities below are unchanged from that source commit.
 - `RecordStore.luau` blob: `62db29d8868e2e2258286b34f4f0ba66902bfb50`; `RSConfig.luau` blob: `7e4254b66fdd61d3455147fef05816dbb328df13`.
 - The initial 38-edge scan missed one direct child-ModuleScript require in `init.server.luau`; this correction brings the source graph to 39 edges.
 - Scope: all 31 `.luau` files under `src/` (the original 30-file baseline plus `RSConfig.luau`).
