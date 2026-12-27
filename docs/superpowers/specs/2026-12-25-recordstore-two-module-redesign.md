@@ -460,7 +460,9 @@ The redesign is not complete merely because the files have been moved or the mod
 
 Re-check these at implementation time; platform limits and API contracts can change.
 
-- [Roblox MessagingService](https://create.roblox.com/docs/reference/engine/classes/MessagingService) — best-effort delivery, topic/payload bounds, service limits, callback and subscription contracts.
+- [Roblox MessagingService](https://create.roblox.com/docs/reference/engine/classes/MessagingService) — best-effort delivery, topic/payload bounds, per-server send, per-topic receive, experience-wide receive, and subscription limits.
+- [Roblox Messaging usage guide](https://create.roblox.com/docs/cloud/guides/usage-messaging) — confirms Open Cloud and Engine Messaging share the same experience quotas.
+- [Roblox MemoryStoreHashMap](https://create.roblox.com/docs/reference/engine/classes/MemoryStoreHashMap) — expiring shared values and atomic UpdateAsync transformations used only by the advisory messaging quota governor.
 - [Roblox cross-server messaging](https://create.roblox.com/docs/cloud-services/cross-server-messaging) — topic setup and publish/subscribe examples.
 - [Roblox DataStoreService](https://create.roblox.com/docs/cloud-services/data-stores) — durable persistence API.
 - [Roblox GlobalDataStore API](https://create.roblox.com/docs/reference/engine/classes/GlobalDataStore) — UpdateAsync and transform contract.
