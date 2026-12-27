@@ -334,7 +334,7 @@ Historical base-source CI passed regression and typecheck. On implementation hea
 
 ### Additional Task 1 progress - public API inventory
 
-Added `docs/performance/recordstore-vnext-public-api-inventory.md` from the source type and export declarations. It records 48 baseline/50 current exported type names; all 58 `Record` members; all 33 `Options` fields; 38 `Mock` fields; 23 root exports (21 direct assignments plus two Mock-initialization accessors); and the public method names on Mailbox V2, Durable Streams, publisher, worker and TransientMessaging clients.
+Added `docs/performance/recordstore-vnext-public-api-inventory.md` from the source type and export declarations. It records 48 baseline/50 current exported type names; all 58 `Record` members; all 33 `Options` fields; 38 `Mock` fields; 41 root exports (21 direct assignments plus 20 public function declarations); and the public method names on Mailbox V2, Durable Streams, publisher, worker and TransientMessaging clients.
 
 The document explicitly marks dispositions provisional. The precise API signature matrix and external consumer search remain open. In particular, no absence-of-use claim is made for Mailbox or transaction APIs until consuming-game call sites are available.
 
