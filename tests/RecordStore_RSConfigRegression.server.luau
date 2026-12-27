@@ -2,8 +2,25 @@
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local RecordStore = require(ServerScriptService.RecordStore)
+local function is_record_store_config(value: unknown): boolean
+	if type(value) ~= "table" then
+		return false
+	end
+	local fields = value :: { [string]: unknown }
+	if type(fields.store_name) ~= "string"
+		or type(fields.scope) ~= "string"
+		or type(fields.key_prefix) ~= "string"
+		or type(fields.default_data) ~= "table"
+		or type(fields.options) ~= "table"
+	then
+		return false
+	end
+	local options = fields.options :: { [string]: unknown }
+	return type(options.schema_version) == "number"
+end
+
 local shipped_config_value: unknown = require(ServerScriptService.RSConfig)
-assert(type(shipped_config_value) == "table", "packaged RSConfig did not return a table")
+assert(is_record_store_config(shipped_config_value), "packaged RSConfig has an invalid shape")
 local shipped_config = shipped_config_value :: RecordStore.Config
 
 type JsonObject = { [string]: RecordStore.JsonValue }
