@@ -166,7 +166,8 @@ jobs:
           set -euo pipefail
           luau-lsp analyze --platform=roblox --definitions=/tmp/globalTypes.d.luau --sourcemap=/tmp/recordstore-tests-sourcemap.json \
             tests/RecordStore_RSConfigRegression.server.luau \
-            tests/RecordStore_Reconcile_InPlaceRegression.server.luau
+            tests/RecordStore_Reconcile_InPlaceRegression.server.luau \
+            tests/RecordStore_V3SidecarPreservationRegression.server.luau
 
       - name: Generate the fixture DataModel sourcemap
         run: |
