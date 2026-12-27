@@ -49,23 +49,34 @@ jobs:
           rojo build tests-native-formatting.project.json -o /tmp/RecordStore-NativeFormattingRegression.rbxlx
           test -s /tmp/RecordStore-NativeFormattingRegression.rbxlx
 
-      - name: Generate a Rojo sourcemap
+      - name: Generate a full-source Rojo sourcemap for analysis
         run: |
           set -euo pipefail
-          rojo sourcemap default.project.json --include-non-scripts --output /tmp/sourcemap.json
+          rojo sourcemap typecheck.project.json --include-non-scripts --output /tmp/sourcemap.json
           test -s /tmp/sourcemap.json
 
-      - name: Require strict mode for the consolidated RecordStore module
+      - name: Verify the default package installs exactly two ModuleScripts
+        run: |
+          set -euo pipefail
+          rojo build default.project.json -o /tmp/RecordStore-Default.rbxlx
+          python3 bench/verify_two_module_install.py /tmp/RecordStore-Default.rbxlx
+
+      - name: Require strict mode for the core and Lune regression runner
         run: |
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
 
-          path = Path("src/PlayerDataInitializer/RecordStore.luau")
-          if not path.read_text().startswith("--!strict"):
-              print(f"{path} must begin with --!strict")
+          paths = (
+              Path("src/PlayerDataInitializer/RecordStore.luau"),
+              Path("bench/run_regression_tests.luau"),
+          )
+          invalid = [str(path) for path in paths if not path.read_text().startswith("--!strict")]
+          if invalid:
+              print("Project-owned analysis targets must begin with --!strict:")
+              print("\\n".join(invalid))
               raise SystemExit(1)
-          print("Strict mode enabled for the consolidated RecordStore module")
+          print("Strict mode enabled for the core and Lune regression runner")
           PY
 
       - name: Require in-file scheduler and mailbox implementations
@@ -139,9 +150,24 @@ jobs:
           # AlyaNum is pinned upstream source. Its runtime syntax is exercised by the Lune
           # regressions; its generic metatable annotations are not supported by this LSP version.
           mapfile -t modules < <(find src -type f -name '*.luau' ! -path 'src/AlyaNum/*' -print | sort)
+          modules+=("bench/run_regression_tests.luau")
           test "${#modules[@]}" -gt 0
-          printf 'Analyzing %s Luau source modules using declared modes\n' "${#modules[@]}"
+          printf 'Analyzing %s Luau source and strict Lune runner files using declared modes\n' "${#modules[@]}"
           luau-lsp analyze --platform=roblox --definitions=/tmp/globalTypes.d.luau --sourcemap=/tmp/sourcemap.json "${modules[@]}"
+
+      - name: Generate the compatibility-test DataModel sourcemap
+        run: |
+          set -euo pipefail
+          rojo sourcemap tests.project.json --include-non-scripts --output /tmp/recordstore-tests-sourcemap.json
+          test -s /tmp/recordstore-tests-sourcemap.json
+
+      - name: Type-check changed strict regression scripts
+        run: |
+          set -euo pipefail
+          luau-lsp analyze --platform=roblox --definitions=/tmp/globalTypes.d.luau --sourcemap=/tmp/recordstore-tests-sourcemap.json \
+            tests/RecordStore_RSConfigRegression.server.luau \
+            tests/RecordStore_Reconcile_InPlaceRegression.server.luau \
+            tests/RecordStore_V3SidecarPreservationRegression.server.luau
 
       - name: Generate the fixture DataModel sourcemap
         run: |

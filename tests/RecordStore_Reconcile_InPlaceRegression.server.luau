@@ -36,11 +36,27 @@ do
 	local badges = data["Badges"] :: { [string]: RecordStore.JsonValue }
 	assert(badges["First"] == true, "Reconcile did not add a missing subtree")
 
+	local stale_data_reference = record.Data :: { [string]: RecordStore.JsonValue }
 	local incompatible_result, incompatible_message = record:Reconcile({ Inventory = { Label = "ignored" } })
 	assert(incompatible_result == "success", incompatible_message)
+	local stale_inventory_value = stale_data_reference["Inventory"]
+	assert(type(stale_inventory_value) == "table", "stale public reference lost its inventory before replacement")
+	local stale_inventory = stale_inventory_value :: { RecordStore.JsonValue }
+	local stale_item_value = stale_inventory[1]
+	assert(type(stale_item_value) == "table", "stale public reference lost its inventory item before replacement")
+	local stale_item = stale_item_value :: { [string]: RecordStore.JsonValue }
+	stale_item["Count"] = -999
+	local repeated_incompatible_result, repeated_incompatible_message = record:Reconcile({ Inventory = { Label = "still ignored" } })
+	assert(repeated_incompatible_result == "success", repeated_incompatible_message)
 	local after_incompatible = record:Get() :: { [string]: RecordStore.JsonValue }
-	local unchanged_inventory = after_incompatible["Inventory"] :: { RecordStore.JsonValue }
-	assert(unchanged_inventory[1] ~= nil and (unchanged_inventory :: { [string]: RecordStore.JsonValue })["Label"] == nil, "incompatible template shape changed an array")
+	local unchanged_inventory_value: unknown = after_incompatible["Inventory"]
+	assert(type(unchanged_inventory_value) == "table", "no-op Reconcile removed the inventory table")
+	local unchanged_inventory = unchanged_inventory_value :: { [string | number]: RecordStore.JsonValue }
+	local unchanged_item_value: unknown = unchanged_inventory[1]
+	assert(type(unchanged_item_value) == "table", "no-op Reconcile removed the existing inventory item")
+	local unchanged_item = unchanged_item_value :: { [string]: RecordStore.JsonValue }
+	assert(unchanged_item["Count"] == 2, "no-op Reconcile retained an alias to an earlier public Data table")
+	assert(unchanged_inventory["Label"] == nil, "incompatible template shape changed an array")
 
 	local invalid_result = record:Reconcile({ Inventory = { [3] = { Count = 999 } } })
 	assert(invalid_result == "validation", "sparse reconciled array should fail validation")
