@@ -5,7 +5,7 @@
 - Source snapshot: main at f9d7295095c4ea63d695524c8526fb798ba54f50.
 - Checked-in server-script tests: 24 on the current branch (22 baseline + 2 additions).
 - Main Lune runner: baseline 60 unique paths syntax-compiled, 67 unique literal `.luau` source/harness paths overall and 27 `RobloxShim.run_script` calls; current branch has 62 syntax-compiled paths, 70 literal paths overall and 30 calls. The additional call now invokes the pre-existing Reconcile regression; the two new test files bring the checked-in test count from 22 to 24.
-- .github/workflows/luau-regression.yml: 30 named steps, including Lune installation and 29 regression stages.
+- .github/workflows/luau-regression.yml: 31 named steps, including Lune installation and 30 regression stages.
 - This map is based on inspected assertion paths and runner calls. It does not claim every Roblox engine behavior is exercised by the Lune mock runtime.
 
 ## Disposition terms
@@ -66,7 +66,7 @@ The main `bench/run_regression_tests.luau` compiles 60 unique paths and executes
 | **bench/run_offline_maintenance_runner_regression.luau** | Offline maintenance and manifest runner | Externalize to an operations package |
 | Other direct tests/*.server.luau calls | See the checked-in test table above | Apply per-file dispositions above |
 
-The luau-regression workflow has 30 named steps: Lune setup plus 29 named scenario steps. Beyond the main runner, it invokes separate regression workloads for CodeNum, CodeNumValue, PlayerData, raw envelope depth, DRR missing cursor, advanced scheduler, scheduler security/bugfix/critical-vulnerability/hot-path/metrics, Mailbox V2 ordering and migration, wake-up acceleration, offline maintenance, production adapter safety, maintenance adapters, SHA-256, purchase authority/receipt/inventory, and entitlement erasure. These workflows must be split or re-routed by the same boundaries above.
+The luau-regression workflow has 31 named steps: Lune setup plus 30 named scenario steps. It includes a separate Reconcile snapshot-isolation run in addition to the main core runner. Beyond the main runner, it invokes separate regression workloads for CodeNum, CodeNumValue, PlayerData, raw envelope depth, DRR missing cursor, advanced scheduler, scheduler security/bugfix/critical-vulnerability/hot-path/metrics, Mailbox V2 ordering and migration, wake-up acceleration, offline maintenance, production adapter safety, maintenance adapters, SHA-256, purchase authority/receipt/inventory, and entitlement erasure. These workflows must be split or re-routed by the same boundaries above.
 
 ## 3. Core invariants that must survive feature removal
 
