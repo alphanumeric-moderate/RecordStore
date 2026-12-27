@@ -8,7 +8,7 @@
 - Checked-in test scripts: 24 `tests/*.server.luau` files.
 - Benchmark and test-support scripts: 102 `bench/**/*.luau` files.
 - Main baseline (`main` at the source snapshot above): `bench/run_regression_tests.luau` contains 67 unique literal source/harness `.luau` paths across its syntax-compile list and additional runtime-loaded test/harness paths, and makes 27 unique `RobloxShim.run_script` calls. The current PR branch adds the two new regression scripts to the 62-path syntax-compile list and now makes 30 unique `RobloxShim.run_script` calls; it has 70 unique literal `.luau` paths overall. One additional call now invokes the pre-existing `RecordStore_Reconcile_InPlaceRegression.server.luau` test. The syntax-compile list itself contains 60 paths on main and 62 on this branch. The literal references contain 24 unique `bench/*.luau` paths; that count is not the runtime invocation count.
-- Current `.github/workflows/luau-regression.yml` contains 30 named steps.
+- Current `.github/workflows/luau-regression.yml` contains 31 named steps: one Lune installation step and 30 regression scenarios.
 
 This is a source and CI inventory, not proof that every listed test is executed by every workflow. Some checked-in test files are run directly; many Lune harnesses wrap or invoke Studio-style test scripts through RobloxShim. Test filenames are labels, not sufficient evidence of the exact assertions they contain.
 
@@ -73,7 +73,7 @@ The following 24 distinct `bench/*.luau` paths occur in the runner's literal com
 
 ## GitHub Actions regression workflow steps
 
-The workflow has 30 named steps: one Lune installation step plus 29 named regression scenario steps. The command is included when the workflow specifies it on the immediate step. These are current CI proof surfaces to preserve or deliberately replace when deleting a feature.
+The workflow has 31 named steps: one Lune installation step plus 30 named regression scenario steps. The command is included when the workflow specifies it on the immediate step. These are current CI proof surfaces to preserve or deliberately replace when deleting a feature.
 
 | CI step | Command |
 |---|---|
@@ -81,6 +81,7 @@ The workflow has 30 named steps: one Lune installation step plus 29 named regres
 | Regression - CodeNum 0.6 range and precise arithmetic | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_codenum_regression_tests.luau |
 | Regression - CodeNumValue legacy migration and payload preservation | timeout --signal=TERM --kill-after=5s 60s lune run bench/codenumvalue_migration.bench.luau |
 | Regression - CodeNumValue persistence | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_codenumvalue_regression_tests.luau |
+| Regression - Reconcile snapshot isolation | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_reconcile_regression_tests.luau |
 | Regression - RecordStore core | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_regression_tests.luau |
 | Regression - PlayerData.Set | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_playerdata_set_regression_tests.luau |
 | Regression - PlayerData ResetOnJoin | timeout --signal=TERM --kill-after=5s 60s lune run bench/run_playerdata_reset_on_join_regression.luau |
@@ -257,7 +258,7 @@ On implementation/test head `30d01de74cff0fd21faae75140fcbd1245eca2a5`:
 | CodSpeed CPU Simulation | `51979752025` | In progress at last poll | No final result claimed. |
 | Bencher Continuous Benchmarks | `51979752070` | Cancelled | Not a pass or a failure result. |
 
-The next PR head changes the Lune shim's RSConfig cache from `any` to a typed, runtime-validated shape and updates documentation. It requires a fresh typecheck/regression pass. Skipped CodSpeed scenarios are not results. No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign.
+The latest source head adds strict analysis for the Lune regression runner and the two changed strict RecordStore regression scripts. The last attempted run exposed test-only strict typing errors; those are being corrected before another final-head run. Skipped CodSpeed scenarios are not results. No Studio multi-server acceptance, live DataStoreService/MessagingService behavior test, Script Profiler/MicroProfiler capture, or shutdown acceptance has been performed for the redesign.
 
 ## Work still required for Task 1
 
