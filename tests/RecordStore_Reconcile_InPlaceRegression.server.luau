@@ -54,7 +54,7 @@ do
 	assert(type(unchanged_item_value) == "table", "no-op Reconcile removed the existing inventory item")
 	local unchanged_item = unchanged_item_value :: { [string]: RecordStore.JsonValue }
 	assert(unchanged_item["Count"] == 2, "no-op Reconcile retained an alias to an earlier public Data table")
-	assert((unchanged_inventory :: { [string]: RecordStore.JsonValue })["Label"] == nil, "incompatible template shape changed an array")
+	assert(unchanged_inventory["Label"] == nil, "incompatible template shape changed an array")
 
 	local invalid_result = record:Reconcile({ Inventory = { [3] = { Count = 999 } } })
 	assert(invalid_result == "validation", "sparse reconciled array should fail validation")
