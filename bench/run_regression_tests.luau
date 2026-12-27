@@ -27,9 +27,6 @@ type FormatterOptions = {
 type CodeNumFormatterApi = {
 	format: (CodeNumValue, FormatterOptions?) -> string,
 }
-type CodeNumShimApi = {
-	load_codenum: () -> (CodeNumApi, CodeNumFormatterApi),
-}
 
 local require_value: unknown = require
 assert(type(require_value) == "function", "Lune require is unavailable")
@@ -154,8 +151,11 @@ assert(math.isnan(normalize(0 / 0, "nearest")), "NaN was normalized to a finite 
 assert(normalize(17.4, "nearest") == 17, "finite rounding changed")
 assert(normalize(-17.6, "nearest") == -18, "negative finite rounding changed")
 
-local codenum_shim = require_table(lune_require("./codenum_shim"), "./codenum_shim") :: CodeNumShimApi
-local CodeNum, CodeNumFormatter = codenum_shim.load_codenum()
+local codenum_shim = require_table(lune_require("./codenum_shim"), "./codenum_shim")
+local load_codenum_value = codenum_shim.load_codenum
+assert(type(load_codenum_value) == "function", "codenum_shim.load_codenum is unavailable")
+local load_codenum = load_codenum_value :: () -> (CodeNumApi, CodeNumFormatterApi)
+local CodeNum, CodeNumFormatter = load_codenum()
 assert(CodeNumFormatter.format(999) == "999")
 assert(CodeNumFormatter.format(1000) == "1K")
 assert(CodeNumFormatter.format(1250) == "1.25K")
