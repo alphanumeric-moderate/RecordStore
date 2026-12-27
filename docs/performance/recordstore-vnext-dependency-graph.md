@@ -3,12 +3,12 @@
 ## Snapshot and method
 
 - Repository: `alphanumeric-moderate/RecordStore`
-- Reviewed PR source head: `58d809cd2b7371e000df1680ea5e375a461078d6`.
+- Reviewed PR source head: current branch source snapshot after the strict-runner and RSConfig changes; core and RSConfig blob identities are unchanged from `58d809cd2b7371e000df1680ea5e375a461078d6`.
 - `RecordStore.luau` blob: `62db29d8868e2e2258286b34f4f0ba66902bfb50`; `RSConfig.luau` blob: `7e4254b66fdd61d3455147fef05816dbb328df13`.
-- No new static `require` edges were introduced after the 38-edge inventory scan.
+- The initial 38-edge scan missed one direct child-ModuleScript require in `init.server.luau`; this correction brings the source graph to 39 edges.
 - Scope: all 31 `.luau` files under `src/` (the original 30-file baseline plus `RSConfig.luau`).
-- Method: each source blob was inspected for literal `require(...)` expressions, including `script.Parent.Module` and `script.Parent:WaitForChild("Module")` forms. The scanner records file/line/argument, then resolves the direct parent-child module name against the source tree. Dependency injection and plain child Script references are recorded separately.
-- Result: 38 statically resolved ModuleScript require edges across 13 requiring source modules; 18 source files have no direct ModuleScript require edge. This includes lazy `require` calls inside `CodeNumValue` and `PlayerDataCore`.
+- Method: each source blob was inspected for literal `require(...)` expressions, including `script.Parent.Module` and `script.Parent:WaitForChild("Module")` forms. The scanner records file/line/argument, then resolves the direct parent-child module name against the source tree. Dependency injection and non-require child references are recorded separately.
+- Result: 39 statically resolved ModuleScript require edges across 14 requiring source modules; 17 source files have no direct ModuleScript require edge. This includes lazy `require` calls inside `CodeNumValue` and `PlayerDataCore`.
 
 This is the repository-local dependency graph. It does not include dependencies loaded through external game scripts, string-based dynamic asset loading, packages installed only in consuming games, or modules outside this repository.
 
@@ -16,6 +16,7 @@ This is the repository-local dependency graph. It does not include dependencies 
 
 | Consumer | Line | Direct target | Dependency kind |
 |---|---:|---|---|
+| `init.server.luau` | 3 | `PlayerData` | Eager direct require of child ModuleScript |
 | `PlayerData.luau` | 4 | `PlayerDataCore` | Eager direct require |
 | `PlayerDataCore.luau` | 6 | `RecordStore` | Eager direct require |
 | `PlayerDataCore.luau` | 7 | `IntegerInfinityValue` | Eager direct require |
@@ -58,6 +59,10 @@ This is the repository-local dependency graph. It does not include dependencies 
 ## Adjacency summary
 
 ```text
+init.server.luau
+  -> PlayerData
+      -> PlayerDataCore
+
 PlayerData
   -> PlayerDataCore
       -> RecordStore
@@ -155,7 +160,7 @@ RecordStoreServices
 | `src/PlayerDataInitializer/RecordStoreServices.luau` | 21 optional/application modules listed above |
 | `src/PlayerDataInitializer/RecordStoreV2.luau` | None |
 | `src/PlayerDataInitializer/RecordStoreV2Acceleration.luau` | None |
-| `src/PlayerDataInitializer/init.server.luau` | None (references child Script `PlayerData`) |
+| `src/PlayerDataInitializer/init.server.luau` | PlayerData (eager child ModuleScript require) |
 
 ## Dependency-injection and child-script boundaries
 
@@ -163,13 +168,13 @@ RecordStoreServices
 - `RecordStoreV2` receives its core and mailbox dependencies through constructor arguments; no ModuleScript require edge was found in its source.
 - `RecordStoreV2Acceleration` receives service/storage adapters by configuration; no ModuleScript require edge was found in its source.
 - Maintenance, purchase and entitlement components often accept store/service adapters through constructor parameters and therefore have no import edge even though they depend on Roblox APIs or injected interfaces.
-- `init.server.luau` references the child Script `PlayerData`; it does not call ModuleScript `require`.
+- `init.server.luau` eagerly requires the child ModuleScript `PlayerData` at line 3; it is not a plain child-Script reference.
 - `PlayerDataCore` lazily requires CodeNumValue at line 63 and CodeNumFormatter at line 113. `CodeNumValue` also lazily requires CodeNumFormatter at line 104. The `CodeNumValue` factory separately resolves `ReplicatedStorage.CodeNum` by name before dynamically requiring it; this runtime lookup is not a statically resolvable local `script.Parent` edge.
 
 ## Architectural implications
 
 1. The current core `RecordStore.luau` is already a single-file, no-require persistence engine. The redesign is primarily removal/consolidation of optional in-file subsystems, a new RSConfig entry point, and clearer public boundaries, not a multi-module dependency collapse inside the core.
-2. The current PlayerData layer has a three-module path: `init.server.luau` references `PlayerData`, which requires `PlayerDataCore`, which requires RecordStore/IntegerInfinityValue and lazily requires CodeNumValue. This layer is not needed for the requested two-module core installation.
+2. The current PlayerData layer has a four-module dependency path: `init.server.luau` requires `PlayerData`, which requires `PlayerDataCore`, which requires RecordStore/IntegerInfinityValue and lazily requires CodeNumValue. This layer is not needed for the requested two-module core installation.
 3. `RecordStoreServices` is the largest import hub and should not be part of the two-module package. Optional services need app-owned boundaries or deletion according to confirmed consumers.
 4. Removing an adapter file may break other modules in `RecordStoreServices` or the outbox/erasure/maintenance adapters even when no core require is involved. Remove the dependency cluster atomically or move an app-specific cluster intact.
 5. The 38 static edges are acyclic within this source snapshot. This does not prove the full game-level require graph is acyclic or that no external script references these children.
@@ -179,7 +184,7 @@ RecordStoreServices
 - Repository-local static direct require graph: enumerated.
 - Lazy require: found and recorded.
 - Dependency-injected constructor edges: documented where visible.
-- Child Script reference: documented.
+- Direct child-ModuleScript require from the initializer: documented.
 - Full external application dependency graph: **unknown**, pending identification of consuming game repositories and their project layouts.
 - Dynamic asset/module loading outside source: not exhaustively covered.
 
