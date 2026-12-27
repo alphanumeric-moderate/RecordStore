@@ -5,9 +5,6 @@
 type ModuleTable = { [string]: unknown }
 type LuneRequire = (string) -> unknown
 type LuneLoad = (string, { debugName: string }) -> (() -> unknown)
-type IntegerInfinityApi = {
-	normalize: (number, "nearest") -> number,
-}
 type CodeNumWide = {
 	_codeNum: "wide",
 	m: number,
@@ -32,10 +29,6 @@ type CodeNumFormatterApi = {
 }
 type CodeNumShimApi = {
 	load_codenum: () -> (CodeNumApi, CodeNumFormatterApi),
-}
-type RecordStoreShimApi = {
-	run_script: (string) -> (),
-	close: () -> (),
 }
 
 local require_value: unknown = require
@@ -151,8 +144,8 @@ local integer_infinity_chunk = load_chunk(
 	"IntegerInfinityValue"
 )
 local integer_infinity_value: unknown = integer_infinity_chunk()
-local IntegerInfinityValue = require_table(integer_infinity_value, "IntegerInfinityValue")
-local normalize_value = IntegerInfinityValue.normalize
+local integer_infinity_api = require_table(integer_infinity_value, "IntegerInfinityValue")
+local normalize_value = integer_infinity_api.normalize
 assert(type(normalize_value) == "function", "IntegerInfinityValue.normalize is unavailable")
 local normalize = normalize_value :: (number, "nearest") -> number
 assert(normalize(math.huge, "nearest") == math.huge, "positive infinity normalization failed")
