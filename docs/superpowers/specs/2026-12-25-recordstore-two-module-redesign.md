@@ -138,9 +138,11 @@ DataStoreService remains the only durable source of profile truth. A message may
 
 ### 5.2 Transport topology
 
-Use Roblox MessagingService as the transport, with exactly 8 fixed topic shards for each configured namespace.
+Use Roblox MessagingService as the transport, with exactly 8 fixed topic shards for the single process-wide namespace used by one RecordStore server process. The limit is eight subscriptions total per server, not eight per config or namespace.
 
+- The first active messaging-enabled Record claims the process-wide namespace. Every later messaging-enabled Record must use that same validated `message_topic_prefix`; a different namespace is rejected for messaging before any additional subscription is created. Do not create another shard set for a second config. A server that needs multiple DataStore configurations must give them one shared messaging namespace.
 - Topic names are deterministic: validated namespace plus a shard index from 0 through 7. They never include a profile key or per-profile hash.
+- The process-wide router owns at most eight `RBXScriptConnection` subscriptions in total. It shares them across all local Records and tears them down through one lifecycle manager.
 - Route a targeted notification to a deterministic shard derived from SHA-256 of the store/scope/physical-key identity tuple. Carry the full fingerprint in the envelope for local routing.
 - A server keeps at most one MessagingService subscription per shard while it has one or more local records registered on that shard. The local routing table is keyed by the profile fingerprint.
 - Disconnecting one record removes only its handler. The shared connection remains until its last local handler leaves.
