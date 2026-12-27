@@ -102,7 +102,7 @@
 ## Task 4 — rework session ownership and lifecycle state machine
 
 **Files:**
-- Modify: `src/RecordStore/RecordStore.luau`
+- Modify: `src/PlayerDataInitializer/RecordStore.luau`
 - Create/modify: focused session lifecycle/fencing regression fixtures and Lune runners.
 
 - [ ] Define explicit Opening, Active, Saving, Closing, Unknown, Failed, and Closed state transitions.
@@ -123,7 +123,7 @@
 ## Task 5 — rework write orchestration and uncertain-outcome recovery
 
 **Files:**
-- Modify: `src/RecordStore/RecordStore.luau`
+- Modify: `src/PlayerDataInitializer/RecordStore.luau`
 - Modify: unknown-save, session lifecycle, and adapter regressions.
 
 - [ ] Give each durable operation an immutable request description and stable operation identity where reconciliation requires it.
@@ -144,7 +144,7 @@
 ## Task 6 — unify read, decode, validation, copy, mutation, snapshot, and serialization paths
 
 **Files:**
-- Modify: `src/RecordStore/RecordStore.luau`
+- Modify: `src/PlayerDataInitializer/RecordStore.luau`
 - Modify: RecordStore validation, patch, non-finite, corruption, and legacy-format fixtures.
 
 - [ ] Rework the complete read/decode/validate/prepare/encode pipeline around typed internal representations and explicit ownership.
@@ -166,7 +166,7 @@
 ## Task 7 — redesign scheduler and request governor
 
 **Files:**
-- Modify: `src/RecordStore/RecordStore.luau`
+- Modify: `src/PlayerDataInitializer/RecordStore.luau`
 - Create/modify: scheduler state-machine, fairness, budget, and replay tests.
 - Modify: scheduler benchmark definitions.
 
@@ -192,13 +192,13 @@
 ## Task 8 — implement the new cross-server messaging transport
 
 **Files:**
-- Modify: `src/RecordStore/RecordStore.luau`
+- Modify: `src/PlayerDataInitializer/RecordStore.luau`
 - Create/modify: transport protocol, fault simulation, and messaging regression fixtures.
 
 - [ ] Implement a fixed, bounded, namespaced shard topology with no per-player subscriptions.
 - [ ] Define a versioned envelope with opaque identities, target routing, expiry, and bounded payload.
 - [ ] Validate total encoded byte size against current official platform constraints and leave substantial quota headroom.
-- [ ] Add bounded send admission, coalescing only for explicitly coalescible hints, deduplication history, retry/backoff, and callback dispatch.
+- [ ] Add bounded send admission through the shared experience-wide MemoryStoreHashMap reservation governor (initial ceiling: 20 reservations per 60-second window across all namespaces and shards), with bounded coalescing only for explicitly coalescible hints, deduplication history, retry/backoff, and callback dispatch. A local per-server bucket may smooth bursts but is not a substitute for shared coordination.
 - [ ] Expose explicit Start/Stop/Close lifecycle and clean every connection/task on shutdown.
 - [ ] Integrate takeover notifications only as advisory re-check signals; actual ownership remains a fresh DataStore read plus conditional fenced write.
 - [ ] Keep profile load/save/recovery correct with messaging disabled, throttled, lost, duplicated, delayed, or unavailable.
@@ -213,7 +213,7 @@
 ## Task 9 — remove unused durable business-messaging features
 
 **Files:**
-- Modify: `src/RecordStore/RecordStore.luau`
+- Modify: `src/PlayerDataInitializer/RecordStore.luau`
 - Remove obsolete source: Mailbox V2/migration, V2 acceleration, outbox/inbox adapters, and any dedicated files identified by the completed inventory.
 - Remove or update tests/docs specific to deleted API only after replacement/absence assertions exist.
 
