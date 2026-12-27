@@ -4,7 +4,7 @@
 
 - Repository: `alphanumeric-moderate/RecordStore`
 - Reviewed source snapshot: `main` at `f9d7295095c4ea63d695524c8526fb798ba54f50`
-- PR branch head after latest regression fixes: `58d809cd2b7371e000df1680ea5e375a461078d6`
+- Implementation source snapshot: `58d809cd2b7371e000df1680ea5e375a461078d6` (the current `RecordStore.luau` and `RSConfig.luau` blobs below are unchanged from that source commit)
 - `RecordStore.luau` source blob: `62db29d8868e2e2258286b34f4f0ba66902bfb50`
 - `RSConfig.luau` source blob: `7e4254b66fdd61d3455147fef05816dbb328df13`
 - Main implementation: `src/PlayerDataInitializer/RecordStore.luau`
