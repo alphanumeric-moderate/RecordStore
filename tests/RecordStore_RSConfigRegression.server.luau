@@ -102,11 +102,12 @@ end
 
 do
 	local config = make_config()
+	local override_metadata: RecordStore.Metadata = {
+		source = "profile-override",
+	}
 	local overrides: RecordStore.ProfileOverrides = {
 		user_ids = { 42 },
-		metadata = {
-			source = "profile-override",
-		},
+		metadata = override_metadata,
 	}
 	local record = RecordStore.Mock.new(config, "42", overrides)
 
