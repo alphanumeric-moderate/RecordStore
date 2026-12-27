@@ -155,6 +155,19 @@ jobs:
           printf 'Analyzing %s Luau source and strict Lune runner files using declared modes\n' "${#modules[@]}"
           luau-lsp analyze --platform=roblox --definitions=/tmp/globalTypes.d.luau --sourcemap=/tmp/sourcemap.json "${modules[@]}"
 
+      - name: Generate the compatibility-test DataModel sourcemap
+        run: |
+          set -euo pipefail
+          rojo sourcemap tests.project.json --include-non-scripts --output /tmp/recordstore-tests-sourcemap.json
+          test -s /tmp/recordstore-tests-sourcemap.json
+
+      - name: Type-check changed strict regression scripts
+        run: |
+          set -euo pipefail
+          luau-lsp analyze --platform=roblox --definitions=/tmp/globalTypes.d.luau --sourcemap=/tmp/recordstore-tests-sourcemap.json \
+            tests/RecordStore_RSConfigRegression.server.luau \
+            tests/RecordStore_Reconcile_InPlaceRegression.server.luau
+
       - name: Generate the fixture DataModel sourcemap
         run: |
           set -euo pipefail
