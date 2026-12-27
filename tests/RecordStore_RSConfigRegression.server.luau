@@ -84,8 +84,11 @@ do
 	})
 
 	assert(record:GetKey() == "Player_42", "config constructor did not apply the key prefix exactly once")
-	config.default_data.coins = 999
-	config.default_data.settings.music = false
+	local config_default_data = config.default_data :: JsonObject
+	config_default_data.coins = 999
+	local config_settings = config_default_data.settings
+	assert(type(config_settings) == "table", "config settings default is missing")
+	(config_settings :: JsonObject).music = false
 
 	local opened, open_message = record:Open()
 	assert(opened == "created", open_message)
