@@ -55,12 +55,35 @@ local function open_player(player: Player)
 
     opening[player] = true
 
-    local record = RecordStore.new(RSConfig, tostring(player.UserId), {
-        user_ids = { player.UserId },
-    })
-    local status, message = record:Open()
+    local record: RecordStore.Record? = nil
+    local call_ok, status, message = pcall(function()
+        local created_record = RecordStore.new(RSConfig, tostring(player.UserId), {
+            user_ids = { player.UserId },
+        })
+        record = created_record
+        return created_record:Open()
+    end)
 
     opening[player] = nil
+
+    if not call_ok then
+        if record ~= nil then
+            close_record(player, record)
+        end
+        if player.Parent == Players then
+            player:Kick("Your data could not be loaded safely.")
+        end
+        warn("RecordStore Open raised:", player.UserId, status)
+        return
+    end
+
+    if record == nil then
+        if player.Parent == Players then
+            player:Kick("Your data could not be loaded safely.")
+        end
+        warn("RecordStore did not create a profile handle:", player.UserId)
+        return
+    end
 
     if status ~= "created" and status ~= "loaded" and status ~= "already_open" then
         if player.Parent == Players then
