@@ -197,7 +197,7 @@ Roblox documents MessagingService as best-effort; delivery is not guaranteed and
 
 The transport must have:
 - a bounded outbound queue and explicit capacity/backpressure results;
-- a conservative per-server token bucket or equivalent rate governor;
+- the shared experience-wide MemoryStore publish reservation governor specified in Section 5.3; a local per-server token bucket may additionally smooth bursts but cannot replace shared coordination;
 - bounded coalescing only for message kinds whose semantics explicitly permit it;
 - bounded in-flight publishes and subscriptions;
 - bounded deduplication history with expiry and amortized cleanup;
