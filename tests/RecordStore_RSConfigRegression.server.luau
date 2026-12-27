@@ -2,34 +2,39 @@
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local RecordStore = require(ServerScriptService.RecordStore)
-local shipped_config = require(ServerScriptService.RSConfig)
+local shipped_config_value: unknown = require(ServerScriptService.RSConfig)
+assert(type(shipped_config_value) == "table", "packaged RSConfig did not return a table")
+local shipped_config = shipped_config_value :: RecordStore.Config
 
 type JsonObject = { [string]: RecordStore.JsonValue }
 
 local function make_config(): RecordStore.Config
+	local default_data: RecordStore.JsonValue = {
+		coins = 10,
+		settings = {
+			music = true,
+		},
+	}
+	local metadata: RecordStore.Metadata = {
+		source = "config",
+	}
+	local options: RecordStore.Options = {
+		schema_version = 2,
+		autosave_interval = 1000,
+		max_dirty_age_seconds = 2000,
+		lease_duration = 180,
+		lease_renewal = 60,
+		operation_deadline = 20,
+		retry_attempts = 1,
+		user_ids = { 7 },
+		metadata = metadata,
+	}
 	return {
 		store_name = "RecordStore_RSConfigRegression",
 		scope = "global",
 		key_prefix = "Player_",
-		default_data = {
-			coins = 10,
-			settings = {
-				music = true,
-			},
-		},
-		options = {
-			schema_version = 2,
-			autosave_interval = 1000,
-			max_dirty_age_seconds = 2000,
-			lease_duration = 180,
-			lease_renewal = 60,
-			operation_deadline = 20,
-			retry_attempts = 1,
-			user_ids = { 7 },
-			metadata = {
-				source = "config",
-			},
-		},
+		default_data = default_data,
+		options = options,
 	}
 end
 
@@ -42,7 +47,9 @@ do
 	assert(shipped_config.key_prefix == "Player_", "packaged RSConfig key prefix changed")
 	assert(shipped_config.options.schema_version == 1, "packaged RSConfig schema version changed")
 	assert(type(shipped_config.default_data) == "table", "packaged RSConfig defaults are missing")
-	local configured_data = shipped_config.default_data :: JsonObject
+	local configured_data_value: unknown = shipped_config.default_data
+	assert(type(configured_data_value) == "table", "packaged RSConfig defaults are not an object")
+	local configured_data = configured_data_value :: JsonObject
 	assert(configured_data.kills == 0, "packaged RSConfig kills default changed")
 	assert(configured_data.equipped == "Default", "packaged RSConfig equipped default changed")
 	assert(configured_data.admin == false, "packaged RSConfig admin default changed")
@@ -66,7 +73,9 @@ do
 	assert(opened == "created", tostring(open_message))
 	local data = record:Get()
 	assert(type(data) == "table", "packaged RSConfig did not initialize profile data")
-	local actual = data :: JsonObject
+	local actual_value: unknown = data
+	assert(type(actual_value) == "table", "packaged RSConfig data is not an object")
+	local actual = actual_value :: JsonObject
 	assert(actual.kills == 0 and actual.equipped == "Default" and actual.admin == false,
 		"packaged RSConfig defaults were not applied to the profile")
 	assert(record:Close() == "closed", "packaged RSConfig record did not close")
@@ -76,29 +85,36 @@ end
 
 do
 	local config = make_config()
-	local record = RecordStore.Mock.new(config, "42", {
+	local overrides: RecordStore.ProfileOverrides = {
 		user_ids = { 42 },
 		metadata = {
 			source = "profile-override",
 		},
-	})
+	}
+	local record = RecordStore.Mock.new(config, "42", overrides)
 
 	assert(record:GetKey() == "Player_42", "config constructor did not apply the key prefix exactly once")
-	local config_default_data = config.default_data :: JsonObject
+	local config_default_data_value: unknown = config.default_data
+	assert(type(config_default_data_value) == "table", "config default data must be an object")
+	local config_default_data = config_default_data_value :: JsonObject
 	config_default_data.coins = 999
-	local config_settings = config_default_data.settings
-	assert(type(config_settings) == "table", "config settings default is missing")
-	(config_settings :: JsonObject).music = false
+	local config_settings_value: unknown = config_default_data.settings
+	assert(type(config_settings_value) == "table", "config settings default is missing")
+	local config_settings = config_settings_value :: JsonObject
+	config_settings.music = false
 
 	local opened, open_message = record:Open()
 	assert(opened == "created", open_message)
 	local data = record:Get()
 	assert(type(data) == "table", "config default data was not initialized")
-	local data_object = data :: JsonObject
+	local data_value: unknown = data
+	assert(type(data_value) == "table", "config default data has a non-object profile root")
+	local data_object = data_value :: JsonObject
 	assert(data_object.coins == 10, "config default data was not detached at construction")
-	local settings = data_object.settings
-	assert(type(settings) == "table", "nested config default data was not initialized")
-	assert((settings :: JsonObject).music == true, "nested config default data retained a caller-owned reference")
+	local settings_value: unknown = data_object.settings
+	assert(type(settings_value) == "table", "nested config default data was not initialized")
+	local settings = settings_value :: JsonObject
+	assert(settings.music == true, "nested config default data retained a caller-owned reference")
 
 	assert(record:GetUserIds()[1] == 42, "profile UserIds override was not applied")
 	assert(record:GetMetadata().source == "profile-override", "profile metadata override was not applied")
@@ -111,11 +127,14 @@ do
 	assert(second_opened == "created", tostring(second_open_message))
 	local second_data = second_record:Get()
 	assert(type(second_data) == "table", "second config-backed profile has no data")
-	local second_object = second_data :: JsonObject
+	local second_data_value: unknown = second_data
+	assert(type(second_data_value) == "table", "second profile data has a non-object root")
+	local second_object = second_data_value :: JsonObject
 	assert(second_object.coins == 10, "shared config snapshot observed a later source-table mutation")
-	local second_settings = second_object.settings
-	assert(type(second_settings) == "table", "second config-backed profile lost nested defaults")
-	assert((second_settings :: JsonObject).music == true, "shared nested default data was mutated by another profile")
+	local second_settings_value: unknown = second_object.settings
+	assert(type(second_settings_value) == "table", "second config-backed profile lost nested defaults")
+	local second_settings = second_settings_value :: JsonObject
+	assert(second_settings.music == true, "shared nested default data was mutated by another profile")
 	assert(second_record:Close() == "closed", "second config-backed record did not close")
 
 	local raw = RecordStore.Mock.get_record_raw("RecordStore_RSConfigRegression", "global", "Player_42")
@@ -124,7 +143,8 @@ do
 	assert(envelope.schema_version == 2, "Options schema_version was not persisted")
 	local raw_data = envelope.data
 	assert(type(raw_data) == "table", "config-created envelope omitted its data")
-	assert((raw_data :: { [string]: unknown }).coins == 10, "saved config default data changed")
+	local raw_data_object = raw_data :: { [string]: unknown }
+	assert(raw_data_object.coins == 10, "saved config default data changed")
 end
 
 do
@@ -137,7 +157,9 @@ do
 	assert(opened == "created", open_message)
 	local data = record:Get()
 	assert(type(data) == "table", "explicit Open default data was not initialized")
-	assert((data :: JsonObject).coins == 99, "config default overrode an explicit Open default")
+	local explicit_data_value: unknown = data
+	local explicit_data = explicit_data_value :: JsonObject
+	assert(explicit_data.coins == 99, "config default overrode an explicit Open default")
 	assert(record:Close() == "closed", "explicit-default record did not close")
 end
 
@@ -158,8 +180,10 @@ do
 	local opened, open_message = legacy:Open({ coins = 3 }, false)
 	assert(opened == "created", open_message)
 	assert(legacy:GetKey() == "legacy", "legacy constructor changed the physical key")
-	local data = legacy:Get()
-	assert(type(data) == "table" and (data :: JsonObject).coins == 3, "legacy constructor changed its Open behavior")
+	local data_value: unknown = legacy:Get()
+	assert(type(data_value) == "table", "legacy constructor returned a non-object profile")
+	local data = data_value :: JsonObject
+	assert(data.coins == 3, "legacy constructor changed its Open behavior")
 	assert(legacy:Close() == "closed", "legacy constructor record did not close")
 end
 
